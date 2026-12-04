@@ -2,143 +2,111 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>運命の12占術ルーレット ― Celestial Fortune Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>運命の12占術ルーレット・ポータル</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cinzel & Noto Serif JP & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700;900&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['"Noto Serif JP"', 'serif'],
-            cinzel: ['Cinzel', 'serif'],
-          },
-          colors: {
-            cosmos: {
-              950: '#060712',
-              900: '#0e1129',
-              800: '#191d42',
-              700: '#272d63',
-              gold: '#e2ba5c',
-              goldLight: '#faebbf',
-              goldDark: '#9c7521',
-            },
-          },
-          animation: {
-            'float-slow': 'floatSlow 4.5s ease-in-out infinite',
-            'pop-in': 'popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          },
-          keyframes: {
-            floatSlow: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-6px)' },
-            },
-            popIn: {
-              '0%': { opacity: '0', transform: 'scale(0.94) translateY(12px)' },
-              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
-            },
-          },
-        },
-      },
-    };
-  </script>
-
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    /* ベース背景：神秘的な夜空・ロイヤルパープル＆ゴールド */
-    body {
-      background-color: #060712;
-      background-image:
-        radial-gradient(circle at 18% 12%, rgba(99, 72, 196, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 82% 22%, rgba(226, 186, 92, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 50% 88%, rgba(49, 46, 129, 0.32) 0%, transparent 55%);
-      color: #f4efe6;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    :root {
+      --bg-night: #090714;
+      --gold: #e5c16c;
+      --gold-bright: #fff0b8;
+      --gold-dark: #9e7828;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    @media (min-width: 768px) {
-      body {
-        padding-bottom: 0;
-      }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #1d1538 0%, #090714 75%);
+      color: #f3eee6;
+      font-family: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
     }
 
-    button, a, label {
-      touch-action: manipulation;
+    .font-mincho {
+      font-family: 'Shippori Mincho', serif;
     }
 
-    /* 背景星屑キャンバス */
-    #starfield-canvas {
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* 背景星屑アニメーション */
+    #starfield {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       pointer-events: none;
       z-index: 0;
     }
 
-    /* ゴールドグラデーション文字 */
-    .gold-text {
-      background: linear-gradient(135deg, #fff5cc 0%, #e2ba5c 50%, #ad8022 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .star-dot {
+      position: absolute;
+      background: #fff8dc;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
     }
 
-    /* ルーレット盤面サイズ（スマホ片手操作・ファーストビュー最適化） */
-    .wheel-stage-box {
-      width: min(82vw, 332px);
-      height: min(82vw, 332px);
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.8); }
+      100% { opacity: 0.9; transform: scale(1.25); }
     }
 
-    @media (min-width: 640px) {
-      .wheel-stage-box {
-        width: 380px;
-        height: 380px;
-      }
+    /* ルーレット盤面の光彩 */
+    .wheel-halo {
+      box-shadow:
+        0 0 32px rgba(229, 193, 108, 0.28),
+        0 0 70px rgba(124, 58, 237, 0.22),
+        inset 0 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 針の弾きアニメーション */
+    @keyframes pointerTick {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      35% { transform: translateX(-50%) rotate(-18deg); }
+      100% { transform: translateX(-50%) rotate(0deg); }
+    }
+
+    .pointer-tick {
+      animation: pointerTick 0.12s ease-out;
+    }
+
+    /* ボトムシートスライドアップ */
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-enter {
+      animation: slideUpSheet 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* スマホ1画面フィット用メインコンテナ */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(68px + var(--safe-bottom));
     }
 
     @media (min-width: 1024px) {
-      .wheel-stage-box {
-        width: 440px;
-        height: 440px;
+      .app-shell {
+        padding-bottom: 32px;
       }
-    }
-
-    /* ルーレット外周グロー */
-    .wheel-halo {
-      box-shadow:
-        0 0 32px rgba(226, 186, 92, 0.25),
-        0 0 68px rgba(88, 66, 185, 0.3),
-        inset 0 0 20px rgba(0, 0, 0, 0.7);
-    }
-
-    /* ボトムシートスライドアップアニメーション */
-    @keyframes sheetSlideUp {
-      0% { opacity: 0; transform: translateY(100%); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .animate-sheet-up {
-      animation: sheetSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* ポインター針のカチカチ揺れ */
-    @keyframes pointerTick {
-      0% { transform: translateX(-50%) rotate(0deg); }
-      35% { transform: translateX(-50%) rotate(-24deg); }
-      75% { transform: translateX(-50%) rotate(6deg); }
-      100% { transform: translateX(-50%) rotate(0deg); }
-    }
-    .pointer-ticking {
-      animation: pointerTick 0.13s ease-out;
     }
 
     /* カスタムスクロールバー */
@@ -147,677 +115,573 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #080a1c;
+      background: rgba(15, 12, 30, 0.6);
     }
     ::-webkit-scrollbar-thumb {
-      background: #2e3670;
+      background: rgba(229, 193, 108, 0.35);
       border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #e2ba5c;
     }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-cosmos-gold selection:text-cosmos-950 relative">
+<body>
 
-  <!-- 星屑背景Canvas -->
-  <canvas id="starfield-canvas"></canvas>
+  <!-- 背景の星屑キャンバス -->
+  <div id="starfield" aria-hidden="true"></div>
 
-  <!-- トースト通知（alert代替） -->
-  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+  <div class="app-shell max-w-6xl mx-auto w-full px-3 sm:px-6">
 
-  <!-- =========================================================
-       上部コンパクトヘッダー
-  ========================================================= -->
-  <header class="relative z-20 border-b border-cosmos-gold/25 bg-cosmos-950/90 backdrop-blur-md sticky top-0">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cosmos-gold/30 to-purple-600/30 border border-cosmos-gold/60 flex items-center justify-center text-base sm:text-xl shrink-0">
-          🔮
-        </div>
-        <div class="min-w-0">
-          <p class="hidden sm:block font-cinzel text-[10px] tracking-[0.26em] text-cosmos-gold uppercase">Celestial 12 Fortune Portal</p>
-          <h1 class="font-serif font-extrabold text-base sm:text-xl tracking-wide gold-text truncate">
+    <!-- スリムヘッダー -->
+    <header class="flex items-center justify-between py-2.5 sm:py-4 border-b border-amber-300/15 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="text-lg sm:text-2xl">🔮</span>
+        <div>
+          <h1 class="font-mincho font-extrabold text-base sm:text-xl tracking-wider text-amber-200 leading-tight">
             運命の12占術ルーレット
           </h1>
+          <p class="text-[10px] sm:text-xs text-purple-200/70">12 Mystical Oracles Portal</p>
         </div>
       </div>
 
-      <!-- コントロールボタン群 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btn-sound-toggle" type="button" class="h-9 px-2.5 sm:px-3 rounded-xl bg-cosmos-900/90 active:bg-cosmos-800 border border-cosmos-gold/30 text-cosmos-goldLight text-xs font-medium flex items-center gap-1 transition cursor-pointer" title="効果音のオン・オフ">
-          <span id="sound-icon">🔊</span>
-          <span id="sound-label" class="hidden sm:inline">効果音 ON</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- サウンド切替ボタン -->
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" aria-label="効果音の切り替え"
+          class="min-w-[42px] min-h-[42px] px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-amber-300/30 text-amber-200 flex items-center justify-center gap-1 text-xs font-bold transition">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">音ON</span>
         </button>
 
-        <button id="btn-open-guide" type="button" class="h-9 px-2.5 sm:px-3 rounded-xl bg-cosmos-900/90 active:bg-cosmos-800 border border-cosmos-gold/30 text-indigo-200 text-xs font-medium flex items-center gap-1 transition cursor-pointer" title="使い方ガイド">
-          <span>📖</span>
-          <span class="hidden sm:inline">使い方</span>
-        </button>
-
-        <button id="btn-open-settings" type="button" class="h-9 px-3 rounded-xl bg-gradient-to-r from-cosmos-goldDark/95 to-cosmos-gold/95 active:brightness-95 text-cosmos-950 font-bold text-xs flex items-center gap-1 shadow-md transition cursor-pointer" title="リンク先設定">
+        <!-- リンク先設定ボタン -->
+        <button type="button" onclick="openSettingsModal()" aria-label="リンク先URL設定"
+          class="min-w-[42px] min-h-[42px] px-3 rounded-full bg-white/5 hover:bg-white/10 border border-amber-300/30 text-amber-200 flex items-center justify-center gap-1 text-xs font-bold transition">
           <span>⚙️</span>
-          <span>設定</span>
+          <span class="hidden sm:inline">リンク設定</span>
         </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- =========================================================
-       メインコンテンツ（スマホ: 3タブ切替 / PC md以上: 2カラム並列）
-  ========================================================= -->
-  <main class="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 pt-3 pb-6 md:py-8">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-start">
+    <!-- メインコンテンツ（PCは2カラム、スマホはタブ切替で1画面完結） -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-2 sm:py-5 items-center">
 
-      <!-- =====================================================
-           左カラム（スマホ「ルーレット」タブ）：12分割ルーレット＆スピン操作
-      ====================================================== -->
-      <section id="panel-roulette" class="md:col-span-6 lg:col-span-6 flex flex-col items-center space-y-3.5 sm:space-y-5">
-        <!-- 12分割ルーレット盤面 -->
-        <div class="relative wheel-stage-box flex items-center justify-center p-1.5 sm:p-2.5">
-          <!-- 外周リング装飾 -->
-          <div class="absolute inset-0.5 sm:inset-2 rounded-full border-2 border-cosmos-gold/50 wheel-halo pointer-events-none"></div>
-          <div class="absolute inset-2.5 sm:inset-4 rounded-full border border-dashed border-cosmos-gold/30 pointer-events-none"></div>
+      <!-- 左カラム（スマホでは「ルーレット」タブ） -->
+      <section id="tabPanelRoulette" class="lg:col-span-7 flex flex-col items-center justify-between sm:justify-center h-full gap-2.5 sm:gap-5">
 
-          <!-- 上部ゴールドポインター針 -->
-          <div id="wheel-pointer" class="absolute -top-2 sm:-top-1 left-1/2 -translate-x-1/2 z-30 origin-top drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] pointer-events-none">
-            <svg width="36" height="44" viewBox="0 0 44 54" fill="none">
+        <!-- 重複除外モード・残り数ステータスバー -->
+        <div class="w-full max-w-md flex items-center justify-between bg-white/5 backdrop-blur-md border border-amber-300/20 rounded-2xl px-3.5 py-2">
+          <label class="flex items-center gap-2 cursor-pointer select-none min-h-[32px]">
+            <input type="checkbox" id="excludePlayedToggle" onchange="toggleExcludeMode()"
+              class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+            <span class="text-xs sm:text-sm font-medium text-purple-100">当たった占いを除外</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span id="remainingBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
+              全12占術スタンバイ
+            </span>
+            <button id="resetExcludeBtn" type="button" onclick="resetExcludedList()"
+              class="hidden text-[11px] underline text-amber-300 hover:text-amber-100 px-1 py-1">
+              戻す
+            </button>
+          </div>
+        </div>
+
+        <!-- 12分割ルーレット盤面コンテナ -->
+        <div class="relative flex items-center justify-center my-auto">
+          <!-- 上部の固定指針（ピン） -->
+          <div id="wheelPointer"
+            class="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]">
+            <svg width="34" height="40" viewBox="0 0 34 40">
               <defs>
-                <linearGradient id="pointerGrad" x1="0" y1="0" x2="44" y2="54" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#fff5cc" />
-                  <stop offset="50%" stop-color="#e2ba5c" />
-                  <stop offset="100%" stop-color="#8c6214" />
+                <linearGradient id="pinGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4c2" />
+                  <stop offset="50%" stop-color="#e5c16c" />
+                  <stop offset="100%" stop-color="#8c6419" />
                 </linearGradient>
               </defs>
-              <path d="M22 52L5 14C3.5 9 7.5 3 13 3H31C36.5 3 40.5 9 39 14L22 52Z" fill="url(#pointerGrad)" stroke="#241804" stroke-width="2" />
-              <circle cx="22" cy="14" r="5" fill="#191d42" stroke="#fff5cc" stroke-width="1.5" />
+              <path d="M17 39 L3 10 A14 14 0 1 1 31 10 Z" fill="url(#pinGold)" stroke="#231709" stroke-width="2" />
+              <circle cx="17" cy="14" r="4.5" fill="#7f1d1d" />
             </svg>
           </div>
 
-          <!-- SVGルーレット本体（12等分 = 各30度） -->
-          <div class="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center">
-            <svg id="roulette-svg" viewBox="0 0 500 500" class="w-full h-full select-none will-change-transform"></svg>
+          <!-- 回転するSVGルーレット盤面 -->
+          <div class="relative rounded-full p-1.5 sm:p-2 bg-gradient-to-b from-amber-200/60 via-amber-500/40 to-amber-900/60 wheel-halo"
+            style="width: min(82vw, 355px); height: min(82vw, 355px);">
+            <svg id="rouletteSvg" viewBox="0 0 400 400" class="w-full h-full rounded-full block"
+              style="transform: rotate(0deg); will-change: transform;">
+              <!-- JSで12分割セクターを描画 -->
+            </svg>
 
-            <!-- 中央スピンボタン -->
-            <button id="center-spin-btn" type="button" class="absolute z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-cosmos-goldLight via-cosmos-gold to-cosmos-goldDark border-[3px] sm:border-4 border-cosmos-950 shadow-[0_0_22px_rgba(226,186,92,0.85)] active:scale-90 transition-transform flex flex-col items-center justify-center text-cosmos-950 cursor-pointer">
-              <span class="font-cinzel text-[9px] sm:text-[11px] font-extrabold tracking-widest opacity-85">SPIN</span>
-              <span class="font-serif text-xs sm:text-sm font-black leading-tight">回す</span>
+            <!-- 中央のスピンハブボタン（盤面中央タップでも回転可能） -->
+            <button type="button" onclick="spinRoulette()" aria-label="中央ボタンでルーレットを回す"
+              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-100 via-amber-400 to-amber-700 border-2 border-amber-950 shadow-[0_0_20px_rgba(0,0,0,0.8)] flex flex-col items-center justify-center text-amber-950 font-mincho font-extrabold active:scale-95 transition cursor-pointer z-10">
+              <span class="text-[10px] tracking-widest leading-none opacity-80">SPIN</span>
+              <span class="text-sm sm:text-base leading-tight mt-0.5">占う</span>
             </button>
           </div>
         </div>
 
-        <!-- スピン操作カード -->
-        <div class="w-full max-w-md bg-cosmos-900/85 border border-cosmos-gold/30 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-2xl space-y-3">
-          <button id="main-spin-btn" type="button" class="w-full py-3.5 sm:py-4 px-5 rounded-2xl bg-gradient-to-r from-cosmos-goldDark via-cosmos-gold to-cosmos-goldDark active:scale-[0.97] text-cosmos-950 font-serif font-extrabold text-base sm:text-lg tracking-widest shadow-[0_6px_22px_rgba(226,186,92,0.4)] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
-            <span>🎡</span>
-            <span>ルーレットを回す！</span>
+        <!-- スピン実行ボタン＆ステータス -->
+        <div class="w-full max-w-md flex flex-col items-center gap-1.5">
+          <button id="spinBtn" type="button" onclick="spinRoulette()"
+            class="w-full min-h-[54px] rounded-full bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 hover:brightness-105 active:scale-[0.98] text-slate-950 font-mincho font-extrabold text-base sm:text-lg tracking-[0.16em] shadow-[0_6px_24px_rgba(229,193,108,0.45)] border border-amber-100 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            ✨ ルーレットを回す！ ✨
           </button>
-
-          <!-- 重複除外モード（コンパクト1行トグル） -->
-          <div class="bg-cosmos-950/85 border border-cosmos-gold/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-cosmos-goldLight flex items-center gap-1.5">
-                <span>🎯</span>
-                <span>重複除外モード</span>
-                <span id="remaining-pill" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-mono">
-                  残<span id="remaining-count">12</span>/12
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate">
-                全12占術を体験するまで当選済みを除外
-              </p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-reset-excluded" type="button" class="hidden text-[11px] text-cosmos-gold underline px-1.5 py-1 cursor-pointer">
-                戻す
-              </button>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="exclude-drawn-toggle" class="sr-only peer" />
-                <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cosmos-gold"></div>
-              </label>
-            </div>
-          </div>
+          <p id="spinHintText" class="text-[11px] sm:text-xs text-purple-200/75 text-center">
+            盤面タップでも回転します・全12種類の占術を搭載
+          </p>
         </div>
       </section>
 
-      <!-- =====================================================
-           右カラム（PC md以上は常時表示 / スマホは「全12占術」「当選履歴」タブ切替）
-      ====================================================== -->
-      <div class="md:col-span-6 lg:col-span-6 space-y-5">
+      <!-- 右カラム（スマホでは「全12占術一覧」「当選履歴」タブで切替） -->
+      <div class="lg:col-span-5 flex flex-col gap-5 w-full">
 
-        <!-- 当選履歴パネル（スマホタブ: history / PCでは右カラム上部に表示） -->
-        <section id="panel-history" class="hidden md:block bg-cosmos-900/80 border border-cosmos-gold/25 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-xl">
+        <!-- 全12占術ランチャー一覧 -->
+        <section id="tabPanelList" class="hidden lg:block bg-white/[0.04] backdrop-blur-md border border-amber-300/20 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="font-serif text-sm sm:text-base font-bold text-cosmos-goldLight flex items-center gap-1.5">
-              <span>📜</span> 当選履歴（タップで起動）
+            <h2 class="font-mincho font-bold text-base sm:text-lg text-amber-200 flex items-center gap-2">
+              <span>📋</span>
+              <span>全12占術ダイレクト起動</span>
             </h2>
-            <button id="btn-clear-history" type="button" class="text-xs text-slate-400 hover:text-rose-300 px-2 py-1 transition cursor-pointer">
+            <span class="text-[11px] text-purple-200/70">タップで直接体験</span>
+          </div>
+          <div id="fortuneGrid" class="grid grid-cols-2 gap-2.5 max-h-[60dvh] lg:max-h-[410px] overflow-y-auto pr-1">
+            <!-- JSで12枚のカードを描画 -->
+          </div>
+        </section>
+
+        <!-- 当選履歴 -->
+        <section id="tabPanelHistory" class="hidden lg:block bg-white/[0.04] backdrop-blur-md border border-amber-300/20 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-mincho font-bold text-base sm:text-lg text-amber-200 flex items-center gap-2">
+              <span>📜</span>
+              <span>本日の抽選履歴</span>
+            </h2>
+            <button type="button" onclick="clearHistory()"
+              class="text-xs text-purple-300/70 hover:text-amber-200 underline min-h-[32px] px-2">
               履歴クリア
             </button>
           </div>
-          <div id="history-list" class="flex flex-wrap gap-2 min-h-[42px] items-center">
-            <span class="text-xs text-slate-500">まだルーレットを回していません</span>
-          </div>
-        </section>
-
-        <!-- 全12占術リスト（スマホタブ: list / PCでは右カラム下部に表示） -->
-        <section id="panel-list" class="hidden md:block bg-cosmos-900/80 border border-cosmos-gold/25 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-xl space-y-3.5">
-          <div class="flex items-center justify-between border-b border-cosmos-gold/20 pb-2.5">
-            <div>
-              <span class="font-cinzel text-[10px] tracking-[0.22em] text-cosmos-gold uppercase block">All 12 Divinations</span>
-              <h2 class="font-serif text-base sm:text-lg font-bold text-white">
-                全12占術ラインナップ
-              </h2>
-            </div>
-            <span class="text-[11px] text-slate-400">タップで別窓起動</span>
-          </div>
-
-          <div id="fortune-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:max-h-[540px] md:overflow-y-auto md:pr-1">
-            <!-- JSで12枚のカードを自動生成 -->
+          <div id="historyList" class="space-y-2 max-h-[55dvh] lg:max-h-[190px] overflow-y-auto pr-1">
+            <p class="text-xs text-purple-200/50 text-center py-6">まだ抽選履歴はありません</p>
           </div>
         </section>
 
       </div>
-    </div>
-  </main>
+    </main>
+  </div>
 
-  <!-- =========================================================
-       スマホ専用・下部固定3タブナビゲーション（md未満で表示）
-  ========================================================= -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-cosmos-950/95 backdrop-blur-lg border-t border-cosmos-gold/30 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-3 h-15">
-      <button id="nav-tab-roulette" type="button" data-tab="roulette" class="mobile-nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-cosmos-gold font-bold transition cursor-pointer">
-        <span class="text-lg leading-none">🎡</span>
-        <span class="text-[11px]">ルーレット</span>
-      </button>
-      <button id="nav-tab-list" type="button" data-tab="list" class="mobile-nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition cursor-pointer">
-        <span class="text-lg leading-none">📋</span>
-        <span class="text-[11px]">全12占術</span>
-      </button>
-      <button id="nav-tab-history" type="button" data-tab="history" class="mobile-nav-btn py-2 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition cursor-pointer">
-        <span class="text-lg leading-none">📜</span>
-        <span class="text-[11px]">当選履歴</span>
-      </button>
-    </div>
+  <!-- スマホ専用・下部固定ナビゲーションバー -->
+  <nav aria-label="メインナビゲーション"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0d0a1d]/95 backdrop-blur-lg border-t border-amber-300/25 flex items-stretch"
+    style="padding-bottom: var(--safe-bottom);">
+    <button type="button" id="navBtnRoulette" onclick="switchMobileTab('roulette')"
+      class="flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-amber-300 font-bold border-t-2 border-amber-400 transition">
+      <span class="text-lg leading-none">🎡</span>
+      <span class="text-[11px]">ルーレット</span>
+    </button>
+    <button type="button" id="navBtnList" onclick="switchMobileTab('list')"
+      class="flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-purple-200/70 font-medium border-t-2 border-transparent transition">
+      <span class="text-lg leading-none">📋</span>
+      <span class="text-[11px]">全12占術</span>
+    </button>
+    <button type="button" id="navBtnHistory" onclick="switchMobileTab('history')"
+      class="flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-purple-200/70 font-medium border-t-2 border-transparent transition relative">
+      <span class="text-lg leading-none">📜</span>
+      <span class="text-[11px]">当選履歴</span>
+      <span id="historyCountBadge" class="hidden absolute top-1.5 right-6 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </button>
   </nav>
 
-  <!-- =========================================================
-       PC用フッター
-  ========================================================= -->
-  <footer class="hidden md:block relative z-10 border-t border-cosmos-gold/15 bg-cosmos-950/85 py-5 px-4 text-center text-xs text-slate-400 space-y-1 mt-8">
-    <p class="font-serif text-cosmos-goldLight/80">運命の12占術ルーレット・ポータルアプリ ― Celestial Fortune Portal</p>
-    <p>※同じフォルダに各占いのHTMLファイルを配置するか、右上の「⚙️ 設定」から公開URLを設定してご利用ください。</p>
-  </footer>
+  <!-- 当選結果モーダル（スマホ片手操作しやすいボトムシート型） -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    onclick="closeResultModal(event)">
+    <div id="resultSheet"
+      class="sheet-enter w-full sm:max-w-md bg-gradient-to-b from-[#211842] to-[#110d24] border-t-2 sm:border-2 border-amber-300/70 rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_-10px_40px_rgba(0,0,0,0.85)] text-center relative"
+      style="padding-bottom: calc(20px + var(--safe-bottom));"
+      onclick="event.stopPropagation()">
 
-  <!-- =========================================================
-       モーダル1：当選結果（スマホはボトムシート・PCは中央モーダル）
-  ========================================================= -->
-  <div id="result-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm">
-    <div id="result-modal-card" class="relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-gradient-to-b from-cosmos-800 via-cosmos-900 to-cosmos-950 border-t-2 sm:border-2 border-cosmos-gold p-5 sm:p-7 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-7 shadow-[0_-10px_40px_rgba(226,186,92,0.32)] animate-sheet-up text-center">
-      <!-- スマホ用ハンドルバー -->
-      <div class="sm:hidden w-12 h-1.5 rounded-full bg-white/25 mx-auto mb-3"></div>
+      <!-- ボトムシートのドラッグハンドル装飾 -->
+      <div class="w-12 h-1.5 bg-amber-200/30 rounded-full mx-auto mb-4 sm:hidden"></div>
 
-      <!-- 閉じるボタン -->
-      <button id="btn-close-result" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 active:bg-white/25 text-slate-200 flex items-center justify-center font-bold transition cursor-pointer" aria-label="閉じる">
-        ✕
-      </button>
+      <span class="inline-block text-[11px] font-bold tracking-[0.25em] text-amber-300 bg-amber-400/15 border border-amber-300/40 px-3.5 py-1 rounded-full mb-3">
+        ✦ 運命の導き ✦
+      </span>
 
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cosmos-gold/20 border border-cosmos-gold/50 text-cosmos-goldLight text-xs font-bold tracking-widest mb-3">
-        <span>✨</span> 運命が選んだ今日の占術 <span>✨</span>
-      </div>
-
-      <div id="modal-res-icon" class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-2xl sm:rounded-3xl flex items-center justify-center text-3xl sm:text-4xl shadow-lg border-2 border-cosmos-gold/60 mb-3 animate-float-slow">
-        🔮
-      </div>
-
-      <h3 id="modal-res-name" class="font-serif text-xl sm:text-2xl font-extrabold gold-text mb-1">
-        星読み（西洋占星術）
+      <div id="modalIcon" class="text-5xl sm:text-6xl my-2 drop-shadow-[0_0_16px_rgba(255,230,150,0.5)]">🔮</div>
+      <p id="modalSubTitle" class="text-xs text-amber-200/80 font-bold tracking-wider mb-1">西洋占星術</p>
+      <h3 id="modalTitle" class="font-mincho text-2xl sm:text-3xl font-extrabold text-white tracking-wider mb-3">
+        星読み
       </h3>
-      <p id="modal-res-sub" class="text-xs sm:text-sm text-indigo-200 font-medium mb-3">
-        星辰の響き - 過去・現在・未来のライフ・リーディング
+      <p id="modalDesc" class="text-xs sm:text-sm text-purple-100/90 leading-relaxed bg-black/25 border border-white/10 rounded-2xl p-3.5 mb-5 text-left">
+        あなたの生年月日と出生時間から、星々の配置と運命のメッセージを読み解きます。
       </p>
 
-      <div class="bg-cosmos-950/90 border border-cosmos-gold/25 rounded-2xl p-3.5 sm:p-4 text-left space-y-2 mb-4">
-        <p id="modal-res-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-        <div class="pt-2 border-t border-white/10 flex items-start gap-2 text-xs text-cosmos-goldLight">
-          <span class="shrink-0">🌟</span>
-          <span id="modal-res-tip"></span>
-        </div>
-        <div class="pt-1 text-[11px] text-slate-400 font-mono truncate">
-          起動先：<span id="modal-res-url" class="text-indigo-300"></span>
+      <!-- メインアクション（親指で押しやすい大型ボタン） -->
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="launchSelectedFortune()"
+          class="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-105 active:scale-[0.98] text-slate-950 font-mincho font-extrabold text-base sm:text-lg tracking-wider shadow-[0_6px_20px_rgba(229,193,108,0.4)] flex items-center justify-center gap-2 cursor-pointer">
+          <span>🚀 この占いを体験する</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="spinAgainFromModal()"
+            class="min-h-[48px] rounded-xl bg-white/10 hover:bg-white/15 border border-amber-300/35 text-amber-200 font-bold text-xs sm:text-sm transition cursor-pointer">
+            🔄 もう一度回す
+          </button>
+          <button type="button" onclick="closeResultModal()"
+            class="min-h-[48px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-purple-200 font-medium text-xs sm:text-sm transition cursor-pointer">
+            閉じる
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
-        <button id="modal-launch-btn" type="button" class="flex-1 py-4 px-5 rounded-2xl bg-gradient-to-r from-cosmos-goldDark via-cosmos-gold to-cosmos-goldDark active:scale-[0.98] text-cosmos-950 font-serif font-extrabold text-base tracking-wider shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-          <span>🔮</span>
-          <span>この占いを体験する</span>
-        </button>
-        <button id="btn-spin-again" type="button" class="py-3.5 px-4 rounded-2xl bg-cosmos-800 active:bg-cosmos-700 border border-cosmos-gold/35 text-cosmos-goldLight text-sm font-bold transition cursor-pointer">
-          🔄 もう一度回す
-        </button>
-      </div>
+      <p id="modalFileHint" class="text-[10px] text-purple-300/60 mt-3 truncate">
+        起動先: 星読みindex.html
+      </p>
     </div>
   </div>
 
-  <!-- =========================================================
-       モーダル2：12占術リンク先URL・ファイルパス設定画面
-  ========================================================= -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div id="settings-modal-card" class="relative w-full max-w-2xl max-h-[88dvh] flex flex-col rounded-3xl bg-cosmos-900 border-2 border-cosmos-gold/60 shadow-2xl animate-pop-in overflow-hidden">
-      <div class="px-5 py-4 bg-cosmos-950 border-b border-cosmos-gold/25 flex items-center justify-between">
+  <!-- リンク先URLカスタマイズモーダル（ボトムシート対応） -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    onclick="closeSettingsModal(event)">
+    <div class="sheet-enter w-full sm:max-w-lg bg-[#16112b] border-t-2 sm:border-2 border-amber-300/50 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[88dvh]"
+      style="padding-bottom: calc(18px + var(--safe-bottom));"
+      onclick="event.stopPropagation()">
+
+      <div class="w-12 h-1.5 bg-amber-200/30 rounded-full mx-auto mb-3 sm:hidden"></div>
+
+      <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
         <div>
-          <h3 class="font-serif text-base sm:text-lg font-bold text-cosmos-goldLight flex items-center gap-2">
-            <span>⚙️</span> 全12占術のリンク先設定
-          </h3>
-          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-            同じフォルダ内のHTMLファイル名、またはWeb公開URLを設定できます。
-          </p>
+          <h3 class="font-mincho font-bold text-lg text-amber-200">⚙️ 12占術のリンク先設定</h3>
+          <p class="text-[11px] text-purple-200/70">ローカルHTMLファイル名またはWeb公開URLを指定できます</p>
         </div>
-        <button id="btn-close-settings" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center font-bold cursor-pointer">
+        <button type="button" onclick="closeSettingsModal()"
+          class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center text-sm font-bold">
           ✕
         </button>
       </div>
 
-      <div id="settings-list" class="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1">
-        <!-- JSで12個分の入力欄を生成 -->
+      <div id="settingsInputsContainer" class="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
+        <!-- JSで12占術のURL入力欄を生成 -->
       </div>
 
-      <div class="px-5 py-3.5 bg-cosmos-950 border-t border-cosmos-gold/25 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button id="btn-reset-urls" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-rose-950/60 border border-white/15 text-xs text-slate-300 hover:text-rose-200 transition cursor-pointer">
-            初期値に戻す
-          </button>
-          <button id="btn-export-json" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs text-indigo-200 transition cursor-pointer">
-            JSON保存
-          </button>
-          <label class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs text-indigo-200 transition cursor-pointer">
-            JSON読込
-            <input id="input-import-json" type="file" accept=".json" class="hidden" />
-          </label>
-        </div>
-
-        <button id="btn-save-settings" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cosmos-goldDark via-cosmos-gold to-cosmos-goldDark text-cosmos-950 font-bold text-xs sm:text-sm shadow-md hover:brightness-110 transition cursor-pointer">
+      <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row gap-2 shrink-0">
+        <button type="button" onclick="saveCustomUrls()"
+          class="flex-1 min-h-[48px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer">
           設定を保存する
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       モーダル3：使い方・連携ガイド
-  ========================================================= -->
-  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div id="guide-modal-card" class="relative w-full max-w-xl max-h-[86dvh] overflow-y-auto rounded-3xl bg-cosmos-900 border-2 border-cosmos-gold/50 p-5 sm:p-7 shadow-2xl animate-pop-in space-y-4">
-      <div class="flex items-center justify-between border-b border-cosmos-gold/20 pb-3">
-        <h3 class="font-serif text-base sm:text-lg font-bold text-cosmos-goldLight flex items-center gap-2">
-          <span>📖</span> 12占術ルーレットの使い方ガイド
-        </h3>
-        <button id="btn-close-guide" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center font-bold cursor-pointer">
-          ✕
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
-        <div class="bg-cosmos-950/85 border border-cosmos-gold/25 rounded-2xl p-4">
-          <h4 class="font-bold text-cosmos-gold mb-1">📁 同じフォルダに配置して使う場合</h4>
-          <p class="text-slate-300">
-            このポータルHTMLファイルを、12種類の占いHTMLファイル（<code class="text-indigo-300">星読みindex.html</code> 〜 <code class="text-indigo-300">おみくじindex.html</code>）と<strong>同じフォルダ</strong>に保存してブラウザで開くだけで連動します。
-          </p>
-        </div>
-
-        <div class="bg-cosmos-950/85 border border-purple-400/25 rounded-2xl p-4">
-          <h4 class="font-bold text-purple-300 mb-1">🌐 Web公開URLを設定する場合</h4>
-          <p class="text-slate-300">
-            各占いを別々のURLで公開している場合は、右上の<strong>「⚙️ 設定」</strong>からURL（<code class="text-emerald-300">https://...</code>）を入力して保存してください。
-          </p>
-        </div>
-
-        <div class="bg-cosmos-950/85 border border-amber-400/25 rounded-2xl p-4">
-          <h4 class="font-bold text-amber-300 mb-1">🎯 重複除外モードについて</h4>
-          <p class="text-slate-300">
-            「重複除外モード」をオンにすると、一度当たった占いが盤面から除外され、12種類すべてを順番に体験できます。12種類コンプリートすると自動でリセットされます。
-          </p>
-        </div>
-      </div>
-
-      <div class="pt-1 text-center">
-        <button id="btn-close-guide-bottom" type="button" class="px-6 py-2.5 rounded-xl bg-cosmos-gold text-cosmos-950 font-bold text-sm cursor-pointer">
-          閉じる
+        <button type="button" onclick="resetDefaultUrls()"
+          class="min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 text-purple-200 text-xs font-bold cursor-pointer">
+          初期ファイル名に戻す
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       JavaScript ロジック（完全エラーフリー・12占術対応）
-  ========================================================= -->
+  <!-- トースト通知 -->
+  <div id="toast"
+    class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-full shadow-xl">
+    メッセージを保存しました
+  </div>
+
   <script>
-    // 1. 全12種類の占いマスターデータ（360° ÷ 12 = 30°均等分割）
-    const FORTUNE_ITEMS = [
+    // =========================================================================
+    // 1. 全12占術マスターデータ（360° ÷ 12 = 各30°均等分割）
+    // =========================================================================
+    const DEFAULT_FORTUNES = [
       {
-        id: 'astrology',
-        name: '星読み（西洋占星術）',
+        id: 'hoshiyomi',
         shortName: '星読み',
-        icon: '✨',
+        fullName: '星読み（西洋占星術）',
+        icon: '♈',
+        color: '#2e2259',
+        accent: '#a78bfa',
         defaultUrl: '星読みindex.html',
-        subtitle: '星辰の響き - 過去・現在・未来のライフ・リーディング',
-        desc: '生年月日・出生時間・出生地（47都道府県＆G20対応）から太陽星座・月星座・アセンダントを算出し、総合・健康・恋愛・仕事・家族の過去・現在・未来を読み解きます。',
-        tip: '出生時間がわかる場合は入力すると、アセンダント（第一印象や人生の初期設定）まで精密に鑑定できます。',
-        color1: '#1e1b4b',
-        color2: '#312e81',
+        desc: '生年月日・出生時間・出生地からホロスコープを解析し、過去・現在・未来の運勢と星々のメッセージを読み解きます。'
       },
       {
-        id: 'animal',
-        name: 'どうぶつ占い',
+        id: 'doubutsu',
         shortName: 'どうぶつ占い',
-        icon: '🐾',
+        fullName: 'どうぶつ占い（全60分類）',
+        icon: '🦁',
+        color: '#4a2511',
+        accent: '#fb923c',
         defaultUrl: 'どうぶつ占いindex.html',
-        subtitle: '四柱推命ベース・全60分類キャラクター＆相性診断',
-        desc: '12種類の動物×10色の全60分類から本質キャラクターを診断！隠れキャラ（本質・表面・意思・希望）や今日のラッキーカラー、SNSシェア画像生成まで楽しめます。',
-        tip: 'メインの動物だけでなく「表面キャラ」と「意思キャラ」を見ると、仕事や恋愛での意外な一面が見えてきます。',
-        color1: '#7c2d12',
-        color2: '#b45309',
+        desc: '12種類の動物×10色の全60分類から、あなたの本質キャラ・隠れキャラ4面・今日のラッキーカラーや相性を診断します。'
       },
       {
-        id: 'dream',
-        name: '夢診断',
+        id: 'yume',
         shortName: '夢診断',
+        fullName: '深層心理・夢診断',
         icon: '🌙',
+        color: '#172554',
+        accent: '#60a5fa',
         defaultUrl: '夢診断index.html',
-        subtitle: '深層心理・夢語りリーディング',
-        desc: '昨晩見た夢の情景や登場人物、交わしたセリフをそのまま文章で入力すると、心理学ベースで言葉やシンボルを拾い上げ、深層心理からのメッセージを紐解きます。',
-        tip: '夢のストーリーだけでなく「夢の中でどんな気持ちだったか（楽しい・焦った等）」も書くとより深く鑑定できます。',
-        color1: '#2e1065',
-        color2: '#4c1d95',
+        desc: '昨晩見た夢の情景や印象的な言葉・会話を丁寧に紐解き、深層心理からのメッセージと今のあなたへの問いかけを届けます。'
       },
       {
-        id: 'direction',
-        name: '方位占い（九星気学）',
+        id: 'houi',
         shortName: '方位占い',
+        fullName: '九星気学・方位占い',
         icon: '🧭',
+        color: '#134e4a',
+        accent: '#2dd4bf',
         defaultUrl: '九星気学index.html',
-        subtitle: '九星気学 方位・星回り鑑定盤',
-        desc: '本命星・月命星と後天定位盤の巡りアニメーションから、今年の星回り・吉方位（大吉・吉）・避けるべき凶方位・月盤の開運タイミング・相性まで鑑定します。',
-        tip: '吉方位への旅行や神社参拝の前に、年盤と月盤が重なる大吉方位をチェックするのがおすすめです。',
-        color1: '#0f2942',
-        color2: '#1e4e79',
+        desc: '本命星・月命星と後天定位盤の巡りから、今年の立ち位置や吉方位・凶方位、開運のための「方位取り」を鑑定します。'
       },
       {
-        id: 'name',
-        name: '姓名判断',
+        id: 'seimei',
         shortName: '姓名判断',
-        icon: '🖋️',
+        fullName: '桑野式 姓名判断',
+        icon: '✍️',
+        color: '#1e3a8a',
+        accent: '#93c5fd',
         defaultUrl: '姓名判断index.html',
-        subtitle: '桑野式 姓名判断（五格・四運・陰陽五行鑑定）',
-        desc: '旧字体・部首換算ルールに基づいた桑野式姓名判断で、天格・人格・地格・外格・総格の五格に加え、社会運・家庭運・内運A/Bの四運と三才五行を立体鑑定します。',
-        tip: '未登録の珍しい漢字があっても、その場で画数を登録してブラウザに記憶させることができます。',
-        color1: '#14362d',
-        color2: '#1f5446',
+        desc: '姓と名の画数から五格・四運・陰陽配列・三才五行を立体的に分析し、人生の基本運から社会運・家庭運まで詳しく読み解きます。'
       },
       {
-        id: 'palm',
-        name: '手相占い',
+        id: 'tesou',
         shortName: '手相占い',
+        fullName: 'AI手相占い',
         icon: '🖐️',
+        color: '#3b0764',
+        accent: '#e879f9',
         defaultUrl: '手相index.html',
-        subtitle: 'AI手相占い - Mystic Palm Reader',
-        desc: 'カメラに手のひらをかざすだけで自動撮影＆掌紋解析！左手（先天運）・右手（後天運）を切り替えて、生命線・頭脳線・感情線・財運線・結婚線と鑑定カードを出力します。',
-        tip: '明るい場所で5本の指を大きく広げてガイド枠に合わせると、シワの溝までくっきり読み取れます。',
-        color1: '#3b0764',
-        color2: '#581c87',
+        desc: 'カメラで手のひらをかざすだけで自動撮影・解析！生命線・頭脳線・感情線・金運・結婚線から今の運勢を鑑定します。'
       },
       {
         id: 'teiou',
-        name: '帝王占術（レオン風）',
         shortName: '帝王占術',
+        fullName: '帝王占術（十二神仏鑑定）',
         icon: '⛩️',
+        color: '#7f1d1d',
+        accent: '#f87171',
         defaultUrl: '帝王index.html',
-        subtitle: '十二神仏の導きと運命鑑定',
-        desc: '四柱推命と帝王学・神仏の教えを融合し、おしゃかさん・竜神さん・あまてらすさん等12の帝王サイン、開運アクション、ご縁のある神社仏閣、帝王神託カードを鑑定します。',
-        tip: '鑑定結果はA4サイズの正式鑑定書としてPDF保存・印刷も可能。今の迷いには「帝王カード」も引いてみてください。',
-        color1: '#7f1d1d',
-        color2: '#991b1b',
+        desc: '四柱推命と帝王学・神仏の教えを融合し、あなたを守護する「帝王サイン」や開運アクション、ご縁のある神社仏閣を導きます。'
       },
       {
-        id: 'getters',
-        name: '五星三心（ゲッターズ風）',
+        id: 'gosei',
         shortName: '五星三心',
+        fullName: '五星三心占い 総合診断',
         icon: '🎭',
+        color: '#334155',
+        accent: '#cbd5e1',
         defaultUrl: 'ゲッターズindex.html',
-        subtitle: '五星三心占い 総合診断＆恋愛相性',
-        desc: '生年月日から命数と12タイプ（金・銀の羅針盤座、インディアン座、鳳凰座、時計座、カメレオン座、イルカ座）を算出し、基本性格・今日＆今週＆今年の運気・恋愛相性を診断します。',
-        tip: '「恋愛相性をみる」タブでお相手の生年月日を入れると、2人の相性度（%）と距離の縮め方が分かります。',
-        color1: '#1f2937',
-        color2: '#374151',
+        desc: '生年月日から12タイプ（羅針盤・インディアン・鳳凰・時計・カメレオン・イルカの金/銀）を算出し、基本性格や恋愛相性を占います。'
       },
       {
         id: 'rokusei',
-        name: '六星占術（細木風）',
         shortName: '六星占術',
-        icon: '📜',
+        fullName: '六星占術 運命鑑定書',
+        icon: '🔯',
+        color: '#581c87',
+        accent: '#c084fc',
         defaultUrl: '六星占術index.html',
-        subtitle: '六星占術 運命鑑定書（年運・月運・日運・12年周期）',
-        desc: '運命数と星数から6つの運命星（＋／－）を導き出し、今年の運気・大殺界の時期を含む12年運気年表・今日と今月の運勢・お相手との相性を和紙調の鑑定書で表示します。',
-        tip: '12年運気年表で「陰影・停止・減退」の大殺界の時期を把握しておくと、攻める年と守る年のメリハリがつけられます。',
-        color1: '#713f12',
-        color2: '#854d0e',
+        desc: 'あなたの運命星（＋／－）と12の運命周期から、今年・今月・本日の運気の流れと大殺界の過ごし方を丁寧に鑑定します。'
       },
       {
-        id: 'shichusuimei',
-        name: '四柱推命',
+        id: 'shichuu',
         shortName: '四柱推命',
-        icon: '☯️',
+        fullName: '四柱推命 秘伝鑑定書',
+        icon: '📜',
+        color: '#422006',
+        accent: '#facc15',
         defaultUrl: '四柱推命index.html',
-        subtitle: '四柱推命 秘伝鑑定書（空亡・大運・年運完全版）',
-        desc: '生年月日時と性別から年柱・月柱・日柱・時柱の四柱八字、月支元命、空亡（天中殺）、陰陽五行バランス、10年ごとの大運、今後10年の年運まで本格的に鑑定します。',
-        tip: '出生時刻が分かると時柱まで正確に算出でき、A4縦サイズの秘伝鑑定書としてPDF保存・印字もできます。',
-        color1: '#172554',
-        color2: '#1e3a8a',
+        desc: '生年月日時から四柱八字の命式表・空亡（天中殺）・陰陽五行・10年ごとの大運と年運まで本格的に紐解く秘伝鑑定書です。'
       },
       {
         id: 'tarot',
-        name: 'タロット占い',
         shortName: 'タロット占い',
+        fullName: '78枚フルデッキ・タロット',
         icon: '🃏',
+        color: '#311042',
+        accent: '#f472b6',
         defaultUrl: 'タロットindex.html',
-        subtitle: '78枚フルデッキ神秘の託宣（スプレッド対応）',
-        desc: '大アルカナ22枚・小アルカナ56枚の全78枚フルデッキを搭載！1枚引き・3枚時系列・4枚相手の気持ち・10枚ケルト十字・Yes/No占いまで、3Dフリップ演出で託宣を授けます。',
-        tip: '問いかけ欄に具体的な質問を入力してからカードを展開すると、総括アドバイスも質問に合わせて表示されます。',
-        color1: '#311042',
-        color2: '#4a1564',
+        desc: '大アルカナ22枚・小アルカナ56枚の全78枚フルデッキを使用し、1枚引き・3枚時系列・ケルト十字・Yes/No託宣まで展開します。'
       },
       {
         id: 'omikuji',
-        name: 'おみくじ（和歌御神籤）',
         shortName: 'おみくじ',
+        fullName: '和歌で読み解く 御神籤',
         icon: '🎋',
+        color: '#881337',
+        accent: '#fda4af',
         defaultUrl: 'おみくじindex.html',
-        subtitle: '和歌で読み解く 御神籤（縦書き御歌・項目別御託宣）',
-        desc: 'おみくじ筒を振って御神籤棒を引き、古今和歌集などの美しい縦書き和歌（ルビ付き）・現代語訳・神様からの教え・願望や待人などの項目別御託宣を読み解きます。',
-        tip: '心を静めて筒をタップするとアニメーションで御神籤棒が飛び出し、和紙の御神籤用紙が開きます。',
-        color1: '#881337',
-        color2: '#be123c',
-      },
+        desc: 'おみくじ筒を振って御神籤棒を引き、古の和歌に込められた神様からの教えと、願望・待人・商売・学問の御託宣を受け取ります。'
+      }
     ];
 
-    // v2キー（旧11件データが残っていても安全にマージ・移行）
-    const STORAGE_URLS_KEY = 'fortune_roulette_urls_v2';
-    const LEGACY_URLS_KEY = 'fortune_roulette_urls_v1';
-    const STORAGE_HISTORY_KEY = 'fortune_roulette_history_v2';
+    const STORAGE_KEY_URLS = 'fortune_roulette_urls_v2';
+    const STORAGE_KEY_EXCLUDED = 'fortune_roulette_excluded_v2';
+    const STORAGE_KEY_HISTORY = 'fortune_roulette_history_v2';
 
-    // 2. アプリ状態管理
+    // 状態管理
     let customUrls = {};
+    let excludedIds = [];
+    let historyItems = [];
     let currentRotation = 0;
     let isSpinning = false;
-    let selectedItem = null;
-    let isSoundEnabled = true;
-    let excludeDrawnMode = false;
-    let excludedIds = new Set();
-    let drawHistory = [];
+    let soundEnabled = true;
+    let excludeMode = false;
+    let selectedFortune = null;
     let audioCtx = null;
 
-    // 3. 初期化処理
+    // =========================================================================
+    // 2. 初期化処理
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initStarfield();
-      loadCustomUrls();
-      loadHistory();
-      bindEvents();
+      loadSavedState();
       renderRouletteWheel();
       renderFortuneCardsGrid();
-      renderHistory();
+      renderHistoryList();
       updateExcludeStatusUI();
-      switchMobileTab('roulette');
     });
 
-    // 4. イベントリスナーの安全なバインド
-    function bindEvents() {
-      const bindClick = (id, fn) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('click', fn);
-      };
-
-      bindClick('btn-sound-toggle', toggleSound);
-      bindClick('btn-open-guide', openGuideModal);
-      bindClick('btn-open-settings', openSettingsModal);
-      bindClick('center-spin-btn', spinRoulette);
-      bindClick('main-spin-btn', spinRoulette);
-      bindClick('btn-reset-excluded', resetExcludedList);
-      bindClick('btn-clear-history', clearHistory);
-
-      const excludeToggle = document.getElementById('exclude-drawn-toggle');
-      if (excludeToggle) {
-        excludeToggle.addEventListener('change', onToggleExcludeMode);
-      }
-
-      // スマホ下部ナビゲーション
-      document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tab = btn.getAttribute('data-tab');
-          if (tab) switchMobileTab(tab);
-        });
-      });
-
-      // 当選モーダル
-      bindClick('btn-close-result', closeResultModal);
-      bindClick('modal-launch-btn', launchSelectedFortune);
-      bindClick('btn-spin-again', spinAgainFromModal);
-      const resModal = document.getElementById('result-modal');
-      if (resModal) {
-        resModal.addEventListener('click', (e) => {
-          if (e.target === resModal) closeResultModal();
-        });
-      }
-
-      // 設定モーダル
-      bindClick('btn-close-settings', closeSettingsModal);
-      bindClick('btn-reset-urls', resetUrlsToDefault);
-      bindClick('btn-export-json', exportSettingsJson);
-      bindClick('btn-save-settings', saveSettings);
-      const importInput = document.getElementById('input-import-json');
-      if (importInput) {
-        importInput.addEventListener('change', importSettingsJson);
-      }
-      const setModal = document.getElementById('settings-modal');
-      if (setModal) {
-        setModal.addEventListener('click', (e) => {
-          if (e.target === setModal) closeSettingsModal();
-        });
-      }
-
-      // ガイドモーダル
-      bindClick('btn-close-guide', closeGuideModal);
-      bindClick('btn-close-guide-bottom', closeGuideModal);
-      const guideModal = document.getElementById('guide-modal');
-      if (guideModal) {
-        guideModal.addEventListener('click', (e) => {
-          if (e.target === guideModal) closeGuideModal();
-        });
-      }
-    }
-
-    // 5. 星屑アニメーション背景（Canvasリサイズ対応）
     function initStarfield() {
-      const canvas = document.getElementById('starfield-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      let stars = [];
-
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const starCount = Math.min(90, Math.floor((canvas.width * canvas.height) / 14000));
-        stars = Array.from({ length: starCount }, () => ({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: Math.random() * 1.4 + 0.4,
-          alpha: Math.random(),
-          speed: (Math.random() * 0.014 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
-        }));
+      const container = document.getElementById('starfield');
+      if (!container) return;
+      const count = window.innerWidth < 640 ? 32 : 60;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'star-dot';
+        const size = (Math.random() * 2.2 + 1).toFixed(1);
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        dot.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        dot.style.setProperty('--dur', `${(Math.random() * 2.5 + 1.8).toFixed(1)}s`);
+        dot.style.animationDelay = `${(Math.random() * 2).toFixed(1)}s`;
+        frag.appendChild(dot);
       }
-
-      window.addEventListener('resize', resize);
-      resize();
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < stars.length; i++) {
-          const s = stars[i];
-          s.alpha += s.speed;
-          if (s.alpha >= 1) { s.alpha = 1; s.speed *= -1; }
-          if (s.alpha <= 0.15) { s.alpha = 0.15; s.speed *= -1; }
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(250, 235, 191, ${s.alpha * 0.7})`;
-          ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      }
-      draw();
+      container.appendChild(frag);
     }
 
-    // 6. スマホ下部3タブ切り替え（md未満で有効、md以上はCSSで常時表示）
-    function switchMobileTab(tabName) {
-      const panels = {
-        roulette: document.getElementById('panel-roulette'),
-        list: document.getElementById('panel-list'),
-        history: document.getElementById('panel-history'),
-      };
-      const navBtns = {
-        roulette: document.getElementById('nav-tab-roulette'),
-        list: document.getElementById('nav-tab-list'),
-        history: document.getElementById('nav-tab-history'),
-      };
+    function loadSavedState() {
+      try {
+        // 旧v1設定があれば移行しつつv2を読み込む
+        const legacyUrls = JSON.parse(localStorage.getItem('fortune_roulette_urls_v1') || '{}');
+        const savedUrls = JSON.parse(localStorage.getItem(STORAGE_KEY_URLS) || '{}');
+        customUrls = { ...legacyUrls, ...savedUrls };
 
-      Object.keys(panels).forEach((key) => {
-        const panel = panels[key];
-        const btn = navBtns[key];
-        if (!panel || !btn) return;
+        const savedEx = JSON.parse(localStorage.getItem(STORAGE_KEY_EXCLUDED) || '[]');
+        if (Array.isArray(savedEx)) excludedIds = savedEx;
 
-        if (key === tabName) {
-          panel.classList.remove('hidden');
-          if (key === 'roulette') {
-            panel.classList.add('flex');
-          }
-          btn.classList.remove('text-slate-400', 'font-medium');
-          btn.classList.add('text-cosmos-gold', 'font-bold');
-        } else {
-          panel.classList.add('hidden');
-          if (key === 'roulette') {
-            panel.classList.remove('flex');
-          }
-          btn.classList.remove('text-cosmos-gold', 'font-bold');
-          btn.classList.add('text-slate-400', 'font-medium');
+        const savedHist = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+        if (Array.isArray(savedHist)) historyItems = savedHist;
+      } catch (e) {
+        console.warn('Storage load fallback:', e);
+      }
+    }
+
+    function getFortuneUrl(fortune) {
+      const custom = customUrls[fortune.id];
+      return (custom && custom.trim()) ? custom.trim() : fortune.defaultUrl;
+    }
+
+    // =========================================================================
+    // 3. 12分割SVGルーレット盤面の描画（1セクター = 30°）
+    // =========================================================================
+    function renderRouletteWheel() {
+      const svg = document.getElementById('rouletteSvg');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const cx = 200;
+      const cy = 200;
+      const r = 192;
+      const count = DEFAULT_FORTUNES.length; // 12
+      const sliceDeg = 360 / count; // 30度
+
+      // 外周リング背景
+      const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      outerRing.setAttribute('cx', cx);
+      outerRing.setAttribute('cy', cy);
+      outerRing.setAttribute('r', '198');
+      outerRing.setAttribute('fill', '#120d26');
+      outerRing.setAttribute('stroke', '#e5c16c');
+      outerRing.setAttribute('stroke-width', '3');
+      svg.appendChild(outerRing);
+
+      DEFAULT_FORTUNES.forEach((item, index) => {
+        // 0番目が真上（-90度）を中心に左右15度ずつ配置されるように計算
+        const startAngleDeg = -90 - (sliceDeg / 2) + index * sliceDeg;
+        const endAngleDeg = startAngleDeg + sliceDeg;
+        const midAngleDeg = startAngleDeg + (sliceDeg / 2);
+
+        const startRad = (startAngleDeg * Math.PI) / 180;
+        const endRad = (endAngleDeg * Math.PI) / 180;
+
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
+
+        const isExcluded = excludeMode && excludedIds.includes(item.id);
+
+        // 扇形パス
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', isExcluded ? '#161421' : item.color);
+        path.setAttribute('stroke', '#e5c16c');
+        path.setAttribute('stroke-width', '1.4');
+        path.setAttribute('opacity', isExcluded ? '0.45' : '1');
+        svg.appendChild(path);
+
+        // 外周の飾り鋲（ゴールドドット）
+        const dotX = cx + (r - 8) * Math.cos(startRad);
+        const dotY = cy + (r - 8) * Math.sin(startRad);
+        const stud = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        stud.setAttribute('cx', dotX.toFixed(2));
+        stud.setAttribute('cy', dotY.toFixed(2));
+        stud.setAttribute('r', '2.6');
+        stud.setAttribute('fill', '#fff0b8');
+        svg.appendChild(stud);
+
+        // アイコン＆占術名ラベル（放射状に読みやすく配置）
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('transform', `translate(${cx}, ${cy}) rotate(${midAngleDeg + 90})`);
+        if (isExcluded) {
+          group.setAttribute('opacity', '0.4');
         }
+
+        // 絵文字アイコン（外側寄り）
+        const iconText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        iconText.setAttribute('x', '0');
+        iconText.setAttribute('y', '-152');
+        iconText.setAttribute('text-anchor', 'middle');
+        iconText.setAttribute('font-size', '21');
+        iconText.textContent = item.icon;
+        group.appendChild(iconText);
+
+        // 占術名（縦書き風に1文字ずつ並べて狭い30度セクターでも重ならないように配置）
+        const chars = Array.from(item.shortName);
+        const startY = -126;
+        const stepY = chars.length >= 6 ? 14.5 : 16.5;
+        const fontSize = chars.length >= 6 ? '12.5' : '14';
+
+        chars.forEach((ch, cIdx) => {
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', '0');
+          t.setAttribute('y', String(startY + cIdx * stepY));
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('fill', '#fffaf0');
+          t.setAttribute('font-size', fontSize);
+          t.setAttribute('font-weight', '700');
+          t.setAttribute('font-family', "'Shippori Mincho', sans-serif");
+          t.textContent = ch;
+          group.appendChild(t);
+        });
+
+        svg.appendChild(group);
       });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 7. Web Audio API 効果音エンジン（ユーザー操作時の安全resume & try-catch保護）
-    function getAudioContext() {
+    // =========================================================================
+    // 4. Web Audio API サウンドエンジン（スマホでも安全な遅延初期化）
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!soundEnabled) return null;
       try {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -826,7 +690,7 @@
           }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          audioCtx.resume();
         }
         return audioCtx;
       } catch (e) {
@@ -835,256 +699,123 @@
     }
 
     function playTickSound() {
-      if (!isSoundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
       try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
+        const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(780, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(240, ctx.currentTime + 0.042);
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.045);
 
-        gain.gain.setValueAtTime(0.13, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.042);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.048);
+        osc.start(now);
+        osc.stop(now + 0.05);
       } catch (e) {}
     }
 
     function playFanfareSound() {
-      if (!isSoundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
       try {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        // 神秘的なハープ・アルペジオ和音（C5 - E5 - G5 - B5 - D6）
-        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
         notes.forEach((freq, idx) => {
-          const startTime = ctx.currentTime + idx * 0.085;
+          const now = ctx.currentTime + idx * 0.09;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, startTime);
+          osc.frequency.setValueAtTime(freq, now);
 
-          gain.gain.setValueAtTime(0.001, startTime);
-          gain.gain.linearRampToValueAtTime(0.15, startTime + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.85);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(startTime);
-          osc.stop(startTime + 0.9);
+          osc.start(now);
+          osc.stop(now + 0.46);
         });
       } catch (e) {}
     }
 
     function toggleSound() {
-      isSoundEnabled = !isSoundEnabled;
-      const iconEl = document.getElementById('sound-icon');
-      const labelEl = document.getElementById('sound-label');
-      if (iconEl) iconEl.textContent = isSoundEnabled ? '🔊' : '🔇';
-      if (labelEl) labelEl.textContent = isSoundEnabled ? '効果音 ON' : '効果音 OFF';
-
-      if (isSoundEnabled) {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? '音ON' : '音OFF';
+      if (soundEnabled) {
         playTickSound();
-        showToast('🔊 効果音をオンにしました');
-      } else {
-        showToast('🔇 効果音をミュートにしました');
       }
     }
 
-    // 8. SVG 12分割ルーレット盤面の描画（360度 ÷ 12 ＝ 30度均等分割）
-    function renderRouletteWheel() {
-      const svg = document.getElementById('roulette-svg');
-      if (!svg) return;
-      svg.innerHTML = '';
-
-      const cx = 250;
-      const cy = 250;
-      const radius = 238;
-      const count = FORTUNE_ITEMS.length; // 12
-      const sliceDeg = 360 / count; // 30度
-
-      const svgNS = 'http://www.w3.org/2000/svg';
-
-      // セクターごとのグラデーション定義
-      const defs = document.createElementNS(svgNS, 'defs');
-      FORTUNE_ITEMS.forEach((item, i) => {
-        const grad = document.createElementNS(svgNS, 'linearGradient');
-        grad.setAttribute('id', `slice-grad-${i}`);
-        grad.setAttribute('x1', '0%');
-        grad.setAttribute('y1', '0%');
-        grad.setAttribute('x2', '100%');
-        grad.setAttribute('y2', '100%');
-
-        const stop1 = document.createElementNS(svgNS, 'stop');
-        stop1.setAttribute('offset', '0%');
-        stop1.setAttribute('stop-color', item.color1);
-
-        const stop2 = document.createElementNS(svgNS, 'stop');
-        stop2.setAttribute('offset', '100%');
-        stop2.setAttribute('stop-color', item.color2);
-
-        grad.appendChild(stop1);
-        grad.appendChild(stop2);
-        defs.appendChild(grad);
-      });
-      svg.appendChild(defs);
-
-      // 0番目が12時方向（真上）の中央に来るよう -90 - 15 = -105度から開始
-      const startOffset = -90 - sliceDeg / 2;
-
-      FORTUNE_ITEMS.forEach((item, i) => {
-        const isExcluded = excludeDrawnMode && excludedIds.has(item.id);
-        const a1 = (startOffset + i * sliceDeg) * (Math.PI / 180);
-        const a2 = (startOffset + (i + 1) * sliceDeg) * (Math.PI / 180);
-
-        const x1 = cx + radius * Math.cos(a1);
-        const y1 = cy + radius * Math.sin(a1);
-        const x2 = cx + radius * Math.cos(a2);
-        const y2 = cy + radius * Math.sin(a2);
-
-        const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`;
-        const path = document.createElementNS(svgNS, 'path');
-        path.setAttribute('d', pathData);
-        path.setAttribute('fill', `url(#slice-grad-${i})`);
-        path.setAttribute('stroke', '#e2ba5c');
-        path.setAttribute('stroke-width', '1.6');
-        path.setAttribute('opacity', isExcluded ? '0.26' : '1');
-        svg.appendChild(path);
-
-        // 外周の飾りピン（ゴールド鋲）
-        const pinX = cx + (radius - 9) * Math.cos(a1);
-        const pinY = cy + (radius - 9) * Math.sin(a1);
-        const pin = document.createElementNS(svgNS, 'circle');
-        pin.setAttribute('cx', pinX);
-        pin.setAttribute('cy', pinY);
-        pin.setAttribute('r', '3.2');
-        pin.setAttribute('fill', '#fff5cc');
-        pin.setAttribute('stroke', '#8c6214');
-        pin.setAttribute('stroke-width', '1');
-        svg.appendChild(pin);
-
-        // ラベルとアイコン（30度セクターの中心線に沿って放射状に配置）
-        const midAngleDeg = startOffset + (i + 0.5) * sliceDeg;
-        const group = document.createElementNS(svgNS, 'g');
-        group.setAttribute('transform', `translate(${cx}, ${cy}) rotate(${midAngleDeg})`);
-        group.setAttribute('opacity', isExcluded ? '0.32' : '1');
-
-        // アイコン
-        const iconText = document.createElementNS(svgNS, 'text');
-        iconText.setAttribute('x', radius - 32);
-        iconText.setAttribute('y', '6');
-        iconText.setAttribute('text-anchor', 'middle');
-        iconText.setAttribute('font-size', '19');
-        iconText.setAttribute('transform', `rotate(90, ${radius - 32}, 0)`);
-        iconText.textContent = item.icon;
-        group.appendChild(iconText);
-
-        // 占い名
-        const labelText = document.createElementNS(svgNS, 'text');
-        labelText.setAttribute('x', radius - 94);
-        labelText.setAttribute('y', '4.5');
-        labelText.setAttribute('text-anchor', 'middle');
-        labelText.setAttribute('fill', '#fff9eb');
-        labelText.setAttribute('font-size', '13');
-        labelText.setAttribute('font-weight', '700');
-        labelText.setAttribute('font-family', '"Noto Serif JP", serif');
-        labelText.setAttribute('letter-spacing', '0.03em');
-        labelText.textContent = item.shortName;
-        group.appendChild(labelText);
-
-        svg.appendChild(group);
-      });
-
-      // 外枠ゴールドリング
-      const outerRing = document.createElementNS(svgNS, 'circle');
-      outerRing.setAttribute('cx', cx);
-      outerRing.setAttribute('cy', cy);
-      outerRing.setAttribute('r', radius);
-      outerRing.setAttribute('fill', 'none');
-      outerRing.setAttribute('stroke', '#e2ba5c');
-      outerRing.setAttribute('stroke-width', '5');
-      svg.appendChild(outerRing);
-    }
-
-    // 9. ルーレット回転アニメーション（30度×12分割対応）
+    // =========================================================================
+    // 5. ルーレット回転ロジック（12分割・イージング・針の弾き音連動）
+    // =========================================================================
     function spinRoulette() {
       if (isSpinning) return;
 
-      // ユーザー操作タイミングでAudioContextを起動
-      getAudioContext();
-
-      // 抽選候補リストの決定
-      let candidates = FORTUNE_ITEMS.map((_, idx) => idx);
-      if (excludeDrawnMode) {
-        const available = candidates.filter((idx) => !excludedIds.has(FORTUNE_ITEMS[idx].id));
-        if (available.length === 0) {
-          showToast('🎉 全12種類をコンプリートしました！対象を自動リセットします');
-          excludedIds.clear();
-          renderRouletteWheel();
-          renderFortuneCardsGrid();
-          updateExcludeStatusUI();
-          candidates = FORTUNE_ITEMS.map((_, idx) => idx);
-        } else {
-          candidates = available;
+      // 抽選対象プールを作成
+      let candidates = DEFAULT_FORTUNES.map((f, idx) => ({ fortune: f, index: idx }));
+      if (excludeMode) {
+        candidates = candidates.filter(c => !excludedIds.includes(c.fortune.id));
+        if (candidates.length === 0) {
+          showToast('全12占術を達成しました！リセットして再開します');
+          resetExcludedList();
+          candidates = DEFAULT_FORTUNES.map((f, idx) => ({ fortune: f, index: idx }));
         }
       }
 
       isSpinning = true;
-      setSpinButtonsDisabled(true);
+      ensureAudioContext();
 
-      const targetIndex = candidates[Math.floor(Math.random() * candidates.length)];
-      const count = FORTUNE_ITEMS.length; // 12
-      const sliceDeg = 360 / count; // 30度
+      const spinBtn = document.getElementById('spinBtn');
+      const hintText = document.getElementById('spinHintText');
+      const svg = document.getElementById('rouletteSvg');
+      const pointer = document.getElementById('wheelPointer');
 
-      const targetAngleMod = ((360 - (targetIndex * sliceDeg) % 360) + 360) % 360;
-      const currentMod = ((currentRotation % 360) + 360) % 360;
-      let deltaAngle = targetAngleMod - currentMod;
-      if (deltaAngle <= 0) deltaAngle += 360;
+      spinBtn.disabled = true;
+      hintText.textContent = '運命の星が巡っています…';
 
-      // セクター内での自然な揺らぎ（±30%以内）
-      const jitter = (Math.random() - 0.5) * (sliceDeg * 0.6);
-      const extraSpins = (6 + Math.floor(Math.random() * 3)) * 360;
-      const totalDelta = extraSpins + deltaAngle + jitter;
+      // 当選インデックスをランダム決定
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      const winnerIndex = picked.index;
+      const sliceDeg = 360 / DEFAULT_FORTUNES.length; // 30度
+
+      // index番目を真上（0度）に停止させるための目標角度
+      const targetCenterAngle = (360 - (winnerIndex * sliceDeg)) % 360;
+      const jitter = (Math.random() - 0.5) * (sliceDeg * 0.55); // セクター内で自然なズレ
+      const finalNormalized = (targetCenterAngle + jitter + 360) % 360;
+
+      const currentNormalized = ((currentRotation % 360) + 360) % 360;
+      const deltaAngle = ((finalNormalized - currentNormalized + 360) % 360) + 360 * 6; // 6回転＋差分
 
       const startRotation = currentRotation;
-      const endRotation = startRotation + totalDelta;
-      const duration = 4300;
+      const endRotation = startRotation + deltaAngle;
+      const duration = 3800; // 3.8秒
       const startTime = performance.now();
-
-      const svgEl = document.getElementById('roulette-svg');
-      const pointerEl = document.getElementById('wheel-pointer');
       let lastSectorPassed = Math.floor((startRotation + sliceDeg / 2) / sliceDeg);
-
-      function easeOutQuint(t) {
-        return 1 - Math.pow(1 - t, 5);
-      }
 
       function animateFrame(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
-        const eased = easeOutQuint(progress);
-        const angle = startRotation + totalDelta * eased;
+        // easeOutQuint
+        const eased = 1 - Math.pow(1 - progress, 5);
+        const activeDeg = startRotation + deltaAngle * eased;
 
-        if (svgEl) {
-          svgEl.style.transform = `rotate(${angle}deg)`;
-        }
+        svg.style.transform = `rotate(${activeDeg.toFixed(2)}deg)`;
 
-        const currentSectorPassed = Math.floor((angle + sliceDeg / 2) / sliceDeg);
-        if (currentSectorPassed !== lastSectorPassed) {
-          lastSectorPassed = currentSectorPassed;
+        // セクター境界を通過するたびにクリック音と針の揺れを発生
+        const currentSector = Math.floor((activeDeg + sliceDeg / 2) / sliceDeg);
+        if (currentSector !== lastSectorPassed) {
+          lastSectorPassed = currentSector;
           playTickSound();
-          if (pointerEl) {
-            pointerEl.classList.remove('pointer-ticking');
-            void pointerEl.offsetWidth;
-            pointerEl.classList.add('pointer-ticking');
-          }
+          pointer.classList.remove('pointer-tick');
+          void pointer.offsetWidth;
+          pointer.classList.add('pointer-tick');
         }
 
         if (progress < 1) {
@@ -1092,420 +823,276 @@
         } else {
           currentRotation = endRotation;
           isSpinning = false;
-          setSpinButtonsDisabled(false);
-          onSpinComplete(FORTUNE_ITEMS[targetIndex]);
+          spinBtn.disabled = false;
+          hintText.textContent = `「${picked.fortune.fullName}」が選ばれました！`;
+          onSpinComplete(picked.fortune);
         }
       }
 
       requestAnimationFrame(animateFrame);
     }
 
-    function setSpinButtonsDisabled(disabled) {
-      const mainBtn = document.getElementById('main-spin-btn');
-      const centerBtn = document.getElementById('center-spin-btn');
-      if (mainBtn) {
-        mainBtn.disabled = disabled;
-        mainBtn.classList.toggle('opacity-60', disabled);
-        mainBtn.classList.toggle('cursor-not-allowed', disabled);
-      }
-      if (centerBtn) {
-        centerBtn.disabled = disabled;
-        centerBtn.classList.toggle('opacity-80', disabled);
-        centerBtn.classList.toggle('cursor-not-allowed', disabled);
-      }
-    }
-
-    // 10. 当選時の処理＆ボトムシートモーダル表示
-    function onSpinComplete(item) {
-      if (!item) return;
-      selectedItem = item;
+    function onSpinComplete(fortune) {
+      selectedFortune = fortune;
       playFanfareSound();
 
-      excludedIds.add(item.id);
-      if (excludeDrawnMode) {
+      // 重複除外モード時は除外リストへ追加
+      if (excludeMode && !excludedIds.includes(fortune.id)) {
+        excludedIds.push(fortune.id);
+        localStorage.setItem(STORAGE_KEY_EXCLUDED, JSON.stringify(excludedIds));
         renderRouletteWheel();
         renderFortuneCardsGrid();
         updateExcludeStatusUI();
       }
 
-      // 履歴へ追加（最大10件）
-      drawHistory.unshift({ id: item.id, name: item.shortName, icon: item.icon });
-      if (drawHistory.length > 10) drawHistory.pop();
-      saveHistory();
-      renderHistory();
+      // 抽選履歴へ保存
+      addHistoryRecord(fortune);
 
-      // モーダルに情報を反映
-      const targetUrl = getFortuneUrl(item);
-      const iconBox = document.getElementById('modal-res-icon');
-      if (iconBox) {
-        iconBox.textContent = item.icon;
-        iconBox.style.background = `linear-gradient(135deg, ${item.color1}, ${item.color2})`;
-      }
-
-      const setText = (id, txt) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = txt;
-      };
-      setText('modal-res-name', item.name);
-      setText('modal-res-sub', item.subtitle);
-      setText('modal-res-desc', item.desc);
-      setText('modal-res-tip', item.tip);
-      setText('modal-res-url', targetUrl);
-
-      const modal = document.getElementById('result-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+      // モーダル表示
+      openResultModal(fortune);
     }
 
-    function closeResultModal() {
-      const modal = document.getElementById('result-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function spinAgainFromModal() {
-      closeResultModal();
-      setTimeout(() => spinRoulette(), 160);
-    }
-
-    function launchSelectedFortune() {
-      if (!selectedItem) return;
-      openFortuneApp(selectedItem);
-    }
-
-    function openFortuneApp(item) {
-      if (!item) return;
-      const url = getFortuneUrl(item);
-      showToast(`🔮「${item.name}」を新しいウィンドウで開きます`);
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    // 11. 重複除外モード・当選履歴管理
-    function onToggleExcludeMode() {
-      const toggle = document.getElementById('exclude-drawn-toggle');
-      excludeDrawnMode = !!(toggle && toggle.checked);
+    // =========================================================================
+    // 6. 重複除外・履歴・モーダル・モバイルタブ制御
+    // =========================================================================
+    function toggleExcludeMode() {
+      excludeMode = document.getElementById('excludePlayedToggle').checked;
       renderRouletteWheel();
       renderFortuneCardsGrid();
       updateExcludeStatusUI();
-      if (excludeDrawnMode) {
-        showToast('🎯 重複除外モードをオンにしました');
-      } else {
-        showToast('🎡 全12種均等モードに戻しました');
-      }
+    }
+
+    function resetExcludedList() {
+      excludedIds = [];
+      localStorage.setItem(STORAGE_KEY_EXCLUDED, JSON.stringify(excludedIds));
+      renderRouletteWheel();
+      renderFortuneCardsGrid();
+      updateExcludeStatusUI();
+      showToast('全12占術をルーレットに戻しました');
     }
 
     function updateExcludeStatusUI() {
-      const pill = document.getElementById('remaining-pill');
-      const resetBtn = document.getElementById('btn-reset-excluded');
-      const countEl = document.getElementById('remaining-count');
-      if (!pill || !resetBtn || !countEl) return;
+      const badge = document.getElementById('remainingBadge');
+      const resetBtn = document.getElementById('resetExcludeBtn');
+      const remaining = DEFAULT_FORTUNES.length - excludedIds.length;
 
-      if (excludeDrawnMode) {
-        pill.classList.remove('hidden');
-        resetBtn.classList.remove('hidden');
-        const remaining = Math.max(0, FORTUNE_ITEMS.length - excludedIds.size);
-        countEl.textContent = String(remaining);
+      if (excludeMode) {
+        badge.textContent = `残り ${remaining} / 12 占術`;
+        if (excludedIds.length > 0) {
+          resetBtn.classList.remove('hidden');
+        } else {
+          resetBtn.classList.add('hidden');
+        }
       } else {
-        pill.classList.add('hidden');
+        badge.textContent = '全12占術スタンバイ';
         resetBtn.classList.add('hidden');
       }
     }
 
-    function resetExcludedList() {
-      excludedIds.clear();
-      renderRouletteWheel();
-      renderFortuneCardsGrid();
-      updateExcludeStatusUI();
-      showToast('✨ 全12占術を抽選対象に戻しました');
-    }
-
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) drawHistory = parsed;
-        }
-      } catch (e) {
-        drawHistory = [];
-      }
-    }
-
-    function saveHistory() {
-      try {
-        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(drawHistory));
-      } catch (e) {}
+    function addHistoryRecord(fortune) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      historyItems.unshift({
+        id: fortune.id,
+        fullName: fortune.fullName,
+        icon: fortune.icon,
+        time: `${hh}:${mm}`
+      });
+      if (historyItems.length > 30) historyItems.pop();
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyItems));
+      renderHistoryList();
     }
 
     function clearHistory() {
-      drawHistory = [];
-      saveHistory();
-      renderHistory();
-      showToast('🗑️ 当選履歴をクリアしました');
+      historyItems = [];
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyItems));
+      renderHistoryList();
+      showToast('抽選履歴をクリアしました');
     }
 
-    function renderHistory() {
-      const container = document.getElementById('history-list');
-      if (!container) return;
+    function renderHistoryList() {
+      const container = document.getElementById('historyList');
+      const badge = document.getElementById('historyCountBadge');
 
-      if (drawHistory.length === 0) {
-        container.innerHTML = '<span class="text-xs text-slate-500">まだルーレットを回していません</span>';
+      if (historyItems.length > 0) {
+        badge.textContent = historyItems.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (historyItems.length === 0) {
+        container.innerHTML = '<p class="text-xs text-purple-200/50 text-center py-6">まだ抽選履歴はありません</p>';
         return;
       }
 
-      container.innerHTML = drawHistory
-        .map((h, idx) => `
-          <button type="button" data-fortune-id="${h.id}" class="history-chip-btn px-2.5 py-1.5 rounded-xl bg-cosmos-950/90 active:bg-cosmos-800 border ${idx === 0 ? 'border-cosmos-gold text-cosmos-goldLight' : 'border-white/10 text-slate-300'} text-xs flex items-center gap-1.5 transition cursor-pointer" title="クリックで起動">
-            <span>${h.icon}</span>
-            <span>${h.name}</span>
-          </button>
-        `)
-        .join('');
-
-      container.querySelectorAll('.history-chip-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-fortune-id');
-          if (id) openFortuneById(id);
-        });
-      });
+      container.innerHTML = historyItems.map(item => {
+        const fObj = DEFAULT_FORTUNES.find(f => f.id === item.id) || DEFAULT_FORTUNES[0];
+        return `
+          <div class="flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-3 py-2.5 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg shrink-0">${item.icon}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-amber-100 truncate">${item.fullName}</p>
+                <p class="text-[10px] text-purple-300/70">${item.time} に当選</p>
+              </div>
+            </div>
+            <button type="button" onclick="openDirectFortune('${fObj.id}')"
+              class="shrink-0 min-h-[36px] px-3 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs font-bold cursor-pointer">
+              開く
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
-    // 12. 全12占術カードグリッド描画
     function renderFortuneCardsGrid() {
-      const grid = document.getElementById('fortune-cards-grid');
+      const grid = document.getElementById('fortuneGrid');
       if (!grid) return;
 
-      grid.innerHTML = FORTUNE_ITEMS.map((item, idx) => {
-        const url = getFortuneUrl(item);
-        const isDrawn = excludeDrawnMode && excludedIds.has(item.id);
+      grid.innerHTML = DEFAULT_FORTUNES.map(item => {
+        const isExcluded = excludeMode && excludedIds.includes(item.id);
         return `
-          <div data-fortune-id="${item.id}" class="fortune-card-item group relative rounded-2xl bg-cosmos-950/85 active:bg-cosmos-800 border border-cosmos-gold/25 hover:border-cosmos-gold p-3.5 transition-all duration-200 cursor-pointer shadow-md flex flex-col justify-between ${isDrawn ? 'opacity-45' : ''}">
-            <div class="flex items-start gap-3">
-              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl border border-cosmos-gold/40 shadow-inner shrink-0" style="background: linear-gradient(135deg, ${item.color1}, ${item.color2});">
-                ${item.icon}
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="font-cinzel text-[10px] text-cosmos-gold/80 font-bold">No.${String(idx + 1).padStart(2, '0')}</span>
-                  ${isDrawn ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700 text-slate-300">当選済</span>' : ''}
-                </div>
-                <h3 class="font-serif text-sm sm:text-base font-bold text-white group-hover:text-cosmos-goldLight transition-colors truncate">
-                  ${item.name}
-                </h3>
-                <p class="text-[11px] text-slate-300/80 leading-relaxed line-clamp-2 mt-0.5">
-                  ${item.desc}
-                </p>
-              </div>
+          <button type="button" onclick="openDirectFortune('${item.id}')"
+            class="min-h-[58px] text-left p-2.5 rounded-xl border transition flex items-center gap-2.5 cursor-pointer ${
+              isExcluded
+                ? 'bg-white/[0.02] border-white/10 opacity-45'
+                : 'bg-white/[0.06] hover:bg-amber-400/15 active:scale-[0.98] border-amber-300/25'
+            }">
+            <span class="text-2xl shrink-0">${item.icon}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-amber-100 truncate">${item.shortName}</div>
+              <div class="text-[10px] text-purple-200/70 truncate">${item.fullName}</div>
             </div>
-
-            <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
-              <span class="text-slate-400 font-mono truncate max-w-[155px]" title="${url}">${url}</span>
-              <span class="text-cosmos-gold font-bold flex items-center gap-0.5 shrink-0">
-                <span>体験する</span>
-                <span>→</span>
-              </span>
-            </div>
-          </div>
+          </button>
         `;
       }).join('');
-
-      grid.querySelectorAll('.fortune-card-item').forEach((card) => {
-        card.addEventListener('click', () => {
-          const id = card.getAttribute('data-fortune-id');
-          if (id) openFortuneById(id);
-        });
-      });
     }
 
-    function openFortuneById(id) {
-      const item = FORTUNE_ITEMS.find((f) => f.id === id);
-      if (item) openFortuneApp(item);
+    function openResultModal(fortune) {
+      document.getElementById('modalIcon').textContent = fortune.icon;
+      document.getElementById('modalSubTitle').textContent = fortune.fullName;
+      document.getElementById('modalTitle').textContent = fortune.shortName;
+      document.getElementById('modalDesc').textContent = fortune.desc;
+      document.getElementById('modalFileHint').textContent = `起動先: ${getFortuneUrl(fortune)}`;
+
+      const modal = document.getElementById('resultModal');
+      const sheet = document.getElementById('resultSheet');
+      sheet.classList.remove('sheet-enter');
+      void sheet.offsetWidth;
+      sheet.classList.add('sheet-enter');
+      modal.classList.remove('hidden');
     }
 
-    // 13. リンク先URL・ファイルパス設定（v2キー＆旧v1データ安全マージ対応）
-    function loadCustomUrls() {
-      const merged = {};
-      try {
-        // 旧v1設定があれば安全に引き継ぐ
-        const legacyRaw = localStorage.getItem(LEGACY_URLS_KEY);
-        if (legacyRaw) {
-          const legacyParsed = JSON.parse(legacyRaw);
-          if (legacyParsed && typeof legacyParsed === 'object') {
-            FORTUNE_ITEMS.forEach((item) => {
-              if (typeof legacyParsed[item.id] === 'string' && legacyParsed[item.id].trim() !== '') {
-                merged[item.id] = legacyParsed[item.id].trim();
-              }
-            });
-          }
-        }
-        // 現行v2設定で上書きマージ
-        const v2Raw = localStorage.getItem(STORAGE_URLS_KEY);
-        if (v2Raw) {
-          const v2Parsed = JSON.parse(v2Raw);
-          if (v2Parsed && typeof v2Parsed === 'object') {
-            FORTUNE_ITEMS.forEach((item) => {
-              if (typeof v2Parsed[item.id] === 'string' && v2Parsed[item.id].trim() !== '') {
-                merged[item.id] = v2Parsed[item.id].trim();
-              }
-            });
-          }
-        }
-      } catch (e) {}
-      customUrls = merged;
+    function closeResultModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('resultModal').classList.add('hidden');
     }
 
-    function getFortuneUrl(item) {
-      if (!item) return '';
-      return customUrls[item.id] && customUrls[item.id].trim() !== ''
-        ? customUrls[item.id].trim()
-        : item.defaultUrl;
+    function spinAgainFromModal() {
+      closeResultModal();
+      setTimeout(() => spinRoulette(), 150);
     }
 
-    function openSettingsModal() {
-      const listEl = document.getElementById('settings-list');
-      if (!listEl) return;
+    function openDirectFortune(fortuneId) {
+      const found = DEFAULT_FORTUNES.find(f => f.id === fortuneId);
+      if (!found) return;
+      selectedFortune = found;
+      openResultModal(found);
+    }
 
-      listEl.innerHTML = FORTUNE_ITEMS.map((item, idx) => {
-        const val = getFortuneUrl(item);
-        return `
-          <div class="bg-cosmos-950/90 border border-white/10 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-2">
-            <div class="sm:w-52 shrink-0 flex items-center gap-2">
-              <span class="text-base">${item.icon}</span>
-              <div>
-                <div class="text-xs font-bold text-cosmos-goldLight">${idx + 1}. ${item.name}</div>
-                <div class="text-[10px] text-slate-400">初期値: ${item.defaultUrl}</div>
-              </div>
-            </div>
-            <input type="text" id="url-input-${item.id}" value="${val.replace(/"/g, '&quot;')}" placeholder="${item.defaultUrl}" class="flex-1 bg-cosmos-900 border border-cosmos-gold/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-cosmos-gold" />
-          </div>
-        `;
-      }).join('');
-
-      const modal = document.getElementById('settings-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+    function launchSelectedFortune() {
+      if (!selectedFortune) return;
+      const targetUrl = getFortuneUrl(selectedFortune);
+      const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        // ポップアップブロック時は同タブで遷移
+        window.location.href = targetUrl;
       }
     }
 
-    function closeSettingsModal() {
-      const modal = document.getElementById('settings-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
-    function saveSettings() {
-      const updated = {};
-      FORTUNE_ITEMS.forEach((item) => {
-        const inp = document.getElementById(`url-input-${item.id}`);
-        if (inp) {
-          const val = inp.value.trim();
-          updated[item.id] = val || item.defaultUrl;
-        }
-      });
-      customUrls = updated;
-      try {
-        localStorage.setItem(STORAGE_URLS_KEY, JSON.stringify(customUrls));
-      } catch (e) {}
-
-      renderFortuneCardsGrid();
-      closeSettingsModal();
-      showToast('✅ 全12占術のリンク先設定を保存しました');
-    }
-
-    function resetUrlsToDefault() {
-      customUrls = {};
-      try {
-        localStorage.removeItem(STORAGE_URLS_KEY);
-        localStorage.removeItem(LEGACY_URLS_KEY);
-      } catch (e) {}
-      FORTUNE_ITEMS.forEach((item) => {
-        const inp = document.getElementById(`url-input-${item.id}`);
-        if (inp) inp.value = item.defaultUrl;
-      });
-      renderFortuneCardsGrid();
-      showToast('↺ 初期のHTMLファイル名に戻しました');
-    }
-
-    function exportSettingsJson() {
-      const exportObj = {};
-      FORTUNE_ITEMS.forEach((item) => {
-        const inp = document.getElementById(`url-input-${item.id}`);
-        exportObj[item.id] = inp ? inp.value.trim() : getFortuneUrl(item);
-      });
-      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'fortune_roulette_12_links.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('📥 12占術の設定JSONを書き出しました');
-    }
-
-    function importSettingsJson(event) {
-      const file = event.target && event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && typeof parsed === 'object') {
-            FORTUNE_ITEMS.forEach((item) => {
-              if (typeof parsed[item.id] === 'string') {
-                const inp = document.getElementById(`url-input-${item.id}`);
-                if (inp) inp.value = parsed[item.id];
-              }
-            });
-            showToast('📤 JSONを読み込みました。「設定を保存する」を押して確定してください');
-          }
-        } catch (err) {
-          showToast('⚠️ JSONファイルの形式が正しくありません');
-        }
+    // =========================================================================
+    // 7. スマホ下部ナビゲーション切り替え
+    // =========================================================================
+    function switchMobileTab(tabName) {
+      const panels = {
+        roulette: document.getElementById('tabPanelRoulette'),
+        list: document.getElementById('tabPanelList'),
+        history: document.getElementById('tabPanelHistory')
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      const buttons = {
+        roulette: document.getElementById('navBtnRoulette'),
+        list: document.getElementById('navBtnList'),
+        history: document.getElementById('navBtnHistory')
+      };
+
+      Object.keys(panels).forEach(key => {
+        if (key === tabName) {
+          panels[key].classList.remove('hidden');
+          if (key === 'roulette') panels[key].classList.add('flex');
+          buttons[key].className = 'flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-amber-300 font-bold border-t-2 border-amber-400 transition relative';
+        } else {
+          panels[key].classList.add('hidden');
+          panels[key].classList.remove('flex');
+          buttons[key].className = 'flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-purple-200/70 font-medium border-t-2 border-transparent transition relative';
+        }
+      });
     }
 
-    // 14. 使い方ガイドモーダル
-    function openGuideModal() {
-      const modal = document.getElementById('guide-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
+    // =========================================================================
+    // 8. リンク先設定モーダル
+    // =========================================================================
+    function openSettingsModal() {
+      const container = document.getElementById('settingsInputsContainer');
+      container.innerHTML = DEFAULT_FORTUNES.map(item => `
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+          <label class="flex items-center gap-1.5 text-xs font-bold text-amber-200 mb-1.5">
+            <span>${item.icon}</span>
+            <span>${item.fullName}</span>
+          </label>
+          <input type="text" data-fortune-id="${item.id}" value="${getFortuneUrl(item)}"
+            placeholder="${item.defaultUrl}"
+            class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-black/40 border border-amber-300/30 text-xs text-white focus:outline-none focus:border-amber-400" />
+        </div>
+      `).join('');
+
+      document.getElementById('settingsModal').classList.remove('hidden');
     }
 
-    function closeGuideModal() {
-      const modal = document.getElementById('guide-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+    function closeSettingsModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('settingsModal').classList.add('hidden');
     }
 
-    // 15. トースト通知
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-      toast.className = 'bg-cosmos-900/95 border border-cosmos-gold text-cosmos-goldLight text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-md animate-pop-in text-center';
-      toast.textContent = message;
-      container.innerHTML = '';
-      container.appendChild(toast);
+    function saveCustomUrls() {
+      const inputs = document.querySelectorAll('#settingsInputsContainer input[data-fortune-id]');
+      const nextUrls = {};
+      inputs.forEach(inp => {
+        const id = inp.getAttribute('data-fortune-id');
+        const val = inp.value.trim();
+        if (val) nextUrls[id] = val;
+      });
+      customUrls = nextUrls;
+      localStorage.setItem(STORAGE_KEY_URLS, JSON.stringify(customUrls));
+      closeSettingsModal();
+      showToast('リンク先設定を保存しました');
+    }
+
+    function resetDefaultUrls() {
+      customUrls = {};
+      localStorage.removeItem(STORAGE_KEY_URLS);
+      openSettingsModal();
+      showToast('初期のHTMLファイル名に戻しました');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.3s ease';
-        setTimeout(() => {
-          if (toast.parentNode) toast.remove();
-        }, 300);
-      }, 2600);
+        el.classList.add('opacity-0');
+      }, 2400);
     }
   </script>
 </body>

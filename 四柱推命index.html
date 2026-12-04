@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四柱推命 秘伝鑑定書（スマホ最適化・完全版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0a0908;
+    --panel-bg: #14110f;
+    --panel-inner: #1c1714;
+    --gold: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-dim: rgba(212, 175, 55, 0.3);
+    --crimson: #9e2a2b;
+    --crimson-glow: rgba(158, 42, 43, 0.4);
+    --text-main: #f4efe6;
+    --text-muted: #a39a8e;
+    --kubo-purple: #5b3765;
+    --kubo-text: #e2c6eb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Shippori Mincho', "Hiragino Mincho ProN", "Yu Mincho", serif;
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(158, 42, 43, 0.18) 0%, transparent 60%),
+      repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 16px),
+      repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 16px);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 24px 14px;
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .container { max-width: 940px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding: 24px 16px;
+    border-top: 2px solid var(--gold);
+    border-bottom: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(20, 17, 15, 0.9) 0%, rgba(10, 9, 8, 0.95) 100%);
+    position: relative;
+  }
+  header::before, header::after {
+    content: "❖";
+    color: var(--gold);
+    font-size: 1.1rem;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  header::before { top: -13px; background: var(--bg-dark); padding: 0 12px; }
+  header::after { bottom: -13px; background: var(--bg-dark); padding: 0 12px; }
+
+  .subtitle-top { font-size: 0.8rem; letter-spacing: 0.25em; color: var(--gold); margin-bottom: 6px; }
+  header h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold) 60%, #997a15 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+  }
+  header p { color: var(--text-muted); font-size: 0.88rem; letter-spacing: 0.1em; margin-top: 6px; }
+
+  .print-meta-date { display: none; }
+
+  /* 切り替えタブ */
+  .tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 22px; }
+  .tab-btn {
+    background: var(--panel-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--gold-dim);
+    padding: 12px 22px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 46px;
+  }
+  .tab-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #2a1212 0%, #1a0b0b 100%);
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 18px var(--crimson-glow);
+  }
+
+  .panel { display: none; animation: fadeIn 0.45s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .scroll-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--gold);
+    padding: 5px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  }
+  .scroll-inner {
+    border: 1px solid var(--gold-dim);
+    padding: 20px 22px;
+    background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.04), transparent 70%);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: center; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 0.85rem; color: var(--gold); letter-spacing: 0.08em; }
+  input, select {
+    background: #0d0b0a;
+    border: 1px solid var(--gold-dim);
+    color: var(--text-main);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px; /* スマホでの自動ズーム防止 */
+    outline: none;
+    min-height: 44px;
+    border-radius: 2px;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+
+  button.primary {
+    background: linear-gradient(180deg, var(--crimson) 0%, #6b191a 100%);
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    padding: 12px 26px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    min-height: 46px;
+  }
+  button.primary:hover {
+    background: linear-gradient(180deg, #b83233 0%, #7d1d1e 100%);
+    box-shadow: 0 0 20px var(--crimson-glow);
+  }
+
+  button.print-btn {
+    background: linear-gradient(180deg, #2c2416 0%, #1a150c 100%);
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    padding: 11px 22px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-height: 44px;
+  }
+  button.print-btn:hover {
+    background: var(--gold);
+    color: #0a0908;
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+  }
+
+  .action-bar { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+  .comp-btn-group { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 22px; }
+
+  .section-title {
+    font-size: 1.2rem;
+    color: var(--gold-light);
+    letter-spacing: 0.12em;
+    border-bottom: 1px solid var(--gold-dim);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before { content: "◆"; color: var(--crimson); font-size: 0.85rem; flex-shrink: 0; }
+
+  .hanko-seal {
+    display: inline-block;
+    border: 2px solid #c93b3b;
+    color: #e05252;
+    font-weight: 800;
+    padding: 2px 8px;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    border-radius: 3px;
+    box-shadow: inset 0 0 4px rgba(201, 59, 59, 0.4);
+    margin-bottom: 10px;
+  }
+
+  /* テーブル横スクロールラッパー（スマホ対応） */
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 10px;
+  }
+  .scroll-hint {
+    display: none;
+    font-size: 0.78rem;
+    color: var(--gold);
+    text-align: right;
+    margin-bottom: 4px;
+  }
+
+  table.meishiki-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #0e0c0a;
+  }
+  table.meishiki-table th, table.meishiki-table td {
+    border: 1px solid var(--gold-dim);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  table.meishiki-table th {
+    background: #1a1410;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .kanshi-cell {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--gold-light);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+  }
+
+  tr.current-highlight-row {
+    background: linear-gradient(90deg, rgba(158, 42, 43, 0.35) 0%, rgba(212, 175, 55, 0.16) 50%, rgba(158, 42, 43, 0.35) 100%);
+    outline: 1px solid var(--gold);
+  }
+  tr.kubo-row {
+    background: rgba(91, 55, 101, 0.16);
+  }
+  .current-badge {
+    display: inline-block;
+    background: var(--crimson);
+    color: var(--gold-light);
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    border: 1px solid var(--gold);
+    margin-left: 4px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .kubo-badge {
+    display: inline-block;
+    background: rgba(91, 55, 101, 0.65);
+    color: var(--kubo-text);
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    border: 1px solid #9d65ad;
+    margin-left: 4px;
+    vertical-align: middle;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .summary-box {
+    background: linear-gradient(145deg, #1f1412 0%, #120e0c 100%);
+    border: 1px solid var(--crimson);
+    border-left: 4px solid var(--gold);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .kubo-alert-box {
+    background: rgba(91, 55, 101, 0.25);
+    border: 1px solid #9d65ad;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--kubo-text);
+  }
+
+  .core-star-box {
+    background: var(--panel-inner);
+    border-left: 3px solid var(--crimson);
+    padding: 12px 16px;
+  }
+
+  .gogyo-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .gogyo-pill { padding: 6px 14px; border: 1px solid; font-weight: 600; letter-spacing: 0.08em; background: #0d0b0a; font-size: 0.92rem; }
+  .gogyo-木 { border-color: #2d6a4f; color: #74c69d; }
+  .gogyo-火 { border-color: #9e2a2b; color: #f28482; }
+  .gogyo-土 { border-color: #b08968; color: #e6ccb2; }
+  .gogyo-金 { border-color: #d4af37; color: #f3e5ab; }
+  .gogyo-水 { border-color: #274c77; color: #8ecae6; }
+
+  .score-box {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--gold-light);
+    text-align: center;
+    margin: 8px 0;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+  .notes-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .notes-list li { padding-left: 1.3em; position: relative; }
+  .notes-list li::before { content: "・"; color: var(--gold); position: absolute; left: 0; font-weight: bold; }
+
+  .print-footer { display: none; }
+
+  /* ==========================================================================
+     スマートフォン画面専用レイアウト調整（640px以下）
+     ========================================================================== */
+  @media screen and (max-width: 640px) {
+    body {
+      padding: 14px 10px;
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    header {
+      padding: 18px 10px;
+      margin-bottom: 20px;
+    }
+    .subtitle-top {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+    }
+    header h1 {
+      font-size: 1.55rem;
+      letter-spacing: 0.14em;
+    }
+    header p {
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+    }
+
+    /* タブを2列均等配置 */
+    .tabs {
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .scroll-card {
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .scroll-inner {
+      padding: 14px 12px;
+    }
+
+    /* 入力欄をスマホ幅いっぱいに縦積み */
+    .form-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .field, .field input, .field select {
+      width: 100% !important;
+    }
+    button.primary, button.print-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+    }
+    .action-bar {
+      justify-content: stretch;
+    }
+    .comp-btn-group {
+      flex-direction: column;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* 命式表：スマホ1画面に4柱が美しく収まるサイズ調整 */
+    table.meishiki-table.core-meishiki th,
+    table.meishiki-table.core-meishiki td {
+      padding: 8px 3px;
+      font-size: 0.78rem;
+      letter-spacing: 0;
+    }
+    table.meishiki-table.core-meishiki th .sub-th {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: normal;
+      color: var(--text-muted);
+    }
+    .kanshi-cell {
+      font-size: 1.2rem;
+    }
+
+    /* 大運・年運テーブル：横スクロールで崩れ防止 */
+    .scroll-hint {
+      display: block;
+    }
+    table.meishiki-table.wide-table {
+      min-width: 540px;
+      font-size: 0.84rem;
+    }
+    table.meishiki-table.wide-table th,
+    table.meishiki-table.wide-table td {
+      padding: 8px 6px;
+      white-space: nowrap;
+    }
+
+    /* 五行バッジをグリッド風に整列 */
+    .gogyo-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .gogyo-pill {
+      text-align: center;
+      padding: 6px 4px;
+      font-size: 0.84rem;
+    }
+
+    .summary-box {
+      padding: 14px 12px;
+    }
+    .score-box {
+      font-size: 2.1rem;
+    }
+  }
+
+  /* ==========================================================================
+     A4縦サイズ 印刷・PDF保存専用スタイル（和紙・墨書・朱印レイアウト）
+     ========================================================================== */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  @media print {
+    body {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: #1a1612 !important;
+      padding: 0 !important;
+      font-size: 9.2pt !important;
+      line-height: 1.5 !important;
+    }
+
+    .container { max-width: 100% !important; width: 100% !important; }
+    .no-print, .tabs, .action-bar, .comp-btn-group, .scroll-hint { display: none !important; }
+
+    header {
+      background: #faf8f2 !important;
+      border-top: 2px solid #8c6d1f !important;
+      border-bottom: 2px solid #8c6d1f !important;
+      padding: 10px 16px !important;
+      margin-bottom: 14px !important;
+    }
+    header::before, header::after { background: #ffffff !important; color: #8c6d1f !important; }
+    .subtitle-top { color: #8c6d1f !important; font-size: 8pt !important; }
+    header h1 {
+      background: none !important;
+      -webkit-text-fill-color: #1a1612 !important;
+      color: #1a1612 !important;
+      text-shadow: none !important;
+      font-size: 17pt !important;
+    }
+    header p { color: #554c40 !important; font-size: 8.5pt !important; }
+    .print-meta-date { display: block !important; text-align: right; font-size: 8.5pt; color: #554c40; margin-top: 4px; }
+
+    .scroll-card {
+      background: #ffffff !important;
+      border: 1.5px solid #8c6d1f !important;
+      box-shadow: none !important;
+      padding: 3px !important;
+      margin-bottom: 10px !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .scroll-inner {
+      background: #ffffff !important;
+      border: 0.5px solid #bfa14a !important;
+      padding: 10px 14px !important;
+    }
+
+    .section-title {
+      color: #1a1612 !important;
+      border-bottom: 1px solid #8c6d1f !important;
+      font-size: 10.5pt !important;
+      padding-bottom: 4px !important;
+      margin-bottom: 8px !important;
+    }
+    .section-title::before { color: #9e2a2b !important; }
+
+    .hanko-seal {
+      border-color: #9e2a2b !important;
+      color: #9e2a2b !important;
+      box-shadow: none !important;
+      font-size: 7.5pt !important;
+      padding: 1px 6px !important;
+      margin-bottom: 4px !important;
+    }
+
+    p, li, td, span, h3, h4 { color: #1a1612 !important; text-shadow: none !important; }
+    .highlight-crimson { color: #9e2a2b !important; }
+    .highlight-gold { color: #7a5c12 !important; }
+
+    .core-star-box, .summary-box {
+      background: #faf7f0 !important;
+      border: 1px solid #d4c49a !important;
+      border-left: 3px solid #9e2a2b !important;
+      padding: 8px 12px !important;
+      margin-bottom: 8px !important;
+    }
+    .kubo-alert-box {
+      background: #f5eff7 !important;
+      border: 1px solid #7d4e8c !important;
+      color: #4a2557 !important;
+      padding: 6px 10px !important;
+    }
+
+    .table-wrapper { overflow: visible !important; }
+    table.meishiki-table { background: #ffffff !important; margin-top: 6px !important; font-size: 8.2pt !important; min-width: 100% !important; }
+    table.meishiki-table th {
+      background: #f4efe4 !important;
+      color: #1a1612 !important;
+      border: 1px solid #8c6d1f !important;
+      padding: 4px 4px !important;
+    }
+    table.meishiki-table td { border: 1px solid #bfa14a !important; padding: 4px 4px !important; color: #1a1612 !important; white-space: normal !important; }
+    .kanshi-cell { font-size: 11.5pt !important; color: #1a1612 !important; }
+
+    tr.current-highlight-row { background: #fdf3f2 !important; outline: 1.5px solid #9e2a2b !important; }
+    tr.kubo-row { background: #f8f4fa !important; }
+    .current-badge { background: #9e2a2b !important; color: #ffffff !important; border: none !important; }
+    .kubo-badge { background: #efe6f2 !important; color: #4a2557 !important; border: 1px solid #7d4e8c !important; }
+
+    .gogyo-bar { display: flex !important; }
+    .gogyo-pill { background: #faf8f2 !important; padding: 3px 10px !important; font-size: 8pt !important; }
+    .score-box { font-size: 20pt !important; color: #9e2a2b !important; }
+
+    .print-footer {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #8c6d1f;
+      font-size: 8pt;
+      color: #554c40;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="subtitle-top">陰陽五行・干支歴三千年之秘伝</div>
+    <h1>四柱推命 秘伝鑑定書</h1>
+    <p>生年月日時より天命・空亡・五行・大運・流年・宿縁を紐解く</p>
+    <div class="print-meta-date" id="print_date_label"></div>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">一、命式・運勢鑑定</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">二、二人の宿縁・相性</button>
+  </div>
+
+  <!-- タブ1: 個人鑑定 -->
+  <div id="tab1" class="panel active">
+    <div class="scroll-card no-print">
+      <div class="scroll-inner">
+        <div class="form-row">
+          <div class="field"><label>お名前</label><input type="text" id="p1_name" value="ゲスト"></div>
+          <div class="field"><label>生年月日</label><input type="date" id="p1_date" value="1995-02-04"></div>
+          <div class="field"><label>出生時刻</label><input type="time" id="p1_time" value="12:00"></div>
+          <div class="field"><label>性別（大運順逆）</label><select id="p1_gender"><option value="M">乾造（男性）</option><option value="F">坤造（女性）</option></select></div>
+          <button class="primary" onclick="runSingle()">命式を紐解く</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar no-print">
+      <button class="print-btn" onclick="printCertificate()">🖨 鑑定書を印字する（A4・PDF保存）</button>
+    </div>
+
+    <div id="single_result"></div>
+  </div>
+
+  <!-- タブ2: 相性診断 -->
+  <div id="tab2" class="panel">
+    <div class="grid-2 no-print">
+      <div class="scroll-card">
+        <div class="scroll-inner">
+          <div class="hanko-seal">壱之命</div>
+          <div class="form-row" style="justify-content: flex-start;">
+            <div class="field"><label>お名前</label><input type="text" id="ca_name" value="タロウ" style="width:120px;"></div>
+            <div class="field"><label>生年月日</label><input type="date" id="ca_date" value="1995-02-04"></div>
+            <div class="field"><label>時刻</label><input type="time" id="ca_time" value="12:00"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-card">
+        <div class="scroll-inner">
+          <div class="hanko-seal">弐之命</div>
+          <div class="form-row" style="justify-content: flex-start;">
+            <div class="field"><label>お名前</label><input type="text" id="cb_name" value="ハナコ" style="width:120px;"></div>
+            <div class="field"><label>生年月日</label><input type="date" id="cb_date" value="1997-08-15"></div>
+            <div class="field"><label>時刻</label><input type="time" id="cb_time" value="18:30"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="comp-btn-group no-print">
+      <button class="primary" style="min-width: 260px;" onclick="runCompatibility()">二人の宿縁を鑑定する</button>
+      <button class="print-btn" onclick="printCertificate()">🖨 相性鑑定書を印字する（PDF保存）</button>
+    </div>
+    <div id="comp_result"></div>
+  </div>
+
+  <div class="print-footer">
+    <span>陰陽五行・四柱推命 秘伝書</span>
+    <span class="hanko-seal" style="margin: 0;">秘伝鑑定済</span>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. 基本定数・マスターデータ
+// ==========================================
+const CURRENT_YEAR = 2026;
+const JIKKAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const JUNISHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const GOGYO_MAP = {
+  "甲": ["木", "陽"], "乙": ["木", "陰"], "丙": ["火", "陽"], "丁": ["火", "陰"],
+  "戊": ["土", "陽"], "己": ["土", "陰"], "庚": ["金", "陽"], "辛": ["金", "陰"],
+  "壬": ["水", "陽"], "癸": ["水", "陰"]
+};
+const JUNISHI_GOGYO = {
+  "子": "水", "丑": "土", "寅": "木", "卯": "木", "辰": "土", "巳": "火",
+  "午": "火", "未": "土", "申": "金", "酉": "金", "戌": "土", "亥": "水"
+};
+const GOGYO_ORDER = ["木", "火", "土", "金", "水"];
+const ZOKAN_MAP = {
+  "子": ["壬", "癸"], "丑": ["癸", "辛", "己"], "寅": ["戊", "丙", "甲"],
+  "卯": ["甲", "乙"], "辰": ["乙", "癸", "戊"], "巳": ["戊", "庚", "丙"],
+  "午": ["丙", "己", "丁"], "未": ["丁", "乙", "己"], "申": ["戊", "壬", "庚"],
+  "酉": ["庚", "辛"], "戌": ["辛", "丁", "戊"], "亥": ["戊", "甲", "壬"]
+};
+const JUNIUN_NAMES = ["長生", "沐浴", "冠帯", "建禄", "帝旺", "衰", "病", "死", "墓", "絶", "胎", "養"];
+const CHOSEI_SHI_IDX = {"甲": 11, "丙": 2, "戊": 2, "庚": 5, "壬": 8, "乙": 6, "丁": 9, "己": 9, "辛": 0, "癸": 3};
+
+const KUBO_DESC = {
+  "戌亥": ["戌亥空亡（いぬいくうぼう）", "精神世界・哲学・独自の美学を重んじる孤高の探究者タイプ。現実的な損得よりも「心の納得感」や信念を大切にし、芸術・学

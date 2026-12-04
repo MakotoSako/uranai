@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ASTRO LOGICA - 星詠み時系列パーソナル鑑定</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-card: rgba(17, 24, 39, 0.88);
+      --bg-input: rgba(30, 41, 59, 0.9);
+      --border: rgba(148, 163, 184, 0.22);
+      --accent-gold: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-pink: #f472b6;
+      --accent-emerald: #34d399;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(192, 132, 252, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+    }
+
+    /* ヘッダー */
+    header {
+      text-align: center;
+      padding: 12px 0 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #fff 20%, #fde68a 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    /* フォーム要素（iOSズーム防止のため16px） */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    input[type="date"],
+    input[type="time"],
+    select {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 16px;
+      color: var(--text-main);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 52px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #090d16;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    /* 結果エリア */
+    #result-section {
+      scroll-margin-top: 12px;
+    }
+
+    /* 3天体サマリーチップ */
+    .big-three {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .planet-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .planet-pill .p-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .planet-pill .p-sign {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .planet-pill .p-deg {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ホロスコープSVGラッパー */
+    .wheel-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 4px;
+    }
+
+    #chart-svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+    }
+
+    .wheel-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* 横スクロール式カテゴリータブ */
+    .category-bar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin: 0 -16px 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(192, 132, 252, 0.25));
+      border-color: var(--accent-cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    /* 時系列カード（過去・現在・未来） */
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .timeline-card.past::before {
+      background: var(--accent-purple);
+    }
+
+    .timeline-card.present::before {
+      background: var(--accent-gold);
+    }
+
+    .timeline-card.future::before {
+      background: var(--accent-emerald);
+    }
+
+    .tl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .tl-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .past .tl-badge {
+      background: rgba(192, 132, 252, 0.16);
+      color: var(--accent-purple);
+    }
+
+    .present .tl-badge {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--accent-gold);
+    }
+
+    .future .tl-badge {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-emerald);
+    }
+
+    .tl-keyword {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tl-headline {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 8px;
+      line-height: 1.45;
+    }
+
+    .tl-body {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    /* シェア・コピーボタン */
+    .share-box {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .btn-share {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-cyan);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-share:active {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--accent-cyan);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="badge">ASTROLOGY TIMELINE</div>
+      <h1>星詠みパーソナル鑑定</h1>
+      <p class="subtitle">出生ホロスコープと現在の天体運行から「過去・現在・未来」を解読</p>
+    </header>
+
+    <!-- 入力フォーム -->
+    <section class="card">
+      <h2 class="section-title">✦ 出生データの入力</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="birth-date">生年月日</label>
+          <input type="date" id="birth-date" value="1995-05-15" />
+        </div>
+        <div class="form-group">
+          <label for="birth-time">出生時間</label>
+          <input type="time" id="birth-time" value="12:00" />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="unknown-time" />
+        <span>出生時間が不明（正午12:00基準で算出）</span>
+      </label>
+
+      <div class="form-group" style="margin-top: 14px; margin-bottom: 6px;">
+        <label for="birth-place">出生地（47都道府県 / G20主要都市）</label>
+        <select id="birth-place"></select>
+      </div>
+
+      <button type="button" class="btn-primary" id="analyze-btn">ホロスコープを鑑定する</button>
+    </section>
+
+    <!-- 鑑定結果セクション -->
+    <div id="result-section">
+      <!-- 天体配置＆ミニホイール -->
+      <section class="card">
+        <h2 class="section-title">✦ あなたの主要天体と現在の星回り</h2>
+
+        <div class="big-three">
+          <div class="planet-pill">
+            <span class="p-label">☉ 太陽 (本質)</span>
+            <span class="p-sign" id="sun-sign" style="color: var(--accent-gold);">--</span>
+            <span class="p-deg" id="sun-deg">--°</span>
+          </div>
+          <div class="planet-pill">
+            <span class="p-label">☽ 月 (感情)</span>
+            <span class="p-sign" id="moon-sign" style="color: var(--accent-cyan);">--</span>
+            <span class="p-deg" id="moon-deg">--°</span>
+          </div>
+          <div class="planet-pill">
+            <span class="p-label">ASC (外面)</span>
+            <span class="p-sign" id="asc-sign" style="color: var(--accent-purple);">--</span>
+            <span class="p-deg" id="asc-deg">--°</span>
+          </div>
+        </div>
+
+        <div class="wheel-wrapper">
+          <svg id="chart-svg" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg"></svg>
+          <p class="wheel-caption" id="transit-summary">現在のトランジット天体との角度をリアルタイム計算中</p>
+        </div>
+      </section>
+
+      <!-- 横スクロール式テーマタブ -->
+      <div class="category-bar-wrap">
+        <div class="category-tabs" id="category-tabs">
+          <button type="button" class="cat-btn active" data-cat="general">✨ 総合運</button>
+          <button type="button" class="cat-btn" data-cat="love">💗 恋愛・対人</button>
+          <button type="button" class="cat-btn" data-cat="work">💼 仕事・天職</button>
+          <button type="button" class="cat-btn" data-cat="health">🌿 健康・心身</button>
+          <button type="button" class="cat-btn" data-cat="family">🏡 家族・居場所</button>
+        </div>
+      </div>
+
+      <!-- 過去・現在・未来カード -->
+      <div id="timeline-container">
+        <article class="timeline-card past">
+          <div class="tl-header">
+            <span class="tl-badge">PAST / 過去</span>
+            <span class="tl-keyword" id="past-kw">培われた土台</span>
+          </div>
+          <h3 class="tl-headline" id="past-title">--</h3>
+          <p class="tl-body" id="past-text">--</p>
+        </article>
+
+        <article class="timeline-card present">
+          <div class="tl-header">
+            <span class="tl-badge">PRESENT / 現在</span>
+            <span class="tl-keyword" id="present-kw">いま直面するテーマ</span>
+          </div>
+          <h3 class="tl-headline" id="present-title">--</h3>
+          <p class="tl-body" id="present-text">--</p>
+        </article>
+
+        <article class="timeline-card future">
+          <div class="tl-header">
+            <span class="tl-badge">FUTURE / 未来</span>
+            <span class="tl-keyword" id="future-kw">これからの好機</span>
+          </div>
+          <h3 class="tl-headline" id="future-title">--</h3>
+          <p class="tl-body" id="future-text">--</p>
+        </article>
+      </div>
+
+      <!-- SNSシェア用コピー -->
+      <div class="share-box">
+        <button type="button" class="btn-share" id="copy-result-btn">📋 鑑定結果をテキストでコピーする</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">鑑定結果をクリップボードにコピーしました</div>
+
+  <script>
+    // ==========================================
+    // 1. 47都道府県 & G20主要都市データ
+    // ==========================================
+    const LOCATIONS = [
+      {
+        group: "日本（47都道府県）",
+        items: [
+          { name: "北海道（札幌）", lat: 43.06, lon: 141.35, stdMeridian: 135 },
+          { name: "青森県（青森）", lat: 40.82, lon: 140.74, stdMeridian: 135 },
+          { name: "岩手県（盛岡）", lat: 39.70, lon: 141.15, stdMeridian: 135 },
+          { name: "宮城県（仙台）", lat: 38.27, lon: 140.87, stdMeridian: 135 },
+          { name: "秋田県（秋田）", lat: 39.72, lon: 140.10, stdMeridian: 135 },
+          { name: "山形県（山形）", lat: 38.24, lon: 140.36, stdMeridian: 135 },
+          { name: "福島県（福島）", lat: 37.75, lon: 140.47, stdMeridian: 135 },
+          { name: "茨城県（水戸）", lat: 36.34, lon: 140.45, stdMeridian: 135 },
+          { name: "栃木県（宇都宮）", lat: 36.57, lon: 139.88, stdMeridian: 135 },
+          { name: "群馬県（前橋）", lat: 36.39, lon: 139.06, stdMeridian: 135 },
+          { name: "埼玉県（さいたま）", lat: 35.86, lon: 139.65, stdMeridian: 135 },
+          { name: "千葉県（千葉）", lat: 35.61, lon: 140.12, stdMeridian: 135 },
+          { name: "東京都（新宿）", lat: 35.69, lon: 139.69, stdMeridian: 135, default: true },
+          { name: "神奈川県（横浜）", lat: 35.45, lon: 139.64, stdMeridian: 135 },
+          { name: "新潟県（新潟）", lat: 37.90, lon: 139.02, stdMeridian: 135 },
+          { name: "富山県（富山）", lat: 36.70, lon: 137.21, stdMeridian: 135 },
+          { name: "石川県（金沢）", lat: 36.59, lon: 136.63, stdMeridian: 135 },
+          { name: "福井県（福井）", lat: 36.07, lon: 136.22, stdMeridian: 135 },
+          { name: "山梨県（甲府）", lat: 35.66, lon: 138.57, stdMeridian: 135 },
+          { name: "長野県（長野）", lat: 36.65, lon: 138.18, stdMeridian: 135 },
+          { name: "岐阜県（岐阜）", lat: 35.39, lon: 136.72, stdMeridian: 135 },
+          { name: "静岡県（静岡）", lat: 34.98, lon: 138.38, stdMeridian: 135 },
+          { name: "愛知県（名古屋）", lat: 35.18, lon: 136.91, stdMeridian: 135 },
+          { name: "三重県（津）", lat: 34.73, lon: 136.51, stdMeridian: 135 },
+          { name: "滋賀県（大津）", lat: 35.00, lon: 135.87, stdMeridian: 135 },
+          { name: "京都府（京都）", lat: 35.02, lon: 135.76, stdMeridian: 135 },
+          { name: "大阪府（大阪）", lat: 34.69, lon: 135.50, stdMeridian: 135 },
+          { name: "兵庫県（神戸）", lat: 34.69, lon: 135.18, stdMeridian: 135 },
+          { name: "奈良県（奈良）", lat: 34.69, lon: 135.83, stdMeridian: 135 },
+          { name: "和歌山県（和歌山）", lat: 34.23, lon: 135.17, stdMeridian: 135 },
+          { name: "鳥取県（鳥取）", lat: 35.50, lon: 134.24, stdMeridian: 135 },
+          { name: "島根県（松江）", lat: 35.47, lon: 133.05, stdMeridian: 135 },
+          { name: "岡山県（岡山）", lat: 34.66, lon: 133.93, stdMeridian: 135 },
+          { name: "広島県（広島）", lat: 34.40, lon: 132.46, stdMeridian: 135 },
+          { name: "山口県（山口）", lat: 34.19, lon: 131.47, stdMeridian: 135 },
+          { name: "徳島県（徳島）", lat: 34.07, lon: 134.56, stdMeridian: 135 },
+          { name: "香川県（高松）", lat: 34.34, lon: 134.04, stdMeridian: 135 },
+          { name: "愛媛県（松山）", lat: 33.84, lon: 132.77, stdMeridian: 135 },
+          { name: "高知県（高知）", lat: 33.56, lon: 133.53, stdMeridian: 135 },
+          { name: "福岡県（福岡）", lat: 33.61, lon: 130.42, stdMeridian: 135 },
+          { name: "佐賀県（佐賀）", lat: 33.25, lon: 130.30, stdMeridian: 135 },
+          { name: "長崎県（長崎）", lat: 32.74, lon: 129.87, stdMeridian: 135 },
+          { name: "熊本県（熊本）", lat: 32.79, lon: 130.74, stdMeridian: 135 },
+          { name: "大分県（大分）", lat: 33.24, lon: 131.61, stdMeridian: 135 },
+          { name: "宮崎県（宮崎）", lat: 31.91, lon: 131.42, stdMeridian: 135 },
+          { name: "鹿児島県（鹿児島）", lat: 31.56, lon: 130.56, stdMeridian: 135 },
+          { name: "沖縄県（那覇）", lat: 26.21, lon: 127.68, stdMeridian: 135 }
+        ]
+      },
+      {
+        group: "G20 主要国・地域",
+        items: [
+          { name: "アメリカ（ニューヨーク）", lat: 40.71, lon: -74.01, stdMeridian: -75 },
+          { name: "アメリカ（ロサンゼルス）", lat: 34.05, lon: -118.24, stdMeridian: -120 },
+          { name: "イギリス（ロンドン）", lat: 51.51, lon: -0.13, stdMeridian: 0 },
+          { name: "フランス（パリ）", lat: 48.86, lon: 2.35, stdMeridian: 15 },
+          { name: "ドイツ（ベルリン）", lat: 52.52, lon: 13.40, stdMeridian: 15 },
+          { name: "イタリア（ローマ）", lat: 41.90, lon: 12.50, stdMeridian: 15 },
+          { name: "カナダ（トロント）", lat: 43.65, lon: -79.38, stdMeridian: -75 },
+          { name: "オーストラリア（シドニー）", lat: -33.87, lon: 151.21, stdMeridian: 150 },
+          { name: "韓国（ソウル）", lat: 37.57, lon: 126.98, stdMeridian: 135 },
+          { name: "中国（北京）", lat: 39.90, lon: 116.41, stdMeridian: 120 },
+          { name: "インド（ニューデリー）", lat: 28.61, lon: 77.21, stdMeridian: 82.5 },
+          { name: "インドネシア（ジャカルタ）", lat: -6.21, lon: 106.85, stdMeridian: 105 },
+          { name: "ブラジル（サンパウロ）", lat: -23.55, lon: -46.63, stdMeridian: -45 },
+          { name: "メキシコ（メキシコシティ）", lat: 19.43, lon: -99.13, stdMeridian: -90 },
+          { name: "アルゼンチン（ブエノスアイレス）", lat: -34.60, lon: -58.38, stdMeridian: -45 },
+          { name: "サウジアラビア（リヤド）", lat: 24.71, lon: 46.68, stdMeridian: 45 },
+          { name: "トルコ（イスタンブール）", lat: 41.01, lon: 28.98, stdMeridian: 45 },
+          { name: "南アフリカ（ヨハネスブルグ）", lat: -26.20, lon: 28.05, stdMeridian: 30 },
+          { name: "ロシア（モスクワ）", lat: 55.76, lon: 37.62, stdMeridian: 45 },
+          { name: "EU（ブリュッセル）", lat: 50.85, lon: 4.35, stdMeridian: 15 }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 12星座・エレメントデータ
+    // ==========================================
+    const SIGNS = [
+      { name: "牡羊座", symbol: "♈", element: "fire",  color: "#f87171", trait: "直感と突破力で未開の道を切り拓く" },
+      { name: "牡牛座", symbol: "♉", element: "earth", color: "#34d399", trait: "確かな手応えと五感の豊かさを積み上げる" },
+      { name: "双子座", symbol: "♊", element: "air",   color: "#facc15", trait: "知的好奇心と軽やかな対話で世界を広げる" },
+      { name: "蟹座",   symbol: "♋", element: "water", color: "#38bdf8", trait: "深い共感力と守り育てる愛情で絆を紡ぐ" },
+      { name: "獅子座", symbol: "♌", element: "fire",  color: "#f87171", trait: "揺るぎない自己表現と誇りで周囲を照らす" },
+      { name: "乙女座", symbol: "♍", element: "earth", color: "#34d399", trait: "緻密な観察眼と誠実な実務で秩序を整える" },
+      { name: "天秤座", symbol: "♎", element: "air",   color: "#facc15", trait: "洗練された美意識と調和のバランスを築く" },
+      { name: "蠍座",   symbol: "♏", element: "water", color: "#38bdf8", trait: "本質を見抜く洞察力と圧倒的な集中力で変容する" },
+      { name: "射手座", symbol: "♐", element: "fire",  color: "#f87171", trait: "高い理想と冒険心でまだ見ぬ地平を目指す" },
+      { name: "山羊座", symbol: "♑", element: "earth", color: "#34d399", trait: "長期的な戦略と責任感で確固たる成果を築く" },
+      { name: "水瓶座", symbol: "♒", element: "air",   color: "#facc15", trait: "既存の枠を超える独創性と自由な精神を貫く" },
+      { name: "魚座",   symbol: "♓", element: "water", color: "#38bdf8", trait: "境界を溶かす想像力と無条件の優しさで癒やす" }
+    ];
+
+    // ==========================================
+    // 3. 天文計算エンジン（太陽・月・ASC・現在トランジット）
+    // ==========================================
+    function getJulianDay(year, month, day, hourDecimal) {
+      let y = year;
+      let m = month;
+      if (m <= 2) {
+        y -= 1;
+        m += 12;
+      }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + hourDecimal / 24.0 + B - 1524.5;
+    }
+
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function calcAstronomicalPositions(dateStr, timeStr, loc) {
+      const [year, month, day] = dateStr.split("-").map(Number);
+      const [hour, minute] = timeStr.split(":").map(Number);
+
+      // 標準子午線からUTCへ変換
+      const tzOffsetHours = loc.stdMeridian / 15.0;
+      const localHourDecimal = hour + minute / 60.0;
+      const utcHourDecimal = localHourDecimal - tzOffsetHours;
+
+      const jd = getJulianDay(year, month, day, utcHourDecimal);
+      const d = jd - 2451545.0; // J2000.0からの経過日数
+
+      // 太陽の黄経計算（高精度近似式）
+      const g = normalizeDeg(357.529 + 0.98560028 * d);
+      const q = normalizeDeg(280.459 + 0.98564736 * d);
+      const gRad = (g * Math.PI) / 180;
+      const sunLon = normalizeDeg(q + 1.915 * Math.sin(gRad) + 0.020 * Math.sin(2 * gRad));
+
+      // 月の黄経計算
+      const L_m = normalizeDeg(218.316 + 13.176396 * d);
+      const M_m = normalizeDeg(134.963 + 13.064993 * d);
+      const mRad = (M_m * Math.PI) / 180;
+      const moonLon = normalizeDeg(
+        L_m + 6.289 * Math.sin(mRad) + 1.274 * Math.sin(2 * ((L_m - sunLon) * Math.PI / 180) - mRad) + 0.658 * Math.sin(2 * ((L_m - sunLon) * Math.PI / 180))
+      );
+
+      // 恒星時（LST）とアセンダント（ASC）の計算
+      const gmst = normalizeDeg(280.46061837 + 360.98564736629 * d);
+      const lst = normalizeDeg(gmst + loc.lon);
+      const lstRad = (lst * Math.PI) / 180;
+      const epsRad = (23.4393 * Math.PI) / 180; // 黄道傾斜角
+      const latRad = (loc.lat * Math.PI) / 180;
+
+      const yAsc = -Math.cos(lstRad);
+      const xAsc = Math.sin(lstRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad);
+      let ascLon = normalizeDeg((Math.atan2(yAsc, xAsc) * 180) / Math.PI);
+
+      // 現在のトランジット太陽・木星位置（リアルタイム基準）
+      const now = new Date();
+      const nowJd = getJulianDay(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours());
+      const nowD = nowJd - 2451545.0;
+      const nowG = normalizeDeg(357.529 + 0.98560028 * nowD);
+      const nowQ = normalizeDeg(280.459 + 0.98564736 * nowD);
+      const transitSunLon = normalizeDeg(nowQ + 1.915 * Math.sin((nowG * Math.PI) / 180));
+      const transitJupiterLon = normalizeDeg(34.35 + 0.08309 * nowD);
+
+      return {
+        sun: sunLon,
+        moon: moonLon,
+        asc: ascLon,
+        transitSun: transitSunLon,
+        transitJupiter: transitJupiterLon
+      };
+    }
+
+    function getSignInfo(deg) {
+      const idx = Math.floor(deg / 30) % 12;
+      const degInSign = deg % 30;
+      const d = Math.floor(degInSign);
+      const m = Math.floor((degInSign - d) * 60);
+      return {
+        index: idx,
+        sign: SIGNS[idx],
+        formattedDeg: `${String(d).padStart(2, "0")}°${String(m).padStart(2, "0")}′`
+      };
+    }
+
+    function angularDiff(a, b) {
+      let diff = Math.abs(a - b) % 360;
+      return diff > 180 ? 360 - diff : diff;
+    }
+
+    // ==========================================
+    // 4. SVGホロスコープ描画
+    // ==========================================
+    function renderChartSVG(pos) {
+      const svg = document.getElementById("chart-svg");
+      const cx = 170, cy = 170;
+      const rOuter = 156, rSignInner = 128, rHouseInner = 62;
+      const asc = pos.asc;
+
+      const toRad = (deg) => ((deg - asc + 180) % 360) * (Math.PI / 180);
+      const polar = (r, deg) => {
+        const rad = toRad(deg);
+        return {
+          x: cx + r * Math.cos(rad),
+          y: cy - r * Math.sin(rad)
+        };
+      };
+
+      let html = `<defs>
+        <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1e293b" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#090d16" stop-opacity="0.95"/>
+        </radialGradient>
+      </defs>`;
+
+      // 背景円
+      html += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="url(#coreGrad)" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>`;
+
+      // 12星座リング
+      for (let i = 0; i < 12; i++) {
+        const startDeg = i * 30;
+        const endDeg = (i + 1) * 30;
+        const p1 = polar(rOuter, startDeg);
+        const p2 = polar(rOuter, endDeg);
+        const p3 = polar(rSignInner, endDeg);
+        const p4 = polar(rSignInner, startDeg);
+
+        const pathData = `M ${p1.x} ${p1.y} A ${rOuter} ${rOuter} 0 0 0 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rSignInner} ${rSignInner} 0 0 1 ${p4.x} ${p4.y} Z`;
+        html += `<path d="${pathData}" fill="${SIGNS[i].color}" fill-opacity="0.14" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>`;
+
+        const labelPos = polar((rOuter + rSignInner) / 2, startDeg + 15);
+        html += `<text x="${labelPos.x}" y="${labelPos.y}" fill="${SIGNS[i].color}" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central">${SIGNS[i].symbol}</text>`;
+      }
+
+      // ハウス分割線（イコールハウス）
+      for (let i = 0; i < 12; i++) {
+        const hDeg = asc + i * 30;
+        const pOut = polar(rSignInner, hDeg);
+        const pIn = polar(rHouseInner, hDeg);
+        const isAxis = i === 0 || i === 3 || i === 6 || i === 9;
+        html += `<line x1="${pOut.x}" y1="${pOut.y}" x2="${pIn.x}" y2="${pIn.y}" stroke="${isAxis ? 'rgba(251,191,36,0.55)' : 'rgba(148,163,184,0.18)'}" stroke-width="${isAxis ? '1.5' : '0.8'}" stroke-dasharray="${isAxis ? 'none' : '3,3'}"/>`;
+      }
+
+      // 内円
+      html += `<circle cx="${cx}" cy="${cy}" r="${rHouseInner}" fill="#070b14" stroke="rgba(148,163,184,0.3)" stroke-width="1"/>`;
+
+      // アスペクト線（太陽・月・トランジット木星）
+      const points = [
+        { name: "☉", deg: pos.sun, color: "#fbbf24", r: 102 },
+        { name: "☽", deg: pos.moon, color: "#38bdf8", r: 84 },
+        { name: "♃T", deg: pos.transitJupiter, color: "#34d399", r: 116 }
+      ];
+
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const diff = angularDiff(points[i].deg, points[j].deg);
+          let lineColor = null;
+          if (Math.abs(diff - 120) <= 10 || Math.abs(diff - 60) <= 8) lineColor = "#38bdf8";
+          else if (Math.abs(diff - 90) <= 10 || Math.abs(diff - 180) <= 10) lineColor = "#f472b6";
+          else if (diff <= 10) lineColor = "#fbbf24";
+
+          if (lineColor) {
+            const a = polar(rHouseInner - 2, points[i].deg);
+            const b = polar(rHouseInner - 2, points[j].deg);
+            html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lineColor}" stroke-width="1.6" stroke-opacity="0.8"/>`;
+          }
+        }
+      }
+
+      // 天体マーカー描画
+      points.forEach((pt) => {
+        const p = polar(pt.r, pt.deg);
+        html += `<circle cx="${p.x}" cy="${p.y}" r="13" fill="#0f172a" stroke="${pt.color}" stroke-width="1.8"/>`;
+        html += `<text x="${p.x}" y="${p.y}" fill="${pt.color}" font-size="11" font-weight="bold" text-anchor="middle" dominant-baseline="central">${pt.name}</text>`;
+      });
+
+      // ASCラベル（左側固定）
+      html += `<text x="16" y="${cy}" fill="#c084fc" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">ASC</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    // ==========================================
+    // 5. 鑑定テキスト生成エンジン（文字列抽出を修正済み）
+    // ==========================================
+    function generateReadings(pos) {
+      const sunSign = getSignInfo(pos.sun).sign;
+      const moonSign = getSignInfo(pos.moon).sign;
+      const ascSign = getSignInfo(pos.asc).sign;
+      const jupSign = getSignInfo(pos.transitJupiter).sign;
+
+      const sunToJupDiff = angularDiff(pos.sun, pos.transitJupiter);
+      const isHarmonious = Math.abs(sunToJupDiff - 120) <= 15 || Math.abs(sunToJupDiff - 60) <= 12 || sunToJupDiff <= 12;
+      const isDynamic = Math.abs(sunToJupDiff - 90) <= 15 || Math.abs(sunToJupDiff - 180) <= 15;
+
+      const transitTone = isHarmonious
+        ? `現在、幸運と拡大を司るトランジット木星（${jupSign.name}運行中）があなたの太陽と調和的な角度を形成しており、追い風が吹く拡大期にあります。`
+        : isDynamic
+        ? `現在、運行中の木星（${jupSign.name}）があなたの太陽に対して刺激的な角度をとっており、これまでの殻を破るブレイクスルーの転機を迎えています。`
+        : `現在、運行中の太陽と木星（${jupSign.name}）があなたの内面と静かに共鳴し、次の飛躍に向けて足元を固める重要な調整期に入っています。`;
+
+      return {
+        general: {
+          past: {
+            kw: `${moonSign.name}の月が育んだ感受性`,
+            title: `${moonSign.name}の経験を通じて、自分だけの軸を築いてきた時期`,
+            text: `これまでのあなたは、月星座・${moonSign.name}が示す「${moonSign.trait}」という資質を土台に、周囲の期待や環境の変化に真摯に応えてきました。遠回りに見えた経験も、現在の判断力を支える確かな財産となっています。`
+          },
+          present: {
+            kw: `${sunSign.name}の太陽 × ${jupSign.name}の運行星`,
+            title: `本来の輝きを取り戻し、選択の優先順位が明確になる時`,
+            text: `太陽星座・${sunSign.name}の「${sunSign.trait}」という本質がいま強く求められています。${transitTone}他人の基準ではなく「自分が心から納得できるか」を基準に動くことで迷いが晴れます。`
+          },
+          future: {
+            kw: `ASC${ascSign.name}が開く新たなステージ`,
+            title: `点と点が線につながり、新しい役割と信頼が舞い込む未来`,
+            text: `これから数ヶ月先にかけて、あなたの第一印象や行動スタイルを示すASC（${ascSign.name}）の力が花開きます。いま蒔いた小さな挑戦の種が、周囲からの予想以上の評価や新しいステージへの招待状となって返ってくるでしょう。`
+          }
+        },
+        love: {
+          past: {
+            kw: `心の安全基地を模索した軌跡`,
+            title: `相手を思いやるあまり、自分の本音を後回しにしてきた過去`,
+            text: `月星座・${moonSign.name}の影響により、これまでの人間関係や恋愛では「相手の気持ちを察すること」にエネルギーを注いできました。優しさゆえに我慢を重ねた経験が、本当に大切な絆を見極める目を養っています。`
+          },
+          present: {
+            kw: `対等な対話と自然体の魅力`,
+            title: `背伸びをやめ、素顔の自分でいられる関係性が強まる現在`,
+            text: `${transitTone}恋愛や対人面では、完璧を演じるよりも「弱さや本音を率直に共有すること」が深い信頼を引き寄せます。パートナーがいる方は未来の約束を話し合う好機、出会いを探している方は価値観の合う知的な縁が近づいています。`
+          },
+          future: {
+            kw: `共鳴し合うパートナーシップへ`,
+            title: `無理なく自然体で支え合える、温かな関係性が定着する未来`,
+            text: `ASC（${ascSign.name}）の魅力が自然に外へ伝わり、あなたの個性をそのまま愛してくれる人々との結びつきが強まります。過去のパターンを手放した先に、安心感と刺激のバランスが取れた理想的な関係が築かれます。`
+          }
+        },
+        work: {
+          past: {
+            kw: `実務能力と専門性の蓄積`,
+            title: `地道な努力と試行錯誤で、揺るぎないスキルを磨いた過去`,
+            text: `太陽星座・${sunSign.name}の持ち味である「${sunSign.trait}」力を発揮しながら、目の前の課題に一つひとつ誠実に取り組んできました。当時は評価が見えにくかった取り組みも、あなたの代替不可能な強みへと育っています。`
+          },
+          present: {
+            kw: `才能の社会化と新たな提案`,
+            title: `これまでの経験を掛け合わせ、一歩先の役割へ踏み出す現在`,
+            text: `${transitTone}仕事面では、受け身の作業から一歩踏み出し「自分なりの企画や改善案を発信すること」が大きな突破口になります。これまでの実績が認められ、裁量の大きいポジションや新しいプロジェクトへの声がかかりやすいタイミングです。`
+          },
+          future: {
+            kw: `影響力の拡大とキャリアの飛躍`,
+            title: `あなたの専門性が多くの人に届き、確かな手応えを得る未来`,
+            text: `これから半年〜1年のスパンで、ASC（${ascSign.name}）の行動力がキャリアの枠組みを大きく広げます。得意分野に特化することで信頼と収入の双方に嬉しい変化が訪れ、理想の働き方へと近づいていきます。`
+          }
+        },
+        health: {
+          past: {
+            kw: `無意識の緊張とエネルギー消費`,
+            title: `気力と責任感で乗り切り、休息を後回しにしがちだった過去`,
+            text: `月星座・${moonSign.name}は環境や周囲の空気を敏感に受け取るため、気づかないうちに神経や体力を消耗していた時期がありました。体調の波は「心の声に耳を傾けて」という身体からのサインでもありました。`
+          },
+          present: {
+            kw: `リズムの再設計と五感のケア`,
+            title: `睡眠・食生活・呼吸の質を整えることで運気が底上げされる現在`,
+            text: `${transitTone}心身のコンディションを整えることが、すべての運気を好転させる最優先事項です。情報過多から離れてデジタルデトックスの時間を作り、${sunSign.name}のエネルギーを満たす心地よい運動や入浴を取り入れてみてください。`
+          },
+          future: {
+            kw: `生命力の回復と軽やかな毎日`,
+            title: `心と身体のバランスが調和し、エネルギッシュに動ける未来`,
+            text: `無理のない生活習慣が定着することで、内側から自然な活力が湧き上がってきます。ASC（${ascSign.name}）の輝きが表情や姿勢にも表れ、周囲からも「生き生きしている」と声をかけられる機会が増えるでしょう。`
+          }
+        },
+        family: {
+          past: {
+            kw: `ルーツとの向き合いと自立`,
+            title: `家族や身近な人との距離感を学び、自分の居場所を作った過去`,
+            text: `月星座・${moonSign.name}が示す通り、あなたにとって「心の拠り所」の安心感は何よりも重要です。家族観や育った環境からの影響を受け止めつつ、自分なりの価値観を確立するプロセスを歩んできました。`
+          },
+          present: {
+            kw: `感謝の循環と住環境の刷新`,
+            title: `身近な人との温かい会話や、部屋の整頓が幸運を呼ぶ現在`,
+            text: `${transitTone}家族や親しい身内に対して、短い言葉でも感謝や労いを伝えることで関係が一段と穏やかになります。また、自宅のインテリアを変えたり不要な物を手放したりすることで、家全体の気の流れがクリアになります。`
+          },
+          future: {
+            kw: `世代を超えた安心感と絆の深化`,
+            title: `お互いの自立を尊重しながら、深く信頼し合える未来`,
+            text: `これから先、家族やパートナーとの間で嬉しい報告や節目となる出来事が訪れやすくなります。あなたが笑顔で充実した日々を送ることが、結果として家族全体の安心感と幸せを支える光となっていきます。`
+          }
+        }
+      };
+    }
+
+    // ==========================================
+    // 6. UI制御 & イベントバインディング
+    // ==========================================
+    let currentCategory = "general";
+    let currentReadings = null;
+    let currentSummaryMeta = null;
+
+    function initLocations() {
+      const select = document.getElementById("birth-place");
+      LOCATIONS.forEach((groupObj) => {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = groupObj.group;
+        groupObj.items.forEach((item) => {
+          const opt = document.createElement("option");
+          opt.value = JSON.stringify(item);
+          opt.textContent = item.name;
+          if (item.default) opt.selected = true;
+          optgroup.appendChild(opt);
+        });
+        select.appendChild(optgroup);
+      });
+    }
+
+    function renderCategoryContent() {
+      if (!currentReadings) return;
+      const data = currentReadings[currentCategory];
+
+      document.getElementById("past-kw").textContent = data.past.kw;
+      document.getElementById("past-title").textContent = data.past.title;
+      document.getElementById("past-text").textContent = data.past.text;
+
+      document.getElementById("present-kw").textContent = data.present.kw;
+      document.getElementById("present-title").textContent = data.present.title;
+      document.getElementById("present-text").textContent = data.present.text;
+
+      document.getElementById("future-kw").textContent = data.future.kw;
+      document.getElementById("future-title").textContent = data.future.title;
+      document.getElementById("future-text").textContent = data.future.text;
+    }
+
+    function runAnalysis(shouldScroll = false) {
+      const dateVal = document.getElementById("birth-date").value || "1995-05-15";
+      const isUnknown = document.getElementById("unknown-time").checked;
+      const timeVal = isUnknown ? "12:00" : (document.getElementById("birth-time").value || "12:00");
+      const locVal = JSON.parse(document.getElementById("birth-place").value);
+
+      const pos = calcAstronomicalPositions(dateVal, timeVal, locVal);
+
+      const sunInfo = getSignInfo(pos.sun);
+      const moonInfo = getSignInfo(pos.moon);
+      const ascInfo = getSignInfo(pos.asc);
+      const jupInfo = getSignInfo(pos.transitJupiter);
+
+      document.getElementById("sun-sign").textContent = `${sunInfo.sign.symbol} ${sunInfo.sign.name}`;
+      document.getElementById("sun-deg").textContent = sunInfo.formattedDeg;
+
+      document.getElementById("moon-sign").textContent = `${moonInfo.sign.symbol} ${moonInfo.sign.name}`;
+      document.getElementById("moon-deg").textContent = moonInfo.formattedDeg;
+
+      document.getElementById("asc-sign").textContent = isUnknown ? "正午基準" : `${ascInfo.sign.symbol} ${ascInfo.sign.name}`;
+      document.getElementById("asc-deg").textContent = isUnknown ? `${ascInfo.sign.name}` : ascInfo.formattedDeg;
+
+      document.getElementById("transit-summary").textContent =
+        `出生地: ${locVal.name} / 現在の木星: ${jupInfo.sign.symbol}${jupInfo.sign.name}`;
+
+      renderChartSVG(pos);
+
+      currentReadings = generateReadings(pos);
+      currentSummaryMeta = {
+        date: dateVal,
+        place: locVal.name,
+        sun: `${sunInfo.sign.symbol}${sunInfo.sign.name}`,
+        moon: `${moonInfo.sign.symbol}${moonInfo.sign.name}`,
+        asc: `${ascInfo.sign.symbol}${ascInfo.sign.name}`
+      };
+
+      renderCategoryContent();
+
+      if (shouldScroll) {
+        document.getElementById("result-section").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    // イベント設定
+    document.addEventListener("DOMContentLoaded", () => {
+      initLocations();
+      runAnalysis(false);
+
+      document.getElementById("unknown-time").addEventListener("change", (e) => {
+        document.getElementById("birth-time").disabled = e.target.checked;
+        document.getElementById("birth-time").style.opacity = e.target.checked ? "0.45" : "1";
+      });
+
+      document.getElementById("analyze-btn").addEventListener("click", () => {
+        runAnalysis(true);
+      });
+
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentCategory = btn.dataset.cat;
+          renderCategoryContent();
+        });
+      });
+
+      document.getElementById("copy-result-btn").addEventListener("click", async () => {
+        if (!currentReadings || !currentSummaryMeta) return;
+        const catNames = {
+          general: "総合運",
+          love: "恋愛・対人",
+          work: "仕事・天職",
+          health: "健康・心身",
+          family: "家族・居場所"
+        };
+        const d = currentReadings[currentCategory];
+        const shareText = [
+          `【星詠みパーソナル鑑定｜${catNames[currentCategory]}】`,
+          `太陽: ${currentSummaryMeta.sun} / 月: ${currentSummaryMeta.moon} / ASC: ${currentSummaryMeta.asc}`,
+          ``,
+          `■ 過去：${d.past.title}`,
+          `${d.past.text}`,
+          ``,
+          `■ 現在：${d.present.title}`,
+          `${d.present.text}`,
+          ``,
+          `■ 未来：${d.future.title}`,
+          `${d.future.text}`
+        ].join("\n");
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+          const toast = document.getElementById("toast");
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 2600);
+        } catch (err) {
+          alert("コピーに失敗しました。ブラウザの権限を確認してください。");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

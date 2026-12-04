@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>九星気学 方位・星回り鑑定盤</title>
+  <style>
+    :root {
+      /* 深みのある歴史的・宇宙的な伝統色パレット */
+      --bg-deep-indigo: #0b131e;   /* 濃藍（深い夜空の背景） */
+      --bg-aitetsu: #162436;       /* 藍鉄色 */
+      --bg-washi: #f5f0e6;         /* 生成り色（鑑定書の地色） */
+      --bg-card: #fcf9f2;          /* 鳥の子色（盤面） */
+      --accent-kincha: #b8860b;    /* 金茶色（羅針盤・装飾） */
+      --accent-gold-light: #e5c675;/* 淡黄金 */
+      --accent-shu: #a8242a;       /* 古代朱（凶方位） */
+      --accent-tokiwa: #23593d;    /* 常磐緑（大吉方位・相生） */
+      --accent-asagi: #24647a;     /* 浅葱色（吉方位・比和） */
+      --text-sumi: #24211e;        /* 墨色 */
+      --border-gold: #c4a464;      /* 砂子色 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+      background: radial-gradient(circle at center, var(--bg-aitetsu) 0%, var(--bg-deep-indigo) 100%);
+      color: var(--text-sumi);
+      line-height: 1.65;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px 12px 32px;
+    }
+
+    /* 背景の微細な星屑模様 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: radial-gradient(rgba(229, 198, 117, 0.18) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 共通のページ切り替えアニメーション */
+    .page-view {
+      display: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      margin: auto 0;
+      animation: pageFadeIn 0.45s ease forwards;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       ページ1：初期の誕生日入力画面
+       ========================================= */
+    .intro-box {
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: rgba(22, 36, 54, 0.95);
+      border: 2px solid var(--accent-kincha);
+      padding: 40px 22px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      color: var(--bg-washi);
+      position: relative;
+    }
+
+    .intro-box::before {
+      content: "";
+      position: absolute;
+      top: 6px; left: 6px; right: 6px; bottom: 6px;
+      border: 1px solid rgba(229, 198, 117, 0.4);
+      pointer-events: none;
+    }
+
+    .intro-subtitle {
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      color: var(--accent-gold-light);
+      margin-bottom: 8px;
+    }
+
+    .intro-title {
+      font-size: 1.75rem;
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+
+    .intro-desc {
+      font-size: 0.88rem;
+      color: #d0c9bd;
+      margin-bottom: 28px;
+    }
+
+    .intro-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .intro-form label {
+      font-size: 0.88rem;
+      color: var(--accent-gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    /* スマホで押しやすく、iOSで自動ズームしない16px以上設定 */
+    input[type="date"], select {
+      font-family: inherit;
+      font-size: 16px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1px solid var(--accent-kincha);
+      background-color: var(--bg-card);
+      color: var(--text-sumi);
+      border-radius: 3px;
+      text-align: center;
+      width: 100%;
+      max-width: 280px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--bg-aitetsu) 50%),
+                        linear-gradient(135deg, var(--bg-aitetsu) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 13px) calc(50% - 3px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
+    }
+
+    .btn-gold, .btn-indigo {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: bold;
+      min-height: 50px;
+      padding: 12px 24px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      border-radius: 3px;
+      width: 100%;
+      max-width: 320px;
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c69312 0%, #996f06 100%);
+      color: #fff;
+      border: 1px solid var(--accent-gold-light);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #1f344d 0%, #111e2e 100%);
+      color: var(--accent-gold-light);
+      border: 1px solid var(--accent-kincha);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-gold:active, .btn-indigo:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================
+       ページ2〜5共通：和紙鑑定書フレーム
+       ========================================= */
+    .sheet-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: var(--bg-washi);
+      border: 2px solid var(--accent-kincha);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+      padding: 20px 16px 26px;
+      position: relative;
+    }
+
+    @media (min-width: 600px) {
+      .sheet-box {
+        padding: 28px 30px;
+      }
+    }
+
+    .sheet-box::before {
+      content: "";
+      position: absolute;
+      top: 5px; left: 5px; right: 5px; bottom: 5px;
+      border: 1px solid var(--border-gold);
+      pointer-events: none;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-gold);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .top-nav {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .step-badge {
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: var(--bg-aitetsu);
+      background-color: #e6dec8;
+      padding: 5px 10px;
+      border: 1px solid var(--border-gold);
+      text-align: center;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-small {
+      font-family: inherit;
+      font-size: 0.8rem;
+      min-height: 36px;
+      padding: 6px 12px;
+      background-color: var(--bg-aitetsu);
+      color: var(--accent-gold-light);
+      border: 1px solid var(--accent-kincha);
+      border-radius: 2px;
+      cursor: pointer;
+      flex: 1;
+      max-width: 160px;
+    }
+
+    .page-heading {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .page-heading h2 {
+      font-size: 1.3rem;
+      color: var(--bg-aitetsu);
+      letter-spacing: 0.08em;
+    }
+
+    @media (min-width: 600px) {
+      .page-heading h2 {
+        font-size: 1.45rem;
+      }
+    }
+
+    .page-heading p {
+      font-size: 0.82rem;
+      color: #5c5346;
+      margin-top: 4px;
+    }
+
+    .bottom-action {
+      text-align: center;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .dual-action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .dual-action-grid {
+        grid-template-columns: 1fr 1fr;
+        max-width: 640px;
+      }
+    }
+
+    /* =========================================
+       ページ2：本命星・月命星
+       ========================================= */
+    .profile-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .profile-box {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    .star-card {
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+
+    .star-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border-gold);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+    }
+
+    .star-element {
+      padding: 2px 8px;
+      background-color: var(--bg-aitetsu);
+      color: var(--accent-gold-light);
+    }
+
+    .star-name {
+      font-size: 1.45rem;
+      font-weight: bold;
+      color: var(--bg-aitetsu);
+      margin-bottom: 4px;
+    }
+
+    .star-home-tag {
+      font-size: 0.78rem;
+      color: #6b5e4c;
+      margin-bottom: 8px;
+    }
+
+    .star-desc {
+      font-size: 0.85rem;
+      color: #3d3832;
+    }
+
+    .inner-balance-box {
+      background-color: #ece4d5;
+      border: 1px solid var(--border-gold);
+      padding: 14px;
+      font-size: 0.86rem;
+      color: var(--bg-aitetsu);
+      text-align: left;
+    }
+
+    @media (min-width: 600px) {
+      .inner-balance-box {
+        text-align: center;
+      }
+    }
+
+    /* =========================================
+       スマホ最適化：3x3 九星盤デザイン
+       ========================================= */
+    .board-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .year-indicator {
+      display: inline-block;
+      background-color: var(--bg-aitetsu);
+      color: var(--accent-gold-light);
+      border: 1px solid var(--accent-kincha);
+      padding: 5px 20px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+    }
+
+    @media (min-width: 600px) {
+      .year-indicator {
+        font-size: 1.35rem;
+        padding: 6px 28px;
+      }
+    }
+
+    .year-indicator.is-current {
+      background-color: var(--accent-kincha);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(184, 134, 11, 0.45);
+    }
+
+    .board-sub {
+      font-size: 0.82rem;
+      color: #5c5346;
+    }
+
+    .kigaku-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: var(--bg-aitetsu);
+      padding: 5px;
+      border: 2px solid var(--accent-kincha);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (min-width: 600px) {
+      .kigaku-grid {
+        gap: 6px;
+        padding: 8px;
+      }
+    }
+
+    .grid-cell {
+      background-color: var(--bg-card);
+      min-height: 92px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @media (min-width: 600px) {
+      .grid-cell {
+        min-height: 112px;
+        padding: 8px;
+      }
+    }
+
+    .cell-top {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 0.65rem;
+      color: #6b5e4c;
+      border-bottom: 1px dashed var(--border-gold);
+      padding-bottom: 2px;
+    }
+
+    @media (min-width: 600px) {
+      .cell-top {
+        font-size: 0.75rem;
+      }
+    }
+
+    .cell-dir {
+      font-weight: bold;
+      color: var(--bg-aitetsu);
+    }
+
+    .cell-star {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--bg-aitetsu);
+      margin: 3px 0;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 400px) {
+      .cell-star {
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .cell-star {
+        font-size: 1.18rem;
+        letter-spacing: normal;
+      }
+    }
+
+    .cell-my-star {
+      background-color: #fdf6e2;
+      box-shadow: inset 0 0 0 2px var(--accent-kincha);
+    }
+
+    .cell-badge {
+      font-size: 0.62rem;
+      font-weight: bold;
+      padding: 2px 3px;
+      border-radius: 2px;
+      width: 100%;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    @media (min-width: 600px) {
+      .cell-badge {
+        font-size: 0.72rem;
+        padding: 3px 6px;
+      }
+    }
+
+    /* 吉凶スタイル */
+    .cell-daikichi {
+      background-color: #eaf4ee !important;
+      box-shadow: inset 0 0 0 2px var(--accent-tokiwa) !important;
+    }
+    .badge-daikichi {
+      background-color: var(--accent-tokiwa);
+      color: #fff;
+    }
+
+    .cell-kichi {
+      background-color: #eaf2f6 !important;
+      box-shadow: inset 0 0 0 2px var(--accent-asagi) !important;
+    }
+    .badge-kichi {
+      background-color: var(--accent-asagi);
+      color: #fff;
+    }
+
+    .cell-kyou {
+      background-color: #f8ebeb !important;
+      box-shadow: inset 0 0 0 1px var(--accent-shu) !important;
+    }
+    .badge-kyou {
+      background-color: var(--accent-shu);
+      color: #fff;
+    }
+
+    .badge-neutral {
+      background-color: #e6dfd3;
+      color: #555;
+    }
+
+    .badge-center {
+      background-color: var(--bg-aitetsu);
+      color: var(--accent-gold-light);
+    }
+
+    .badge-my {
+      background-color: var(--accent-kincha);
+      color: #fff;
+    }
+
+    /* 今年の関係性解説カード */
+    .relation-reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+
+    .relation-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .relation-card {
+      margin-top: 18px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-left: 4px solid var(--accent-kincha);
+      padding: 14px 16px;
+      font-size: 0.88rem;
+    }
+
+    .relation-card h3 {
+      font-size: 1rem;
+      color: var(--bg-aitetsu);
+      margin-bottom: 6px;
+    }
+
+    /* =========================================
+       ページ4＆月盤：方位解説ボックス
+       ========================================= */
+    .direction-guide {
+      margin-top: 16px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      padding: 16px;
+      font-size: 0.86rem;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border-gold);
+      font-size: 0.78rem;
+    }
+
+    @media (min-width: 600px) {
+      .legend-bar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-box {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .dir-list {
+      margin-left: 18px;
+      margin-bottom: 14px;
+    }
+
+    .dir-list li {
+      margin-bottom: 8px;
+    }
+
+    .houidori-tips {
+      background-color: #f3ece0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--accent-tokiwa);
+      font-size: 0.82rem;
+    }
+
+    /* =========================================
+       月盤コントロール＆重なりバナー
+       ========================================= */
+    .month-selector-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-aitetsu);
+      color: var(--bg-washi);
+      padding: 14px;
+      border: 1px solid var(--accent-kincha);
+      margin-bottom: 16px;
+    }
+
+    .month-selector-bar label {
+      font-size: 0.85rem;
+      color: var(--accent-gold-light);
+    }
+
+    .month-selector-bar select {
+      max-width: 100%;
+    }
+
+    .overlap-banner {
+      background-color: #e7f3ec;
+      border: 2px solid var(--accent-tokiwa);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: var(--text-sumi);
+      font-size: 0.86rem;
+    }
+
+    .overlap-banner h4 {
+      color: var(--accent-tokiwa);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    /* =========================================
+       相性占いページ用スタイル
+       ========================================= */
+    .partner-form-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--bg-aitetsu);
+      color: var(--bg-washi);
+      padding: 16px;
+      border: 1px solid var(--accent-kincha);
+      margin-bottom: 18px;
+    }
+
+    .partner-form-bar label {
+      font-size: 0.86rem;
+      color: var(--accent-gold-light);
+    }
+
+    .compat-vs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .compat-vs-grid {
+        grid-template-columns: 1fr auto 1fr;
+      }
+    }
+
+    .vs-badge {
+      background-color: var(--bg-aitetsu);
+      color: var(--accent-gold-light);
+      border: 2px solid var(--accent-kincha);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.88rem;
+      margin: 0 auto;
+    }
+
+    .compat-result-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-top: 4px solid var(--accent-kincha);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .compat-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 8px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       ページ1：最初の画面（誕生日入力のみ）
+       ========================================= -->
+  <div class="page-view active" id="page1">
+    <div class="intro-box">
+      <div class="intro-subtitle">陰陽五行・後天定位盤</div>
+      <h1 class="intro-title">九星気学 鑑定盤</h1>
+      <p class="intro-desc">
+        古来より伝わる九つの星と方位の巡りから、<br>
+        あなたの本質と今年の星回りを紐解きます。
+      </p>
+      <div class="intro-form">
+        <label for="birthDateInput">あなたの生年月日を入力してください</label>
+        <input type="date" id="birthDateInput">
+        <button class="btn-gold" onclick="goToPage2()">本命星・月命星を見る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       ページ2：本命星・月命星の画面
+       ========================================= -->
+  <div class="page-view" id="page2">
+    <div class="sheet-box">
+      <div class="top-nav">
+        <span class="step-badge" id="p2BirthBadge">第一の章：生まれ持った星</span>
+        <div class="nav-buttons">
+          <button class="btn-small" onclick="switchPage('page1')">生年月日を入れ直す</button>
+        </div>
+      </div>
+
+      <div class="page-heading">
+        <h2>あなたの本命星と月命星</h2>
+        <p>生年月日から導かれた、本質（本命星）と内面（月命星）です。</p>
+      </div>
+
+      <div class="profile-box" id="profileBox"></div>
+      <div class="inner-balance-box" id="innerBalanceBox"></div>
+
+      <div class="bottom-action">
+        <button class="btn-gold" onclick="goToPage3()">今年の星回りを見る →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       ページ3：星の巡りアニメーション＆今年の関係
+       ========================================= -->
+  <div class="page-view" id="page3">
+    <div class="sheet-box">
+      <div class="top-nav">
+        <span class="step-badge">第二の章：九星の巡りと立ち位置</span>
+        <div class="nav-buttons">
+          <button class="btn-small" onclick="runBoardAnimation()">巡りを再再生</button>
+          <button class="btn-small" onclick="switchPage('page2')">← 自分の星へ</button>
+        </div>
+      </div>
+
+      <div class="board-header">
+        <div class="year-indicator" id="yearIndicator">2023年 年盤</div>
+        <p class="board-sub" id="boardSubText">九つの星は「洛書」の法則に従い、毎年1マスずつ移動します…</p>
+      </div>
+
+      <div class="kigaku-grid" id="kigakuGridP3"></div>
+
+      <div class="relation-reveal" id="relationReveal">
+        <div class="relation-card" id="relationCard"></div>
+
+        <div class="bottom-action">
+          <button class="btn-gold" onclick="goToPage4()">今年の方位を解説する →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       ページ4：年の方位解説＆次の発展メニュー
+       ========================================= -->
+  <div class="page-view" id="page4">
+    <div class="sheet-box">
+      <div class="top-nav">
+        <span class="step-badge">第三の章：今年の方位と方位取り</span>
+        <div class="nav-buttons">
+          <button class="btn-small" onclick="switchPage('page3')">← 星回りへ</button>
+          <button class="btn-small" onclick="switchPage('page1')">最初から</button>
+        </div>
+      </div>
+
+      <div class="page-heading">
+        <h2 id="p4Title">2026年 吉方位・凶方位盤</h2>
+        <p>古来の地図に倣い、上＝南・下＝北・左＝東・右＝西です。</p>
+      </div>
+
+      <div class="kigaku-grid" id="kigakuGridP4"></div>
+
+      <div class="direction-guide">
+        <div class="legend-bar">
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-tokiwa);"></span><strong>大吉方位（相生）：</strong> 良い気を吸収できる方位</div>
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-asagi);"></span><strong>吉方位（比和）：</strong> 同質で調和し力が強まる方位</div>
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-shu);"></span><strong>凶方位：</strong> 五黄殺・暗剣殺・歳破・本命殺的殺</div>
+        </div>
+
+        <div id="directionDetailText"></div>
+
+        <div class="houidori-tips">
+          <strong>【実践：方位取り（祐気取り）の基本】</strong><br>
+          吉方位へ自宅から35km以上（できれば100km以上）離れた土地へ出かけ、その土地の<strong>「天然温泉に入る」「湧き水や地元の水を飲む」「旬の食材を食べる」「神社仏閣に参拝する」</strong>ことで、良い星のエネルギーを取り込むことができます。
+        </div>
+      </div>
+
+      <div class="bottom-action">
+        <p style="font-size:0.86rem; font-weight:bold; color:var(--bg-aitetsu); margin-bottom:4px;">
+          さらに深く紐解く（応用鑑定）
+        </p>
+        <div class="dual-action-grid">
+          <button class="btn-gold" onclick="goToMonthPage()">月盤（毎月の吉方位）→</button>
+          <button class="btn-indigo" onclick="goToCompatPage()">お相手との相性占い →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       ページ5A：月盤（今月〜来月の詳細方位）
+       ========================================= -->
+  <div class="page-view" id="pageMonth">
+    <div class="sheet-box">
+      <div class="top-nav">
+        <span class="step-badge">応用鑑定：月盤と年月重なり吉方位</span>
+        <div class="nav-buttons">
+          <button class="btn-small" onclick="switchPage('page4')">← 年の方位へ</button>
+          <button class="btn-small" onclick="goToCompatPage()">相性占いへ</button>
+        </div>
+      </div>
+
+      <div class="page-heading">
+        <h2>月盤による開運タイミング鑑定</h2>
+        <p>年盤と「月盤」の両方で吉方位が重なる月が最大の開運日和です。</p>
+      </div>
+
+      <div class="month-selector-bar">
+        <label for="monthSelect">鑑定する月（気学の節入り基準）：</label>
+        <select id="monthSelect" onchange="renderMonthView()"></select>
+      </div>
+
+      <div id="monthOverlapArea"></div>
+
+      <div class="kigaku-grid" id="kigakuGridMonth"></div>
+
+      <div class="direction-guide">
+        <div class="legend-bar">
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-tokiwa);"></span>大吉方位（相生）</div>
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-asagi);"></span>吉方位（比和）</div>
+          <div class="legend-item"><span class="legend-box" style="background:var(--accent-shu);"></span>凶方位（五黄殺・暗剣殺・月破・本命殺的殺など）</div>
+        </div>
+        <div id="monthDetailText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       ページ5B：相性占い（陰陽五行・星回り相性診断）
+       ========================================= -->
+  <div class="page-view" id="pageCompat">
+    <div class="sheet-box">
+      <div class="top-nav">
+        <span class="step-badge">応用鑑定：陰陽五行 相性診断</span>
+        <div class="nav-buttons">
+          <button class="btn-small" onclick="switchPage('page4')">← 年の方位へ</button>
+          <button class="btn-small" onclick="goToMonthPage()">月盤を見る</button>
+        </div>
+      </div>
+
+      <div class="page-heading">
+        <h2>お相手との星回り・五行相性占い</h2>
+        <p>本命星（価値観）と月命星（心の距離）の2つの軸から紐解きます。</p>
+      </div>
+
+      <div class="partner-form-bar">
+        <label for="partnerBirthInput">お相手の生年月日を選択：</label>
+        <input type="date" id="partnerBirthInput" value="1965-08-15">
+        <button class="btn-gold" onclick="calculateCompatibility()">相性を鑑定する</button>
+      </div>
+
+      <div id="compatResultArea"></div>
+    </div>
+  </div>
+
+<script>
+  const STARS = {
+    1: {
+      name: "一白水星", element: "水", home: "北", season: "真冬・深夜",
+      desc: "柔軟性・思慮深さ・交際・始まり。どんな器にも形を変える水のように、環境適応力と深く考える知恵を持つ。",
+      roomMeaning: "「始まりと内省の部屋（北）」です。静かに計画を練り、学びや人間関係を深めて次の飛躍への土台を作る1年となります。"
+    },
+    2: {
+      name: "二黒土星", element: "土", home: "南西", season: "晩夏・午後",
+      desc: "勤勉・育成・堅実・サポート。万物を育む大地のように、地道な努力を重ねて周囲を支え信頼を築く。",
+      roomMeaning: "「準備と育成の部屋（南西）」です。派手さはなくとも足元を固め、周囲をサポートすることで着実に運が開く1年となります。"
+    },
+    3: {
+      name: "三碧木星", element: "木", home: "東", season: "春・朝日が昇る時",
+      desc: "発展・行動力・スピード・発信力。朝露を浴びて芽吹く若木のように、思い立ったら即行動する開拓者。",
+      roomMeaning: "「発展とスタートの部屋（東）」です。朝日が昇るように新しい挑戦に追い風が吹き、行動力と発信力が大きく実を結ぶ1年となります。"
+    },
+    4: {
+      name: "四緑木星", element: "木", home: "南東", season: "初夏・午前",
+      desc: "調和・信用・縁結び・整う。心地よく吹き渡る風のように、人とのご縁をつなぎ物事を円満にまとめる。",
+      roomMeaning: "「信用と良縁の部屋（南東）」です。これまでの行動が信用となり、遠方からの良いご縁やチャンスが自然と整う1年となります。"
+    },
+    5: {
+      name: "五黄土星", element: "土", home: "中央", season: "四季の土用",
+      desc: "帝王・破壊と再生・圧倒的エネルギー。8つの方位すべてを統括する中心の星で、強い統率力と再生力を持つ。",
+      roomMeaning: "「帝王と総決算の部屋（中央）」です。周囲の中心に立ち注目が集まる一方、過去の総仕上げと再生を経験する節目となる1年です。"
+    },
+    6: {
+      name: "六白金星", element: "金", home: "北西", season: "晩秋・夜",
+      desc: "天・完璧主義・リーダー・プライド。高い理想を掲げて責任を全うする気高い星で、目上からの引き立てを受ける。",
+      roomMeaning: "「充実と完成の部屋（北西）」です。忙しくも責任ある立場を任され、これまでの努力の集大成として大きな成果を得る1年となります。"
+    },
+    7: {
+      name: "七赤金星", element: "金", home: "西", season: "秋・夕暮れ",
+      desc: "喜び・収穫・話術・金銭。秋の収穫を祝う宴のように、人を楽しませる愛嬌と豊かな実りを引き寄せる。",
+      roomMeaning: "「収穫と喜びの部屋（西）」です。これまでの努力が形となって実り、飲食・会話・趣味など人生の楽しみが充実する1年となります。"
+    },
+    8: {
+      name: "八白土星", element: "土", home: "北東", season: "冬から春・夜明け前",
+      desc: "山・変化・継承・貯蓄。どっしりとした山のように揺るぎない信念を持ち、大きな転機や改革を乗り越える。",
+      roomMeaning: "「変化と転換の部屋（北東）」です。山を越えるように環境や心境に大きな節目が訪れ、次のステージへ舵を切る改革の1年となります。"
+    },
+    9: {
+      name: "九紫火星", element: "火", home: "南", season: "真夏・正午",
+      desc: "知性・華やかさ・情熱・直感。真昼の太陽のように周囲を明るく照らし、物事の本質を見抜く鋭さを持つ。",
+      roomMeaning: "「頂点と脚光の部屋（南）」です。これまでの努力にスポットライトが当たり、直感力や知性が冴え渡る華やかな1年となります。"
+    }
+  };
+
+  function getElementRelation(myElem, targetElem) {
+    if (myElem === targetElem) {
+      return {
+        type: "kichi",
+        label: "比和（ひわ）",
+        shortLabel: "吉（比和）",
+        desc: `同じ「${myElem}」同士で価値観やリズムが合い、自然体で調和して力が倍増します`,
+        compatAdvice: "似た性質を持つため、阿吽の呼吸で分かり合える良き理解者・同志になれます。同じ目標に向かうと大きな力を発揮します。"
+      };
+    }
+    const relations = {
+      "木": {
+        "水": {
+          type: "daikichi", label: "大吉（水生木）", shortLabel: "大吉・水生木",
+          desc: "水が木を育てるように、あなたの才能や行動力を大きく伸ばします",
+          compatAdvice: "相手（水）の深い知恵や優しさが、あなた（木）の成長や行動を温かく支えてくれる最高の相生関係です。感謝を言葉にすると絆が深まります。"
+        },
+        "火": {
+          type: "daikichi", label: "大吉（木生火）", shortLabel: "大吉・木生火",
+          desc: "木が火を生み出すように、あなたの魅力や表現力が華やかに輝きます",
+          compatAdvice: "あなた（木）が相手（火）にエネルギーやアイデアを与え、相手がそれを華やかに形にしてくれる相生関係です。一緒にいると活気が生まれます。"
+        },
+        "土": {
+          type: "neutral", label: "相剋（木剋土）", shortLabel: "相剋・普通",
+          desc: "木が土に根を張る関係（エネルギーを消耗しやすい方位）",
+          compatAdvice: "あなた（木）が主導権を握りやすく、相手（土）に頼られやすい関係です。相手のペースや堅実さを尊重すると安定した信頼が築けます。"
+        },
+        "金": {
+          type: "neutral", label: "相剋（金剋木）", shortLabel: "相剋・普通",
+          desc: "金が木を剪定する関係（刺激や試練を受けやすい方位）",
+          compatAdvice: "相手（金）の的確な指摘や厳しさが、あなた（木）を洗練させ成長させてくれる関係です。最初は緊張感があっても、長く付き合うほど学びが多い相手です。"
+        }
+      },
+      "火": {
+        "木": {
+          type: "daikichi", label: "大吉（木生火）", shortLabel: "大吉・木生火",
+          desc: "木が火を燃やすように、あなたの勢いを力強く後押しします",
+          compatAdvice: "相手（木）があなた（火）の情熱や才能を全力で応援し、燃え上がらせてくれる最高の相生関係です。"
+        },
+        "土": {
+          type: "daikichi", label: "大吉（火生土）", shortLabel: "大吉・火生土",
+          desc: "火が灰となり土を生むように、努力が確かな成果として定着します",
+          compatAdvice: "あなた（火）のひらめきや熱意を、相手（土）がしっかりと受け止めて形にしてくれる信頼の相生関係です。"
+        },
+        "金": {
+          type: "neutral", label: "相剋（火剋金）", shortLabel: "相剋・普通",
+          desc: "火が金を溶かす関係（エネルギーを消耗しやすい方位）",
+          compatAdvice: "あなた（火）の情熱が相手（金）の心を動かす関係です。言葉が強くなりすぎないよう意識すると、お互いに良い刺激を与え合えます。"
+        },
+        "水": {
+          type: "neutral", label: "相剋（水剋火）", shortLabel: "相剋・普通",
+          desc: "水が火を消す関係（抑制や試練を受けやすい方位）",
+          compatAdvice: "情熱的なあなた（火）に対し、相手（水）は冷静で慎重なタイプ。正反対の視点を持つため、冷静なアドバイス役として頼りになります。"
+        }
+      },
+      "土": {
+        "火": {
+          type: "daikichi", label: "大吉（火生土）", shortLabel: "大吉・火生土",
+          desc: "火が土を肥沃にするように、あなたの基盤を強く支えます",
+          compatAdvice: "相手（火）の明るさや知性が、あなた（土）に活気と新しい視点をもたらしてくれる相生関係です。"
+        },
+        "金": {
+          type: "daikichi", label: "大吉（土生金）", shortLabel: "大吉・土生金",
+          desc: "土から金が生まれるように、地道な努力が豊かな実りになります",
+          compatAdvice: "あなた（土）の誠実なサポートによって、相手（金）が輝き成果を出してくれる相生関係です。共に歩むことで大きな実りを得られます。"
+        },
+        "水": {
+          type: "neutral", label: "相剋（土剋水）", shortLabel: "相剋・普通",
+          desc: "土が水をせき止める関係（エネルギーを消耗しやすい方位）",
+          compatAdvice: "しっかり者のあなた（土）が、自由で柔軟な相手（水）をまとめ上げる関係です。相手の発想を広めに受け止めると関係が円滑になります。"
+        },
+        "木": {
+          type: "neutral", label: "相剋（木剋土）", shortLabel: "相剋・普通",
+          desc: "木が土の養分を吸う関係（変化や試練を受けやすい方位）",
+          compatAdvice: "行動的な相手（木）が、あなた（土）に新しい風と変化を運んでくれる関係です。変化を楽しむことで視野が大きく広がります。"
+        }
+      },
+      "金": {
+        "土": {
+          type: "daikichi", label: "大吉（土生金）", shortLabel: "大吉・土生金",
+          desc: "土が金を生み出すように、目上や周囲からの強力な支援が得られます",
+          compatAdvice: "相手（土）の揺るぎない包容力が、あなた（金）の理想や実力をしっかりと支えてくれる最高の相生関係です。"
+        },
+        "水": {
+          type: "daikichi", label: "大吉（金生水）", shortLabel: "大吉・金生水",
+          desc: "金が清らかな水を生むように、知恵や財の流れがスムーズになります",
+          compatAdvice: "あなた（金）の決断力や知性が、相手（水）に安心感と知恵を与える相生関係です。自然体で心地よい信頼関係を築けます。"
+        },
+        "木": {
+          type: "neutral", label: "相剋（金剋木）", shortLabel: "相剋・普通",
+          desc: "金が木を切る関係（エネルギーを消耗しやすい方位）",
+          compatAdvice: "あなた（金）の的確な判断力が、相手（木）の進むべき道を整える関係です。相手の良いところを褒める意識を持つと最高のパートナーになります。"
+        },
+        "火": {
+          type: "neutral", label: "相剋（火剋金）", shortLabel: "相剋・普通",
+          desc: "火が金を鍛える関係（プレッシャーを受けやすい方位）",
+          compatAdvice: "相手（火）の情熱が、あなた（金）の眠っている才能を磨き上げてくれる関係です。お互いに尊敬し合うことで大きく飛躍できます。"
+        }
+      },
+      "水": {
+        "金": {
+          type: "daikichi", label: "大吉（金生水）", shortLabel: "大吉・金生水",
+          desc: "金から水が生まれるように、運気の源泉が豊かに満たされます",
+          compatAdvice: "相手（金）の頼もしさやアドバイスが、あなた（水）に安心感と前進する力を与えてくれる最高の相生関係です。"
+        },
+        "木": {
+          type: "daikichi", label: "大吉（水生木）", shortLabel: "大吉・水生木",
+          desc: "水が木を育てるように、あなたの知恵が形となり発展します",
+          compatAdvice: "あなた（水）の優しさや知恵を注ぐことで、相手（木）がぐんぐん伸びていく相生関係です。応援するほど自分にも喜びが返ってきます。"
+        },
+        "火": {
+          type: "neutral", label: "相剋（水剋火）", shortLabel: "相剋・普通",
+          desc: "水が火を消す関係（エネルギーを消耗しやすい方位）",
+          compatAdvice: "冷静なあなた（水）と情熱的な相手（火）という補完関係です。相手の明るさを尊重しつつ、ここぞという時に冷静な知恵を貸すと感謝されます。"
+        },
+        "土": {
+          type: "neutral", label: "相剋（土剋水）", shortLabel: "相剋・普通",
+          desc: "土が水を濁す関係（停滞や試練を受けやすい方位）",
+          compatAdvice: "堅実な相手（土）が、柔軟なあなた（水）に安定感を与えてくれる関係です。約束やルールを大切にすると深い信頼が生まれます。"
+        }
+      }
+    };
+    return relations[myElem][targetElem];
+  }
+
+  const SETSUIRI_DAYS = [0, 6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
+
+  function getHonmeisei(year, month, day) {
+    let kigakuYear = year;
+    if (month === 1 || (month === 2 && day < 4)) kigakuYear -= 1;
+    let sum = String(kigakuYear).split('').reduce((acc, d) => acc + Number(d), 0);
+    while (sum >= 10) sum = String(sum).split('').reduce((acc, d) => acc + Number(d), 0);
+    let star = 11 - sum;
+    if (star === 10) star = 1;
+    if (star === 11) star = 2;
+    return star;
+  }
+
+  function getGetsumeisei(honmei, month, day) {
+    let m = month;
+    if (day < SETSUIRI_DAYS[month]) m = month === 1 ? 12 : month - 1;
+    const kigakuMonth = m === 1 ? 12 : m - 1;
+    let startStar = [1, 4, 7].includes(honmei) ? 8 : ([2, 5, 8].includes(honmei) ? 2 : 5);
+    let getsumei = (startStar - (kigakuMonth - 1)) % 9;
+    if (getsumei <= 0) getsumei += 9;
+    return getsumei;
+  }
+
+  function getYearCenterStar(year) {
+    let sum = String(year).split('').reduce((acc, d) => acc + Number(d), 0);
+    while (sum >= 10) sum = String(sum).split('').reduce((acc, d) => acc + Number(d), 0);
+    let star = 11 - sum;
+    if (star === 10) star = 1;
+    if (star === 11) star = 2;
+    return star;
+  }
+
+  function getMonthCenterStar(kigakuYear, kigakuMonth) {
+    const yearCenter = getYearCenterStar(kigakuYear);
+    let startStar = [1, 4, 7].includes(yearCenter) ? 8 : ([2, 5, 8].includes(yearCenter) ? 2 : 5);
+    let center = (startStar - (kigakuMonth - 1)) % 9;
+    if (center <= 0) center += 9;
+    return center;
+  }
+
+  function getSaihaDirection(year) {
+    const branches = ["申", "酉", "戌", "亥", "子", "丑", "寅", "卯", "辰", "巳", "午", "未"];
+    const branch = branches[year % 12];
+    const saihaMap = {
+      "子": "南", "丑": "南西", "寅": "南西", "卯": "西",
+      "辰": "北西", "巳": "北西", "午": "北", "未": "北東",
+      "申": "北東", "酉": "東", "戌": "南東", "亥": "南東"
+    };
+    return saihaMap[branch];
+  }
+
+  function getGeppaDirection(kigakuMonth) {
+    const geppaMap = {
+      1: "南西", 2: "西", 3: "北西", 4: "北西",
+      5: "北", 6: "北東", 7: "北東", 8: "東",
+      9: "南東", 10: "南東", 11: "南", 12: "南西"
+    };
+    return geppaMap[kigakuMonth];
+  }
+
+  const GRID_LAYOUT = [
+    { dir: "南東", baseStar: 4, offset: 8, opposite: "北西" },
+    { dir: "南",   baseStar: 9, offset: 4, opposite: "北" },
+    { dir: "南西", baseStar: 2, offset: 6, opposite: "北東" },
+    { dir: "東",   baseStar: 3, offset: 7, opposite: "西" },
+    { dir: "中央", baseStar: 5, offset: 0, opposite: null },
+    { dir: "西",   baseStar: 7, offset: 2, opposite: "東" },
+    { dir: "北東", baseStar: 8, offset: 3, opposite: "南西" },
+    { dir: "北",   baseStar: 1, offset: 5, opposite: "南" },
+    { dir: "北西", baseStar: 6, offset: 1, opposite: "南東" }
+  ];
+
+  let currentHonmei = 1;
+  let currentGetsumei = 1;
+  let currentYear = 2026;
+  let yearGoodDirections = [];
+  let animationTimers = [];
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    document.getElementById("birthDateInput").value = `${yyyy}-${mm}-${dd}`;
+    currentYear = yyyy;
+  });
+
+  function clearTimers() {
+    animationTimers.forEach(t => clearTimeout(t));
+    animationTimers = [];
+  }
+
+  function switchPage(pageId) {
+    clearTimers();
+    document.querySelectorAll(".page-view").forEach(el => el.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // =========================================
+  // ページ1 → ページ2（本命星・月命星の表示）
+  // =========================================
+  function goToPage2() {
+    const birthVal = document.getElementById("birthDateInput").value;
+    if (!birthVal) {
+      alert("生年月日を入力してください。");
+      return;
+    }
+
+    const [y, m, d] = birthVal.split("-").map(Number);
+    currentHonmei = getHonmeisei(y, m, d);
+    currentGetsumei = getGetsumeisei(currentHonmei, m, d);
+
+    const today = new Date();
+    currentYear = today.getFullYear();
+    if (today.getMonth() + 1 === 1 || (today.getMonth() + 1 === 2 && today.getDate() < 4)) {
+      currentYear -= 1;
+    }
+
+    document.getElementById("p2BirthBadge").textContent =
+      `第一の章：${y}年${m}月${d}日生まれ`;
+
+    const honmeiData = STARS[currentHonmei];
+    const getsumeiData = STARS[currentGetsumei];
+    const innerRel = getElementRelation(honmeiData.element, getsumeiData.element);
+
+    document.getElementById("profileBox").innerHTML = `
+      <div class="star-card">
+        <div class="star-card-header">
+          <span><strong>本命星</strong>（基本性格・人生テーマ）</span>
+          <span class="star-element">五行：${honmeiData.element}</span>
+        </div>
+        <div class="star-name">${honmeiData.name}</div>
+        <div class="star-home-tag">定位置：${honmeiData.home} ／ 季節：${honmeiData.season}</div>
+        <div class="star-desc">${honmeiData.desc}</div>
+      </div>
+      <div class="star-card">
+        <div class="star-card-header">
+          <span><strong>月命星</strong>（内面・思考のクセ）</span>
+          <span class="star-element">五行：${getsumeiData.element}</span>
+        </div>
+        <div class="star-name">${getsumeiData.name}</div>
+        <div class="star-home-tag">定位置：${getsumeiData.home} ／ 季節：${getsumeiData.season}</div>
+        <div class="star-desc">${getsumeiData.desc}</div>
+      </div>
+    `;
+
+    document.getElementById("innerBalanceBox").innerHTML = `
+      <strong>【内なる五行バランス】</strong><br>
+      本命星（${honmeiData.element}）× 月命星（${getsumeiData.element}）は <strong>「${innerRel.label}」</strong> の関係にあり、${innerRel.desc}。
+    `;
+
+    switchPage("page2");
+  }
+
+  // =========================================
+  // ページ2 → ページ3（星巡りアニメーション 2/3秒間隔）
+  // =========================================
+  function goToPage3() {
+    switchPage("page3");
+    runBoardAnimation();
+  }
+
+  function runBoardAnimation() {
+    clearTimers();
+    const relationReveal = document.getElementById("relationReveal");
+    relationReveal.classList.remove("visible");
+
+    const STEP_INTERVAL_MS = 667;
+
+    const yearsSequence = [
+      { year: currentYear - 3, label: `${currentYear - 3}年（3年前）`, isFinal: false },
+      { year: currentYear - 2, label: `${currentYear - 2}年（2年前）`, isFinal: false },
+      { year: currentYear - 1, label: `${currentYear - 1}年（昨年）`, isFinal: false },
+      { year: currentYear,     label: `${currentYear}年（今年の星回り）`, isFinal: true }
+    ];
+
+    yearsSequence.forEach((step, idx) => {
+      const timer = setTimeout(() => {
+        const centerStar = getYearCenterStar(step.year);
+        const saihaDir = getSaihaDirection(step.year);
+        renderBoard("kigakuGridP3", centerStar, saihaDir, "歳破", step.label, step.isFinal, false);
+
+        if (step.isFinal) {
+          const revealTimer = setTimeout(() => {
+            prepareRelationContent();
+            relationReveal.classList.add("visible");
+          }, 380);
+          animationTimers.push(revealTimer);
+        }
+      }, idx * STEP_INTERVAL_MS);
+
+      animationTimers.push(timer);
+    });
+  }
+
+  function renderBoard(gridElementId, centerStar, haDir, haLabel, labelText, isCurrentYear, showDirections) {
+    if (gridElementId === "kigakuGridP3") {
+      const indicator = document.getElementById("yearIndicator");
+      indicator.textContent = labelText;
+      if (isCurrentYear) {
+        indicator.classList.add("is-current");
+        document.getElementById("boardSubText").textContent =
+          `星が巡り、${currentYear}年の配置が定まりました。あなたの「${STARS[currentHonmei].name}」の位置に注目してください。`;
+      } else {
+        indicator.classList.remove("is-current");
+        document.getElementById("boardSubText").textContent =
+          "九つの星は「洛書」の法則に従い、毎年1マスずつ移動します…";
+      }
+    }
+
+    const honmeiData = STARS[currentHonmei];
+
+    const cellsData = GRID_LAYOUT.map(cell => {
+      let starNum = (centerStar + cell.offset) % 9;
+      if (starNum === 0) starNum = 9;
+      return { ...cell, starNum, starData: STARS[starNum], baseData: STARS[cell.baseStar] };
+    });
+
+    const goouCell = cellsData.find(c => c.starNum === 5 && c.dir !== "中央");
+    const ankenDir = goouCell ? goouCell.opposite : null;
+    const honmeiCell = cellsData.find(c => c.starNum === currentHonmei && c.dir !== "中央");
+    const honmeiTekiDir = honmeiCell ? honmeiCell.opposite : null;
+    const getsumeiCell = cellsData.find(c => c.starNum === currentGetsumei && c.dir !== "中央");
+    const getsumeiTekiDir = getsumeiCell ? getsumeiCell.opposite : null;
+
+    const gridEl = document.getElementById(gridElementId);
+    gridEl.innerHTML = "";
+
+    const goodDirsResult = [];
+    const badDirsResult = [];
+
+    cellsData.forEach(cell => {
+      const isMyStar = (cell.starNum === currentHonmei);
+      let cellClass = isMyStar ? "cell-my-star" : "";
+      let badgeClass = "";
+      let badgeText = "";
+
+      if (!showDirections) {
+        if (isMyStar) {
+          badgeClass = "badge-my";
+          badgeText = "★ あなたの星";
+        } else if (cell.dir === "中央") {
+          badgeClass = "badge-center";
+          badgeText = "中宮";
+        } else {
+          badgeText = `定位:${cell.baseData.name.slice(0, 2)}`;
+        }
+      } else {
+        if (cell.dir === "中央") {
+          badgeClass = "badge-center";
+          badgeText = "中宮";
+        } else {
+          let kyouReasons = [];
+          if (cell.starNum === 5) kyouReasons.push("五黄殺");
+          if (cell.dir === ankenDir) kyouReasons.push("暗剣殺");
+          if (cell.dir === haDir) kyouReasons.push(haLabel);
+          if (cell.starNum === currentHonmei) kyouReasons.push("本命殺");
+          if (cell.dir === honmeiTekiDir) kyouReasons.push("本命的殺");
+          if (cell.starNum === currentGetsumei) kyouReasons.push("月命殺");
+          if (cell.dir === getsumeiTekiDir) kyouReasons.push("月命的殺");
+
+          if (kyouReasons.length > 0) {
+            cellClass = "cell-kyou";
+            badgeClass = "badge-kyou";
+            badgeText = kyouReasons.join("・");
+            badDirsResult.push({ dir: cell.dir, star: cell.starData, reasons: kyouReasons });
+          } else {
+            const rel = getElementRelation(honmeiData.element, cell.starData.element);
+            if (rel.type === "daikichi") {
+              cellClass = "cell-daikichi";
+              badgeClass = "badge-daikichi";
+              badgeText = rel.shortLabel;
+              goodDirsResult.push({ dir: cell.dir, star: cell.starData, rel });
+            } else if (rel.type === "kichi") {
+              cellClass = "cell-kichi";
+              badgeClass = "badge-kichi";
+              badgeText = rel.shortLabel;
+              goodDirsResult.push({ dir: cell.dir, star: cell.starData, rel });
+            } else {
+              badgeClass = "badge-neutral";
+              badgeText = "相剋";
+            }
+          }
+        }
+      }
+
+      const div = document.createElement("div");
+      div.className = `grid-cell ${cellClass}`;
+      div.innerHTML = `
+        <div class="cell-top">
+          <span class="cell-dir">${cell.dir}</span>
+          <span>${cell.baseData.name.slice(0, 2)}</span>
+        </div>
+        <div class="cell-star">${cell.starData.name}</div>
+        <div class="cell-badge ${badgeClass}">${badgeText}</div>
+      `;
+      gridEl.appendChild(div);
+    });
+
+    return { goodDirsResult, badDirsResult };
+  }
+
+  function prepareRelationContent() {
+    const honmeiData = STARS[currentHonmei];
+    const centerStar = getYearCenterStar(currentYear);
+
+    let stayedCell = GRID_LAYOUT.find(cell => {
+      let s = (centerStar + cell.offset) % 9;
+      if (s === 0) s = 9;
+      return s === currentHonmei;
+    });
+
+    const baseStarData = STARS[stayedCell.baseStar];
+
+    document.getElementById("relationCard").innerHTML = `
+      <h3>あなたの星と「${currentYear}年の星回り」の関係</h3>
+      <p>
+        今年の盤面を見ると、あなたの<strong>${honmeiData.name}</strong>は、本来「${baseStarData.name}」の定位置である<strong>【${stayedCell.dir}】</strong>に巡っています。<br>
+        九星気学の9年周期において、この場所は${baseStarData.roomMeaning}
+      </p>
+    `;
+  }
+
+  // =========================================
+  // ページ3 → ページ4（年の方位解説ページ）
+  // =========================================
+  function goToPage4() {
+    switchPage("page4");
+
+    document.getElementById("p4Title").textContent = `${currentYear}年 吉方位・凶方位盤（${STARS[currentHonmei].name}）`;
+    const centerStar = getYearCenterStar(currentYear);
+    const saihaDir = getSaihaDirection(currentYear);
+    const honmeiData = STARS[currentHonmei];
+
+    const { goodDirsResult, badDirsResult } = renderBoard("kigakuGridP4", centerStar, saihaDir, "歳破", "", true, true);
+    yearGoodDirections = goodDirsResult.map(g => g.dir);
+
+    const goodHtml = goodDirsResult.length > 0
+      ? `<ul class="dir-list">${goodDirsResult.map(g => `<li><strong>${g.dir}</strong>（${g.star.name}・${g.rel.label}）：${g.rel.desc}</li>`).join("")}</ul>`
+      : `<p style="margin-bottom:12px;">※${currentYear}年は年盤上での大きな吉方位がないため、毎月の「月盤」の吉方位を使った近場の方位取りがおすすめです。</p>`;
+
+    const badHtml = `<ul class="dir-list">${badDirsResult.map(b => `<li><strong>${b.dir}</strong>（${b.star.name}）：${b.reasons.join("／")}</li>`).join("")}</ul>`;
+
+    document.getElementById("directionDetailText").innerHTML = `
+      <p style="margin-bottom:8px;">
+        全員共通の凶方位（五黄殺・暗剣殺・歳破）と自分専用の凶方位（本命殺・本命的殺など）を除き、残った方位から<strong>自分の本命星（${honmeiData.element}）と相性の良い星</strong>を選びます。
+      </p>
+      <h4 style="color:var(--accent-tokiwa); margin:10px 0 6px;">◆ ${currentYear}年の吉方位（良い気を吸収できる方位）</h4>
+      ${goodHtml}
+      <h4 style="color:var(--accent-shu); margin:10px 0 6px;">◆ ${currentYear}年の凶方位（引っ越し・大きな移動の注意点）</h4>
+      ${badHtml}
+    `;
+  }
+
+  // =========================================
+  // ページ5A：月盤
+  // =========================================
+  function goToMonthPage() {
+    if (yearGoodDirections.length === 0) {
+      const centerStar = getYearCenterStar(currentYear);
+      const saihaDir = getSaihaDirection(currentYear);
+      const { goodDirsResult } = renderBoard("kigakuGridP4", centerStar, saihaDir, "歳破", "", true, true);
+      yearGoodDirections = goodDirsResult.map(g => g.dir);
+    }
+
+    const select = document.getElementById("monthSelect");
+    select.innerHTML = "";
+
+    const monthOptions = [
+      { kYear: currentYear, kMonth: 10, label: `${currentYear}年 11月（11/7〜12/6・亥月）` },
+      { kYear: currentYear, kMonth: 11, label: `${currentYear}年 12月（12/7〜1/4・子月）` },
+      { kYear: currentYear + 1, kMonth: 12, label: `${currentYear + 1}年 1月（1/5〜2/3・丑月）` },
+      { kYear: currentYear + 1, kMonth: 1, label: `${currentYear + 1}年 2月（2/4〜3/5・寅月／立春）` },
+      { kYear: currentYear + 1, kMonth: 2, label: `${currentYear + 1}年 3月（3/6〜4/4・卯月）` }
+    ];
+
+    monthOptions.forEach((opt, idx) => {
+      const optionEl = document.createElement("option");
+      optionEl.value = `${opt.kYear}-${opt.kMonth}`;
+      optionEl.textContent = opt.label;
+      if (idx === 0) optionEl.selected = true;
+      select.appendChild(optionEl);
+    });
+
+    switchPage("pageMonth");
+    renderMonthView();
+  }
+
+  function renderMonthView() {
+    const val = document.getElementById("monthSelect").value;
+    const [kYear, kMonth] = val.split("-").map(Number);
+
+    const monthCenter = getMonthCenterStar(kYear, kMonth);
+    const geppaDir = getGeppaDirection(kMonth);
+
+    const { goodDirsResult, badDirsResult } = renderBoard("kigakuGridMonth", monthCenter, geppaDir, "月破", "", true, true);
+
+    const targetYearCenter = getYearCenterStar(kYear);
+    const targetSaiha = getSaihaDirection(kYear);
+    const honmeiData = STARS[currentHonmei];
+
+    const yearCells = GRID_LAYOUT.map(cell => {
+      let starNum = (targetYearCenter + cell.offset) % 9;
+      if (starNum === 0) starNum = 9;
+      return { ...cell, starNum, starData: STARS[starNum] };
+    });
+    const yGoou = yearCells.find(c => c.starNum === 5 && c.dir !== "中央");
+    const yAnken = yGoou ? yGoou.opposite : null;
+    const yHonmei = yearCells.find(c => c.starNum === currentHonmei && c.dir !== "中央");
+    const yHonmeiTeki = yHonmei ? yHonmei.opposite : null;
+    const yGetsumei = yearCells.find(c => c.starNum === currentGetsumei && c.dir !== "中央");
+    const yGetsumeiTeki = yGetsumei ? yGetsumei.opposite : null;
+
+    const validYearGoodDirs = yearCells.filter(cell => {
+      if (cell.dir === "中央") return false;
+      if (cell.starNum === 5 || cell.dir === yAnken || cell.dir === targetSaiha ||
+          cell.starNum === currentHonmei || cell.dir === yHonmeiTeki ||
+          cell.starNum === currentGetsumei || cell.dir === yGetsumeiTeki) return false;
+      const rel = getElementRelation(honmeiData.element, cell.starData.element);
+      return rel.type === "daikichi" || rel.type === "kichi";
+    }).map(c => c.dir);
+
+    const overlapped = goodDirsResult.filter(g => validYearGoodDirs.includes(g.dir));
+
+    const overlapArea = document.getElementById("monthOverlapArea");
+    if (overlapped.length > 0) {
+      overlapArea.innerHTML = `
+        <div class="overlap-banner">
+          <h4>★ 年盤・月盤ダブル吉方位（最大開運チャンス！）</h4>
+          <p>この月は、年盤と月盤の吉方位が <strong>【${overlapped.map(o => `${o.dir}（${o.star.name}）`).join("・")}】</strong> でピタリと重なっています！宿泊旅行や神社参拝に最高のタイミングです。</p>
+        </div>
+      `;
+    } else {
+      overlapArea.innerHTML = `
+        <div class="overlap-banner" style="background-color:#f4efe4; border-color:var(--border-gold);">
+          <h4 style="color:var(--bg-aitetsu);">今月のワンポイント指針</h4>
+          <p>年盤と月盤が重なる方位はないため、日帰りや近場でのリフレッシュとして下記の「月盤の吉方位」を活用するのがおすすめです。</p>
+        </div>
+      `;
+    }
+
+    const goodHtml = goodDirsResult.length > 0
+      ? `<ul class="dir-list">${goodDirsResult.map(g => `<li><strong>${g.dir}</strong>（${g.star.name}・${g.rel.label}）：${g.rel.desc}</li>`).join("")}</ul>`
+      : `<p style="margin-bottom:10px;">※この月は月盤上の吉方位がありません。自宅周りでゆっくり英気を養う月にしましょう。</p>`;
+
+    const badHtml = `<ul class="dir-list">${badDirsResult.map(b => `<li><strong>${b.dir}</strong>（${b.star.name}）：${b.reasons.join("／")}</li>`).join("")}</ul>`;
+
+    document.getElementById("monthDetailText").innerHTML = `
+      <h4 style="color:var(--accent-tokiwa); margin:6px 0;">◆ この月の吉方位（中宮：${STARS[monthCenter].name}）</h4>
+      ${goodHtml}
+      <h4 style="color:var(--accent-shu); margin:10px 0 6px;">◆ この月の凶方位（月破：${geppaDir} など）</h4>
+      ${badHtml}
+    `;
+  }
+
+  // =========================================
+  // ページ5B：相性占い
+  // =========================================
+  function goToCompatPage() {
+    switchPage("pageCompat");
+    calculateCompatibility();
+  }
+
+  function calculateCompatibility() {
+    const partnerVal = document.getElementById("partnerBirthInput").value;
+    if (!partnerVal) return;
+
+    const [py, pm, pd] = partnerVal.split("-").map(Number);
+    const pHonmei = getHonmeisei(py, pm, pd);
+    const pGetsumei = getGetsumeisei(pHonmei, pm, pd);
+
+    const myH = STARS[currentHonmei];
+    const myG = STARS[currentGetsumei];
+    const pH = STARS[pHonmei];
+    const pG = STARS[pGetsumei];
+
+    const honmeiRel = getElementRelation(myH.element, pH.element);
+    const getsumeiRel = getElementRelation(myG.element, pG.element);
+
+    const getBadgeBg = (type) => {
+      if (type === "daikichi") return "var(--accent-tokiwa)";
+      if (type === "kichi") return "var(--accent-asagi)";
+      return "var(--accent-kincha)";
+    };
+
+    document.getElementById("compatResultArea").innerHTML = `
+      <div class="compat-vs-grid">
+        <div class="star-card">
+          <div class="star-card-header">
+            <span><strong>あなた</strong></span>
+            <span class="star-element">${myH.element} × ${myG.element}</span>
+          </div>
+          <div class="star-name" style="font-size:1.25rem;">本命：${myH.name}</div>
+          <div class="star-home-tag">月命：${myG.name}</div>
+          <div class="star-desc">${myH.desc}</div>
+        </div>
+
+        <div class="vs-badge">相性</div>
+
+        <div class="star-card">
+          <div class="star-card-header">
+            <span><strong>お相手</strong>（${py}/${pm}/${pd}）</span>
+            <span class="star-element">${pH.element} × ${pG.element}</span>
+          </div>
+          <div class="star-name" style="font-size:1.25rem;">本命：${pH.name}</div>
+          <div class="star-home-tag">月命：${pG.name}</div>
+          <div class="star-desc">${pH.desc}</div>
+        </div>
+      </div>
+
+      <div class="compat-result-card">
+        <span class="compat-tag" style="background:${getBadgeBg(honmeiRel.type)};">
+          本命星同士（価値観・社会面）：${honmeiRel.label}
+        </span>
+        <h3 style="font-size:1rem; color:var(--bg-aitetsu); margin-bottom:6px;">
+          ${myH.name}（${myH.element}） × ${pH.name}（${pH.element}）
+        </h3>
+        <p style="font-size:0.86rem;">${honmeiRel.compatAdvice}</p>
+      </div>
+
+      <div class="compat-result-card">
+        <span class="compat-tag" style="background:${getBadgeBg(getsumeiRel.type)};">
+          月命星同士（内面・心の距離）：${getsumeiRel.label}
+        </span>
+        <h3 style="font-size:1rem; color:var(--bg-aitetsu); margin-bottom:6px;">
+          ${myG.name}（${myG.element}） × ${pG.name}（${pG.element}）
+        </h3>
+        <p style="font-size:0.86rem;">${getsumeiRel.compatAdvice}</p>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

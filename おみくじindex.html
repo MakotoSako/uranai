@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和歌で読み解く 御神籤（おみくじ）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f4efe6;
+      --washi-base: #fcfaf4;
+      --washi-highlight: #ffffff;
+      --vermilion: #c93a2b;
+      --vermilion-dark: #9e281c;
+      --gold: #b8903b;
+      --ink-black: #1e1b18;
+      --ink-gray: #524c44;
+      --border-color: #d6cbb8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(201, 58, 43, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(184, 144, 59, 0.06) 0%, transparent 45%);
+      color: var(--ink-black);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .shrine-badge {
+      display: inline-block;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      color: var(--vermilion);
+      border: 1px solid var(--vermilion);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    h1 {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--ink-black);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--ink-gray);
+      margin-top: 6px;
+    }
+
+    /* おみくじ筒セクション */
+    .stage {
+      background: var(--washi-base);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 36px 20px 32px;
+      box-shadow: 0 12px 32px rgba(30, 27, 24, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(184, 144, 59, 0.35);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .cylinder-wrapper {
+      width: 220px;
+      height: 290px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    .cylinder-svg {
+      width: 190px;
+      height: 270px;
+      overflow: visible;
+      transform-origin: 50% 85%;
+    }
+
+    /* 振りアニメーション */
+    @keyframes shakeCylinder {
+      0%   { transform: rotate(0deg) translateY(0); }
+      12%  { transform: rotate(-14deg) translateY(-12px); }
+      26%  { transform: rotate(15deg) translateY(-18px); }
+      40%  { transform: rotate(-16deg) translateY(-10px); }
+      54%  { transform: rotate(14deg) translateY(-16px); }
+      68%  { transform: rotate(-10deg) translateY(-8px); }
+      82%  { transform: rotate(8deg) translateY(-4px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .shaking {
+      animation: shakeCylinder 1.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* 御神籤棒飛び出しアニメーション */
+    .mikuji-stick {
+      transform: translateY(65px);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .mikuji-stick.drawn {
+      transform: translateY(-28px);
+      opacity: 1;
+    }
+
+    .hint-text {
+      font-size: 0.92rem;
+      color: var(--ink-gray);
+      margin-bottom: 18px;
+      min-height: 1.4em;
+    }
+
+    .btn-primary {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #fff;
+      background: linear-gradient(135deg, var(--vermilion), var(--vermilion-dark));
+      border: none;
+      padding: 14px 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(201, 58, 43, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(201, 58, 43, 0.36);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* おみくじ結果用紙 */
+    .result-paper {
+      display: none;
+      background: var(--washi-base);
+      background-image:
+        radial-gradient(rgba(184, 144, 59, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(30, 27, 24, 0.03) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      border: 2px solid var(--vermilion);
+      border-radius: 8px;
+      padding: 28px 24px 32px;
+      box-shadow: 0 16px 40px rgba(30, 27, 24, 0.14);
+      text-align: left;
+      position: relative;
+      animation: unfoldPaper 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes unfoldPaper {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-paper.visible {
+      display: block;
+    }
+
+    .paper-inner-border {
+      border: 1px solid rgba(201, 58, 43, 0.45);
+      padding: 22px 20px;
+      border-radius: 4px;
+    }
+
+    .paper-header {
+      text-align: center;
+      border-bottom: 2px solid var(--vermilion);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stick-number-label {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.25em;
+      color: var(--vermilion);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .fortune-rank {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 2.7rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      color: var(--ink-black);
+      line-height: 1.2;
+      margin-left: 0.25em;
+    }
+
+    .fortune-rank.daikichi {
+      color: var(--vermilion);
+    }
+
+    /* 御歌（縦書き専用フレーム） */
+    .waka-section {
+      background: var(--washi-highlight);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px 16px 24px;
+      margin-bottom: 22px;
+      box-shadow: inset 0 0 18px rgba(244, 239, 230, 0.7);
+      text-align: center;
+      position: relative;
+    }
+
+    .waka-badge {
+      display: inline-block;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(184, 144, 59, 0.5);
+      padding: 0 10px 4px;
+      margin-bottom: 18px;
+      margin-left: 0.3em;
+    }
+
+    .waka-vertical-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 310px;
+      padding: 6px 0;
+    }
+
+    .waka-vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.38rem;
+      font-weight: 600;
+      color: var(--ink-black);
+      line-height: 2.65;
+      letter-spacing: 0.16em;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .waka-vertical-text p {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .waka-vertical-text p.shimo {
+      padding-top: 1.4em; /* 下の句を少し下げて和歌らしい段差をつける */
+    }
+
+    .waka-vertical-text ruby rt {
+      font-size: 0.52em;
+      color: var(--vermilion-dark);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .ku-gap {
+      display: inline-block;
+      height: 0.55em;
+    }
+
+    .waka-source {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 0.8rem;
+      color: var(--ink-gray);
+      margin-top: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    /* 解説セクション */
+    .explanation-box {
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--vermilion);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "◆";
+      font-size: 0.75rem;
+    }
+
+    .section-text {
+      font-size: 0.96rem;
+      line-height: 1.78;
+      color: var(--ink-black);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 12px 14px;
+      border-radius: 6px;
+      border-left: 3px solid var(--gold);
+    }
+
+    /* 項目別御託宣 */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .fortune-item {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .item-label {
+      font-family: 'Shippori Mincho', serif;
+      font-weight: 800;
+      color: var(--vermilion);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .item-value {
+      color: var(--ink-black);
+      line-height: 1.5;
+    }
+
+    .actions-footer {
+      text-align: center;
+      margin-top: 26px;
+    }
+
+    .btn-secondary {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--vermilion);
+      background: #fff;
+      border: 1.5px solid var(--vermilion);
+      padding: 12px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    @media (max-width: 500px) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+      .waka-vertical-text {
+        font-size: 1.24rem;
+        line-height: 2.35;
+      }
+      .waka-vertical-box {
+        min-height: 280px;
+      }
+      .fortune-rank {
+        font-size: 2.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="shrine-badge">和歌御神籤</div>
+      <h1>おみくじを引く</h1>
+      <p class="subtitle">和歌の情景に込められた、今日のあなたへの教え</p>
+    </header>
+
+    <!-- おみくじ筒の画面 -->
+    <main id="drawStage" class="stage">
+      <div id="cylinderTrigger" class="cylinder-wrapper" title="クリックしておみくじを引く">
+        <svg id="cylinderSvg" class="cylinder-svg" viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="woodBody" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a87948"/>
+              <stop offset="30%" stop-color="#cfa06b"/>
+              <stop offset="65%" stop-color="#ba8852"/>
+              <stop offset="100%" stop-color="#875d32"/>
+            </linearGradient>
+            <linearGradient id="woodCap" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6b4423"/>
+              <stop offset="50%" stop-color="#8f5e34"/>
+              <stop offset="100%" stop-color="#573519"/>
+            </linearGradient>
+            <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a67c2e"/>
+              <stop offset="50%" stop-color="#e3c16f"/>
+              <stop offset="100%" stop-color="#966d22"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 飛び出す御神籤棒（筒の背後に配置して上から出るように見せる） -->
+          <g id="mikujiStick" class="mikuji-stick">
+            <rect x="93" y="18" width="14" height="110" rx="2" fill="#f7e8c8" stroke="#b5945b" stroke-width="1.5"/>
+            <rect x="93" y="18" width="14" height="14" rx="1" fill="#c93a2b"/>
+            <text id="stickSvgText" x="100" y="54" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="10" font-weight="bold" fill="#1e1b18" writing-mode="tb">第一番</text>
+          </g>
+
+          <!-- 筒の影 -->
+          <ellipse cx="100" cy="264" rx="54" ry="9" fill="rgba(30,27,24,0.16)"/>
+
+          <!-- 筒の胴体（六角柱風） -->
+          <rect x="52" y="76" width="96" height="176" rx="4" fill="url(#woodBody)" stroke="#5c3a1d" stroke-width="2"/>
+          <!-- 六角形の稜線 -->
+          <line x1="80" y1="76" x2="80" y2="252" stroke="rgba(68, 40, 17, 0.35)" stroke-width="1.5"/>
+          <line x1="120" y1="76" x2="120" y2="252" stroke="rgba(68, 40, 17, 0.35)" stroke-width="1.5"/>
+
+          <!-- 装飾の金帯 -->
+          <rect x="52" y="92" width="96" height="7" fill="url(#goldBand)"/>
+          <rect x="52" y="230" width="96" height="7" fill="url(#goldBand)"/>
+
+          <!-- 中央の「御神籤」札 -->
+          <rect x="85" y="114" width="30" height="100" rx="3" fill="#fcfaf4" stroke="#9e281c" stroke-width="1.5"/>
+          <text x="100" y="136" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="18" font-weight="800" fill="#1e1b18">御</text>
+          <text x="100" y="166" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="18" font-weight="800" fill="#1e1b18">神</text>
+          <text x="100" y="196" text-anchor="middle" font-family="'Shippori Mincho', serif" font-size="18" font-weight="800" fill="#1e1b18">籤</text>
+
+          <!-- 上蓋と穴 -->
+          <rect x="48" y="64" width="104" height="16" rx="4" fill="url(#woodCap)" stroke="#472b14" stroke-width="2"/>
+          <ellipse cx="100" cy="64" rx="11" ry="3.5" fill="#1e150e"/>
+
+          <!-- 底蓋 -->
+          <rect x="48" y="248" width="104" height="14" rx="4" fill="url(#woodCap)" stroke="#472b14" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <p id="hintText" class="hint-text">心を静めて、おみくじ筒を振ってください</p>
+      <button id="drawBtn" class="btn-primary" type="button">おみくじを引く</button>
+    </main>
+
+    <!-- おみくじ結果用紙 -->
+    <section id="resultPaper" class="result-paper" aria-live="polite">
+      <div class="paper-inner-border">
+        <div class="paper-header">
+          <div id="resNumber" class="stick-number-label">第一番</div>
+          <div id="resRank" class="fortune-rank daikichi">大吉</div>
+        </div>
+
+        <!-- 縦書き和歌フレーム -->
+        <div class="waka-section">
+          <div class="waka-badge">御歌</div>
+          <div class="waka-vertical-box">
+            <div class="waka-vertical-text">
+              <p id="resKami" class="kami"></p>
+              <p id="resShimo" class="shimo"></p>
+            </div>
+          </div>
+          <div id="resSource" class="waka-source"></div>
+        </div>
+
+        <!-- 和歌の意味（現代語訳） -->
+        <div class="explanation-box">
+          <h2 class="section-title">一、和歌の意味（現代語訳）</h2>
+          <p id="resMeaning" class="section-text"></p>
+        </div>
+
+        <!-- 神様からの教え（運勢の解説） -->
+        <div class="explanation-box">
+          <h2 class="section-title">二、神様からの教え（運勢の解説）</h2>
+          <p id="resAdvice" class="section-text"></p>
+        </div>
+
+        <!-- 項目別の御託宣 -->
+        <div class="explanation-box" style="margin-bottom: 0;">
+          <h2 class="section-title">三、項目別の御託宣</h2>
+          <div id="resItems" class="items-grid"></div>
+        </div>
+      </div>
+
+      <div class="actions-footer">
+        <button id="resetBtn" class="btn-secondary" type="button">もう一度引く</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const omikujiData = [
+      {
+        number: "第一番",
+        rank: "大吉",
+        isDaikichi: true,
+        kami: "<ruby>久方<rt>ひさかた</rt></ruby>の<span class='ku-gap'></span><ruby>光<rt>ひかり</rt></ruby>のどけき<span class='ku-gap'></span><ruby>春<rt>はる</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>に",
+        shimo: "<ruby>静心<rt>しずごころ</rt></ruby>なく<span class='ku-gap'></span><ruby>花<rt>はな</rt></ruby>の<ruby>散<rt>ち</rt></ruby>るらむ",
+        source: "古今和歌集・紀友則（意訳おみくじ歌）",
+        meaning: "太陽の光がこれほど穏やかに降り注ぐ春の日に、どうして桜の花は落ち着いた心もなく散り急いでいるのだろうか。",
+        advice: "周囲は春の日差しのように穏やかで恵まれた環境に整っています。焦って結果を急ぐ必要はありません。どっしりと構えて今ある時間を楽しむことで、最高の実りが自然と訪れます。",
+        items: {
+          "願望": "焦らず進めば思い通りに叶う",
+          "待人": "良い知らせを携えて必ず来る",
+          "失物": "明るい場所からすぐに出る",
+          "旅行": "日和も良く実り多き旅となる",
+          "商売": "誠実さを保てば利益大きく広がる",
+          "学問": "落ち着いて取り組めば成果実る"
+        }
+      },
+      {
+        number: "第二番",
+        rank: "吉",
+        isDaikichi: false,
+        kami: "<ruby>朝<rt>あさ</rt></ruby>ぼらけ<span class='ku-gap'></span><ruby>有明<rt>ありあけ</rt></ruby>の<ruby>月<rt>つき</rt></ruby>と<span class='ku-gap'></span><ruby>見<rt>み</rt></ruby>るまでに",
+        shimo: "<ruby>吉野<rt>よしの</rt></ruby>の<ruby>里<rt>さと</rt></ruby>に<span class='ku-gap'></span><ruby>降<rt>ふ</rt></ruby>れる<ruby>白雪<rt>しらゆき</rt></ruby>",
+        source: "古今和歌集・坂上是則（意訳おみくじ歌）",
+        meaning: "夜明け方、空に残る有明の月の光かと思うほどに、吉野の里には白雪が真っ白に降り積もって明るく輝いている。",
+        advice: "暗かった夜が明け、目の前の景色が一気に澄み渡る兆しです。これまでの迷いや不安が晴れ、進むべき道がはっきりと照らし出されます。清らかな気持ちで一歩を踏み出しましょう。",
+        items: {
+          "願望": "迷いが晴れて順調に叶っていく",
+          "待人": "思いがけない早い時期に現れる",
+          "失物": "高い所や白い物の近くにある",
+          "旅行": "早朝の出発にツキあり",
+          "商売": "新しいアイデアが評判を呼ぶ",
+          "学問": "基礎を固めれば一気に伸びる"
+        }
+      },
+      {
+        number: "第三番",
+        rank: "中吉",
+        isDaikichi: false,
+        kami: "<ruby>東風<rt>こち</rt></ruby><ruby>吹<rt>ふ</rt></ruby>かば<span class='ku-gap'></span><ruby>匂<rt>にお</rt></ruby>ひおこせよ<span class='ku-gap'></span><ruby>梅<rt>うめ</rt></ruby>の<ruby>花<rt>はな</rt></ruby>",
+        shimo: "<ruby>主<rt>あるじ</rt></ruby>なしとて<span class='ku-gap'></span><ruby>春<rt>はる</rt></ruby>を<ruby>忘<rt>わす</rt></ruby>るな",
+        source: "拾遺和歌集・菅原道真（意訳おみくじ歌）",
+        meaning: "春になって東風が吹いたら、その風に乗せて芳しい香りを届けておくれ、梅の花よ。主人がいなくても春の訪れを忘れてはならない。",
+        advice: "離れた場所や過去の縁から、嬉しい便りや助けが届く暗示です。今すぐ目に見える変化がなくても、季節は確実に巡っています。自分の持ち場で誠実に花を咲かせる準備を続けましょう。",
+        items: {
+          "願望": "時間はかかるがやがて成就する",
+          "待人": "遠くから音信あり、後に来る",
+          "失物": "忘れた頃にひょっこり出てくる",
+          "旅行": "旧友を訪ねる旅に幸運あり",
+          "商売": "昔からの縁が新しい仕事に繋がる",
+          "学問": "日々の積み重ねが春に花開く"
+        }
+      },
+      {
+        number: "第四番",
+        rank: "小吉",
+        isDaikichi: false,
+        kami: "<ruby>瀬<rt>せ</rt></ruby>を<ruby>早<rt>はや</rt></ruby>み<span class='ku-gap'></span><ruby>岩<rt>いわ</rt></ruby>にせかるる<span class='ku-gap'></span><ruby>滝川<rt>たきがわ</rt></ruby>の",
+        shimo: "<ruby>割<rt>わ</rt></ruby>れても<ruby>末<rt>すえ</rt></ruby>に<span class='ku-gap'></span><ruby>逢<rt>あ</rt></ruby>はむとぞ<ruby>思<rt>おも</rt></ruby>ふ",
+        source: "詞花和歌集・崇徳院（意訳おみくじ歌）",
+        meaning: "川の流れが速く、大きな岩にせき止められて二つに分かれた急流も、その先では再び一つに合流するように、今は離れていても最後にはきっと結ばれる。",
+        advice: "目の前に障害（岩）が現れて計画が二つに分かれたり、足止めされたりしても心配はいりません。回り道をしても最終的には本来の目的地で一つに合流します。柔軟に迂回する知恵を持ちましょう。",
+        items: {
+          "願望": "一度遠回りしても最後には叶う",
+          "待人": "遅れるが必ず再会できる",
+          "失物": "物の陰や隙間に挟まっている",
+          "旅行": "予定変更があっても結果良し",
+          "商売": "協力者と組むことで道が開ける",
+          "学問": "苦手分野を克服すれば合格圏内"
+        }
+      },
+      {
+        number: "第五番",
+        rank: "大吉",
+        isDaikichi: true,
+        kami: "<ruby>天<rt>あま</rt></ruby>の<ruby>原<rt>はら</rt></ruby><span class='ku-gap'></span><ruby>ふりさけ<rt>ふりさけ</rt></ruby><ruby>見<rt>み</rt></ruby>れば<span class='ku-gap'></span><ruby>春日<rt>かすが</rt></ruby>なる",
+        shimo: "<ruby>三笠<rt>みかさ</rt></ruby>の<ruby>山<rt>やま</rt></ruby>に<span class='ku-gap'></span><ruby>出<rt>い</rt></ruby>でし<ruby>月<rt>つき</rt></ruby>かも",
+        source: "古今和歌集・阿倍仲麻呂（意訳おみくじ歌）",
+        meaning: "広大な大空を仰ぎ見ると、煌々と月が昇っている。あの月はかつて故郷・春日の三笠山の上に昇っていたのと同じ月なのだなぁ。",
+        advice: "視野を大きく広げることで、大きな幸運を掴める時です。目先の小さな悩みにとらわれず、空を見上げるような高い視点を持ってください。あなたの志は遠くまで届き、多くの支援を得られます。",
+        items: {
+          "願望": "大きな志ほど天の助けあり",
+          "待人": "遠方より吉報とともに訪れる",
+          "失物": "見晴らしの良い場所で見つかる",
+          "旅行": "遠出や新しい土地への旅が大吉",
+          "商売": "規模を広げる好機、信頼厚し",
+          "学問": "目標を高く持つほど実力がつく"
+        }
+      },
+      {
+        number: "第六番",
+        rank: "末吉",
+        isDaikichi: false,
+        kami: "<ruby>奥山<rt>おくやま</rt></ruby>に<span class='ku-gap'></span><ruby>紅葉<rt>もみじ</rt></ruby><ruby>踏<rt>ふ</rt></ruby>みわけ<span class='ku-gap'></span><ruby>鳴<rt>な</rt></ruby>く<ruby>鹿<rt>しか</rt></ruby>の",
+        shimo: "<ruby>声<rt>こえ</rt></ruby><ruby>聞<rt>き</rt></ruby>く<ruby>時<rt>とき</rt></ruby>ぞ<span class='ku-gap'></span><ruby>秋<rt>あき</rt></ruby>は<ruby>悲<rt>かな</rt></ruby>しき",
+        source: "古今和歌集・猿丸大夫（意訳おみくじ歌）",
+        meaning: "人里離れた奥山で、散り積もった紅葉を踏み分けながら仲間を呼んで鳴く鹿の声を聞くとき、秋の寂しさがひとしお身にしみる。",
+        advice: "今は静かに足元を固め、自分の内面と向き合う時期です。孤独を感じたり物事が停滞しているように見えたりしても、それは次の季節へ移り変わる大切な準備期間。無理に動かず力を蓄えましょう。",
+        items: {
+          "願望": "今は時期尚早、機が熟すのを待て",
+          "待人": "今は来ないが後に良い縁あり",
+          "失物": "部屋の奥や引き出しの底にある",
+          "旅行": "静かな自然の中で心を休めると吉",
+          "商売": "守りを固めて無駄を省く時",
+          "学問": "静かな環境で復習に力を入れよ"
+        }
+      },
+      {
+        number: "第七番",
+        rank: "吉",
+        isDaikichi: false,
+        kami: "<ruby>岩清水<rt>いわしみず</rt></ruby><span class='ku-gap'></span><ruby>絶<rt>た</rt></ruby>えず<ruby>流<rt>なが</rt></ruby>るる<span class='ku-gap'></span><ruby>谷間<rt>たにま</rt></ruby>より",
+        shimo: "<ruby>やがて<rt>やがて</rt></ruby><ruby>大河<rt>たいが</rt></ruby>の<span class='ku-gap'></span><ruby>波<rt>なみ</rt></ruby>となるなり",
+        source: "教訓和歌（おみくじ古歌）",
+        meaning: "岩の間から湧き出る一滴の清水も、絶えることなく谷間を流れ続けていけば、やがては大きな川の豊かな波となっていく。",
+        advice: "日々の小さな努力や丁寧な仕事が、やがて大きな成果へと育っていく運気です。派手さはなくても、今日できることを着実に続ける姿勢が周囲の信頼を集め、揺るぎない成功をもたらします。",
+        items: {
+          "願望": "日々の積み重ねにより確実に叶う",
+          "待人": "誠実な人がゆっくりと近づく",
+          "失物": "水回りや低い場所を探すと出る",
+          "旅行": "計画通りに無理なく進めば快適",
+          "商売": "薄利多売や地道な信用で繁盛",
+          "学問": "毎日の予習復習が確かな力になる"
+        }
+      },
+      {
+        number: "第八番",
+        rank: "凶",
+        isDaikichi: false,
+        kami: "<ruby>夜半<rt>よわ</rt></ruby>に<ruby>吹<rt>ふ</rt></ruby>く<span class='ku-gap'></span><ruby>嵐<rt>あらし</rt></ruby>の<ruby>雲<rt>くも</rt></ruby>に<span class='ku-gap'></span><ruby>月<rt>つき</rt></ruby><ruby>隠<rt>かく</rt></ruby>れ",
+        shimo: "<ruby>道<rt>みち</rt></ruby><ruby>迷<rt>まよ</rt></ruby>ふとも<span class='ku-gap'></span><ruby>朝<rt>あさ</rt></ruby>を<ruby>待<rt>ま</rt></ruby>つべし",
+        source: "教訓和歌（おみくじ古歌）",
+        meaning: "真夜中に吹く激しい嵐の雲に月の光が隠されてしまい、暗い夜道で迷うことがあっても、決して慌てず夜明けの朝を待ちなさい。",
+        advice: "今は視界が悪く、無理に動くと判断を誤りやすい時です。しかし、嵐は永遠には続きません。新しい挑戦や大きな決断は少し控え、今は身を低くして夜明けを待つことで、運気は必ず底を打って上昇に転じます。",
+        items: {
+          "願望": "今は控えめに、時期を改めよ",
+          "待人": "障りありて遅れる、気長に待て",
+          "失物": "すぐには出ず、片付けで見つかる",
+          "旅行": "急ぎの旅は控え、延期が無難",
+          "商売": "新規投資は控え現状維持に徹せよ",
+          "学問": "油断大敵、基本に立ち返り見直せ"
+        }
+      }
+    ];
+
+    const drawStage = document.getElementById("drawStage");
+    const resultPaper = document.getElementById("resultPaper");
+    const cylinderSvg = document.getElementById("cylinderSvg");
+    const cylinderTrigger = document.getElementById("cylinderTrigger");
+    const mikujiStick = document.getElementById("mikujiStick");
+    const stickSvgText = document.getElementById("stickSvgText");
+    const drawBtn = document.getElementById("drawBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const hintText = document.getElementById("hintText");
+
+    let isAnimating = false;
+
+    function drawOmikuji() {
+      if (isAnimating) return;
+      isAnimating = true;
+      drawBtn.disabled = true;
+      hintText.textContent = "しゃかしゃか… 御神籤を振っています…";
+
+      // ランダムに1つ抽選
+      const selected = omikujiData[Math.floor(Math.random() * omikujiData.length)];
+      stickSvgText.textContent = selected.number;
+
+      // 棒の位置リセット
+      mikujiStick.classList.remove("drawn");
+      cylinderSvg.classList.remove("shaking");
+      void cylinderSvg.offsetWidth; // リフロー強制
+
+      // 筒を振るアニメーション開始
+      cylinderSvg.classList.add("shaking");
+
+      // 振り終わり頃に棒が飛び出す
+      setTimeout(() => {
+        mikujiStick.classList.add("drawn");
+        hintText.textContent = `「${selected.number}」の御神籤棒が出ました！`;
+      }, 1150);
+
+      // 結果用紙を表示する
+      setTimeout(() => {
+        renderResult(selected);
+        drawStage.style.display = "none";
+        resultPaper.classList.add("visible");
+        isAnimating = false;
+      }, 2150);
+    }
+
+    function renderResult(data) {
+      document.getElementById("resNumber").textContent = data.number;
+      const rankEl = document.getElementById("resRank");
+      rankEl.textContent = data.rank;
+      rankEl.className = data.isDaikichi ? "fortune-rank daikichi" : "fortune-rank";
+
+      document.getElementById("resKami").innerHTML = data.kami;
+      document.getElementById("resShimo").innerHTML = data.shimo;
+      document.getElementById("resSource").textContent = `出典：${data.source}`;
+      document.getElementById("resMeaning").textContent = data.meaning;
+      document.getElementById("resAdvice").textContent = data.advice;
+
+      const itemsContainer = document.getElementById("resItems");
+      itemsContainer.innerHTML = "";
+      for (const [key, val] of Object.entries(data.items)) {
+        const div = document.createElement("div");
+        div.className = "fortune-item";
+        div.innerHTML = `<span class="item-label">${key}</span><span class="item-value">${val}</span>`;
+        itemsContainer.appendChild(div);
+      }
+    }
+
+    function resetOmikuji() {
+      resultPaper.classList.remove("visible");
+      drawStage.style.display = "block";
+      mikujiStick.classList.remove("drawn");
+      cylinderSvg.classList.remove("shaking");
+      drawBtn.disabled = false;
+      hintText.textContent = "心を静めて、おみくじ筒を振ってください";
+    }
+
+    drawBtn.addEventListener("click", drawOmikuji);
+    cylinderTrigger.addEventListener("click", drawOmikuji);
+    resetBtn.addEventListener("click", resetOmikuji);
+  </script>
+</body>
+</html>

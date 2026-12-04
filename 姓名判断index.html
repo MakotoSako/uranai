@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>桑野式 姓名判断 鑑定書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --washi-bg: #f6f1e7;
+      --washi-card: #fcfaf5;
+      --sumi: #221d1a;
+      --sumi-light: #5c524a;
+      --ai: #1e3f5a;
+      --ai-dark: #152d41;
+      --shu: #b83728;
+      --kin: #a67c2e;
+      --kin-bg: #f7eedc;
+      --matcha: #3b6345;
+      --matcha-bg: #e7f0e9;
+      --border: #dcd2be;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Shippori Mincho", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+      background-color: var(--washi-bg);
+      background-image:
+        radial-gradient(rgba(166, 124, 46, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(30, 63, 90, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--sumi);
+      margin: 0;
+      padding: 14px 12px 40px;
+      line-height: 1.75;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* 和風ヘッダー（掛け軸・暖簾風） */
+    header {
+      text-align: center;
+      padding: 18px 12px 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #fcfaf5 0%, #f3ece0 100%);
+      border-top: 4px solid var(--ai);
+      border-bottom: 2px solid var(--kin);
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(34, 29, 26, 0.06);
+      position: relative;
+    }
+
+    .header-sub-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--shu);
+      border: 1px solid var(--shu);
+      padding: 1px 10px;
+      border-radius: 2px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    header h1 {
+      color: var(--ai);
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.16em;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--sumi-light);
+      font-size: 0.84rem;
+      margin: 6px 0 0;
+      letter-spacing: 0.06em;
+    }
+
+    /* 和紙風カード（二重枠アクセント） */
+    .card {
+      background: var(--washi-card);
+      border-radius: 8px;
+      padding: 18px 16px;
+      box-shadow: 0 3px 14px rgba(34, 29, 26, 0.07);
+      border: 1px solid var(--border);
+      outline: 1px solid rgba(166, 124, 46, 0.25);
+      outline-offset: -5px;
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .input-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ai);
+      letter-spacing: 0.08em;
+    }
+
+    label::before {
+      content: "◆";
+      font-size: 0.65rem;
+      color: var(--kin);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+      height: 64px;
+      background: #ffffff;
+      border: 1.5px solid #c6b9a1;
+      border-radius: 6px;
+      color: var(--sumi);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #b8ad9a;
+      font-weight: 500;
+      font-size: 1.25rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      border: 1.5px solid #c6b9a1;
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--ai);
+      box-shadow: 0 0 0 3px rgba(30, 63, 90, 0.14);
+    }
+
+    button.primary-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(180deg, var(--ai) 0%, var(--ai-dark) 100%);
+      color: #fcfaf5;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      border: 1px solid var(--kin);
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(21, 45, 65, 0.22);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button.primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .samples {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--sumi-light);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sample-btn {
+      font-family: inherit;
+      background: #ede5d5;
+      border: 1px solid #d5c9b2;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--sumi);
+    }
+
+    .sample-btn:active {
+      background: #dfd3bc;
+    }
+
+    .error-msg {
+      color: var(--shu);
+      background: #fdf2f0;
+      border: 1px solid #e6b4ad;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    /* 未登録漢字のその場入力パネル */
+    .missing-panel {
+      display: none;
+      background: var(--kin-bg);
+      border: 1.5px solid var(--kin);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .missing-panel h3 {
+      margin: 0 0 6px;
+      color: #7c5816;
+      font-size: 1rem;
+    }
+
+    .missing-panel p {
+      margin: 0 0 12px;
+      font-size: 0.86rem;
+      color: var(--sumi);
+    }
+
+    .missing-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .missing-item {
+      background: #fff;
+      border: 1px solid var(--kin);
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .missing-char {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--ai);
+    }
+
+    .missing-item input[type="number"] {
+      width: 76px;
+      padding: 8px;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .save-continue-btn {
+      width: 100%;
+      font-family: inherit;
+      background: var(--shu);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* ユーザー登録済み辞書管理 */
+    .custom-dict-bar {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--sumi-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .clear-btn {
+      font-family: inherit;
+      background: transparent;
+      border: 1px solid #c6b9a1;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--sumi-light);
+      cursor: pointer;
+    }
+
+    /* 結果表示（鑑定書スタイル） */
+    .result-title-banner {
+      text-align: center;
+      border-bottom: 2px double var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .result-title-banner .kantei-label {
+      font-size: 0.78rem;
+      color: var(--kin);
+      letter-spacing: 0.25em;
+      font-weight: 700;
+    }
+
+    .result-title-banner h2 {
+      margin: 4px 0 0;
+      color: var(--ai);
+      font-size: 1.45rem;
+      letter-spacing: 0.1em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .summary-item {
+      background: #f5efe3;
+      padding: 14px;
+      border-radius: 6px;
+      border-left: 4px solid var(--kin);
+    }
+
+    .summary-item .title {
+      font-size: 0.84rem;
+      color: var(--ai);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .summary-item .val {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--sumi);
+    }
+
+    .summary-item .detail {
+      font-size: 0.88rem;
+      color: var(--sumi);
+      margin-top: 6px;
+      line-height: 1.7;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      color: var(--ai);
+      background: linear-gradient(90deg, #ede4d3 0%, transparent 100%);
+      border-left: 4px solid var(--shu);
+      padding: 7px 12px;
+      margin: 24px 0 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .result-card-item {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .result-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-label-box {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-label {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ai);
+    }
+
+    .result-sub {
+      font-size: 0.8rem;
+      color: var(--sumi-light);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .result-strokes {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--sumi);
+    }
+
+    /* 落款（印鑑）風の吉凶バッジ */
+    .badge {
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-width: 56px;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-daikichi {
+      background: var(--kin-bg);
+      color: #8a5e14;
+      border: 1.5px solid var(--kin);
+    }
+
+    .badge-kichi {
+      background: var(--matcha-bg);
+      color: var(--matcha);
+      border: 1.5px solid var(--matcha);
+    }
+
+    .badge-chukichi {
+      background: #e8eff5;
+      color: var(--ai);
+      border: 1.5px solid var(--ai);
+    }
+
+    .badge-kyo {
+      background: #fdf0ee;
+      color: var(--shu);
+      border: 1.5px solid var(--shu);
+    }
+
+    .result-desc {
+      font-size: 0.92rem;
+      color: var(--sumi);
+      line-height: 1.8;
+      background: #faf6ee;
+      padding: 12px;
+      border-radius: 5px;
+      border-top: 1px dashed #dfd6c3;
+    }
+
+    /* スマホ画面（480px以下）の最適化 */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px 8px 32px;
+      }
+      header {
+        padding: 14px 10px;
+      }
+      header h1 {
+        font-size: 1.42rem;
+        letter-spacing: 0.12em;
+      }
+      header p {
+        font-size: 0.78rem;
+      }
+      .card {
+        padding: 15px 12px;
+        outline-offset: -4px;
+      }
+      .input-group {
+        gap: 8px;
+      }
+      input[type="text"] {
+        font-size: 1.45rem;
+        height: 58px;
+        padding: 10px 6px;
+        letter-spacing: 0.08em;
+      }
+      input[type="text"]::placeholder {
+        font-size: 1.05rem;
+      }
+      button.primary-btn {
+        padding: 14px;
+        font-size: 1.05rem;
+      }
+      .result-title-banner h2 {
+        font-size: 1.25rem;
+      }
+      .result-card-item {
+        padding: 12px;
+      }
+      .result-label {
+        font-size: 0.98rem;
+      }
+      .result-strokes {
+        font-size: 1rem;
+      }
+      .result-desc {
+        font-size: 0.88rem;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-sub-tag">正統姓名学</div>
+      <h1>桑野式 姓名判断</h1>
+      <p>五格・四運・陰陽五行による立体運勢鑑定</p>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <div class="input-box">
+          <label for="familyInput">姓（名字）</label>
+          <input type="text" id="familyInput" placeholder="例：佐藤" value="" />
+        </div>
+        <div class="input-box">
+          <label for="givenInput">名（お名前）</label>
+          <input type="text" id="givenInput" placeholder="例：太郎" value="" />
+        </div>
+      </div>
+      <button class="primary-btn" onclick="runKuwano()">鑑定する</button>
+
+      <div class="samples">
+        <span>例題：</span>
+        <button class="sample-btn" onclick="setSample('佐藤', '太郎')">佐藤 太郎</button>
+        <button class="sample-btn" onclick="setSample('沢田', '七子')">沢田 七子</button>
+        <button class="sample-btn" onclick="setSample('佐藤', '健一')">佐藤 健一</button>
+        <button class="sample-btn" onclick="setSample('高橋', '美咲')">高橋 美咲</button>
+        <button class="sample-btn" onclick="setSample('林', '翔')">林 翔</button>
+      </div>
+
+      <div id="errorBox" class="error-msg"></div>
+
+      <!-- 未登録漢字のその場入力パネル -->
+      <div id="missingPanel" class="missing-panel">
+        <h3>未登録の文字が見つかりました</h3>
+        <p>桑野式（旧字体・部首換算：氵=4画、艹=6画、扌=4画、辶=7画など）の画数を入力すると、端末に自動記憶して鑑定を続けます。</p>
+        <div id="missingList" class="missing-list"></div>
+        <button class="save-continue-btn" onclick="saveMissingAndRun()">画数を登録して鑑定を続ける</button>
+      </div>
+
+      <div class="custom-dict-bar">
+        <span id="customDictStatus">追加登録済みの文字：なし</span>
+        <button class="clear-btn" onclick="clearCustomDict()">追加データを初期化</button>
+      </div>
+    </div>
+
+    <div id="resultArea" class="card" style="display:none;">
+      <div class="result-title-banner">
+        <div class="kantei-label">― 桑野式 総合鑑定書 ―</div>
+        <h2 id="resultHeader"></h2>
+      </div>
+      
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="title">◆ 画数内訳（桑野式換算ルール適用）</div>
+          <div class="val" id="strokeBreakdown"></div>
+        </div>
+        <div class="summary-item">
+          <div class="title">◆ 陰陽配列（奇数＝陽／偶数＝陰の調和）</div>
+          <div class="val" id="inyoResult"></div>
+          <div class="detail" id="inyoDetail"></div>
+        </div>
+        <div class="summary-item">
+          <div class="title">◆ 三才五行（天・人・地の気の巡り）</div>
+          <div class="val" id="gogyoResult"></div>
+          <div class="detail" id="gogyoDetail"></div>
+        </div>
+      </div>
+
+      <div class="section-title">五格（人生の基盤となる五つの運勢）</div>
+      <div id="gokakuList"></div>
+
+      <div class="section-title">四運（桑野式独自：社会・家庭・内面の分析）</div>
+      <div id="shiunList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kuwano_custom_strokes_v1";
+
+    // 桑野式 基本マスター辞書（旧字体・部首換算・漢数字ルール適用済み）
+    const BASE_STROKE_DICT = {
+      "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+      "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "百": 6, "千": 3, "万": 15,
+
+      "佐": 7, "藤": 21, "鈴": 13, "木": 4, "高": 10, "橋": 16, "田": 5, "中": 4,
+      "渡": 13, "辺": 22, "邊": 22, "伊": 6, "東": 8, "山": 3, "本": 5, "村": 7,
+      "小": 3, "林": 8, "加": 5, "吉": 6, "川": 3, "河": 9, "沢": 17, "澤": 17,
+      "酒": 11, "匂": 4, "斎": 17, "齋": 17, "斉": 14, "齊": 14, "廣": 15, "広": 15,
+      "國": 11, "国": 11, "學": 16, "学": 16, "榮": 14, "栄": 14, "櫻": 21, "桜": 21,
+      "黒": 12, "黑": 12, "青": 8, "赤": 7, "白": 5, "金": 8, "銀": 14, "石": 5,
+      "岩": 8, "井": 4, "上": 3, "下": 3, "前": 9, "後": 9, "内": 4, "外": 5,
+      "北": 5, "南": 9, "西": 6, "原": 10, "野": 11, "森": 12, "松": 8, "竹": 6,
+      "梅": 10, "柳": 9, "杉": 7, "岡": 8, "崎": 11, "嶋": 14, "島": 10, "谷": 7,
+      "池": 7, "沼": 9, "浜": 18, "濱": 18, "浦": 11, "海": 11, "江": 7, "津": 10,
+      "浅": 12, "淺": 12, "深": 12, "清": 12, "水": 4, "永": 5, "泉": 9, "滝": 20, "瀧": 20,
+      "宮": 10, "寺": 6, "神": 10, "福": 14, "徳": 15, "德": 15, "富": 12, "宝": 20, "寶": 20,
+      "長": 8, "大": 3, "太": 4, "郎": 14, "男": 7, "夫": 4, "雄": 12, "彦": 9,
+      "介": 4, "助": 7, "輔": 14, "佑": 7, "祐": 10, "士": 3, "司": 5, "史": 5,
+      "志": 7, "之": 4, "也": 3, "哉": 9, "弥": 17, "彌": 17, "矢": 5, "八": 8,
+      "健": 11, "康": 11, "誠": 13, "信": 9, "義": 13, "忠": 8, "孝": 7, "仁": 4,
+      "礼": 18, "禮": 18, "智": 12, "知": 8, "恵": 12, "惠": 12, "慧": 15, "哲": 10,
+      "明": 8, "昭": 9, "光": 6, "輝": 15, "晃": 10, "陽": 17, "日": 4, "月": 4,
+      "星": 9, "空": 8, "天": 4, "風": 9, "雲": 12, "雨": 8, "雪": 11, "雷": 13,
+      "春": 9, "夏": 10, "秋": 9, "冬": 5, "花": 10, "華": 14, "葉": 15, "菜": 14,
+      "草": 12, "芳": 10, "英": 11, "茂": 11, "樹": 16, "枝": 8, "実": 14, "實": 14,
+      "穂": 15, "穗": 15, "稲": 15, "稻": 15, "米": 6, "麦": 11, "麥": 11, "豆": 7,
+      "子": 3, "美": 9, "咲": 9, "愛": 13, "心": 4, "希": 7, "望": 11, "夢": 14,
+      "結": 12, "衣": 6, "紬": 11, "綾": 14, "彩": 11, "絵": 12, "繪": 18, "織": 18,
+      "真": 10, "眞": 10, "由": 5, "奈": 8, "那": 11, "名": 6, "音": 9, "響": 22,
+      "詩": 13, "歌": 14, "舞": 15, "琴": 13, "香": 9, "薫": 20, "薰": 20, "蘭": 23,
+      "優": 17, "斗": 4, "蓮": 17, "颯": 14, "葵": 15, "凛": 15, "凜": 15, "涼": 12,
+      "翔": 12, "翼": 18, "羽": 6, "飛": 9, "龍": 16, "竜": 16, "虎": 8, "熊": 14,
+      "馬": 10, "牛": 4, "羊": 6, "鳥": 11, "鶴": 21, "亀": 16, "龜": 16, "魚": 11,
+      "拓": 9, "開": 12, "進": 15, "道": 16, "達": 16, "遥": 17, "遙": 17, "遼": 19,
+      "歩": 7, "走": 7, "起": 10, "越": 12, "超": 12, "勝": 12, "功": 5, "勲": 16,
+      "博": 12, "寛": 15, "寬": 15, "宏": 7, "浩": 11, "洋": 10, "淳": 12, "潤": 16,
+      "治": 9, "政": 9, "正": 5, "直": 8, "平": 5, "和": 8, "安": 6, "定": 8,
+      "成": 7, "盛": 12, "繁": 17, "栄": 14, "昌": 8, "隆": 17, "豊": 18, "豐": 18,
+      "幸": 8, "喜": 12, "悦": 11, "楽": 15, "樂": 15, "笑": 10, "朗": 11, "晴": 12,
+      "温": 13, "溫": 13, "暖": 13, "柔": 9, "雅": 12, "品": 9, "格": 10,
+      "新": 13, "古": 5, "今": 4, "昔": 8, "朝": 12, "昼": 9, "晝": 11, "夕": 3, "夜": 8,
+      "京": 8, "都": 16, "市": 5, "町": 7, "郷": 16, "鄕": 16, "里": 7,
+      "土": 3, "地": 6, "坂": 7, "塚": 13, "堀": 11, "城": 10, "垣": 9, "門": 8,
+      "関": 19, "關": 19, "戸": 4, "屋": 9, "室": 9, "家": 10, "宅": 6, "館": 16,
+      "院": 15, "社": 8, "堂": 11, "殿": 13, "楼": 15, "樓": 15, "台": 14, "臺": 14,
+      "丸": 3, "角": 7, "円": 13, "圓": 13, "玉": 5, "王": 4, "珠": 11, "環": 18,
+      "紗": 10, "紫": 11, "紅": 9, "緑": 14, "綠": 14, "碧": 14, "蒼": 16,
+      "久": 3, "元": 4, "公": 4, "文": 4, "方": 4, "友": 4, "父": 4, "母": 5,
+      "兄": 5, "弟": 7, "姉": 8, "妹": 8, "妻": 8, "娘": 10, "孫": 10, "祖": 10,
+      "氏": 4, "民": 5, "世": 5, "代": 5, "生": 5, "用": 5, "甲": 5,
+      "申": 5, "目": 5, "立": 5, "糸": 6, "耳": 6, "肉": 6, "自": 6,
+      "至": 6, "舌": 6, "舟": 6, "色": 6, "虫": 6, "血": 6, "行": 6,
+      "見": 7, "言": 7, "貝": 7, "足": 7, "身": 7, "車": 7,
+      "辛": 7, "辰": 7, "邑": 7, "酉": 7,
+      "非": 8, "面": 9, "革": 9, "頁": 9,
+      "食": 9, "首": 9, "骨": 10, "鬼": 10,
+      "鹿": 11, "麻": 11, "黄": 12, "歯": 15, "齒": 15,
+
+      // ひらがな・カタカナ
+      "あ": 3, "い": 2, "う": 2, "え": 2, "お": 3,
+      "か": 3, "き": 4, "く": 1, "け": 3, "こ": 2,
+      "さ": 3, "し": 1, "す": 2, "せ": 3, "そ": 1,
+      "た": 4, "ち": 2, "つ": 1, "て": 1, "と": 2,
+      "な": 4, "に": 3, "ぬ": 2, "ね": 2, "の": 1,
+      "は": 3, "ひ": 1, "ふ": 4, "へ": 1, "ほ": 4,
+      "ま": 3, "み": 2, "む": 3, "め": 2, "も": 3,
+      "や": 3, "ゆ": 2, "よ": 2,
+      "ら": 2, "り": 2, "る": 1, "れ": 2, "ろ": 1,
+      "わ": 2, "を": 3, "ん": 1,
+      "ア": 2, "イ": 2, "ウ": 3, "エ": 3, "オ": 3,
+      "カ": 2, "キ": 3, "ク": 2, "ケ": 3, "コ": 2,
+      "サ": 3, "シ": 3, "ス": 2, "セ": 2, "ソ": 2,
+      "タ": 3, "チ": 3, "ツ": 3, "テ": 3, "ト": 2,
+      "ナ": 2, "ニ": 2, "ヌ": 2, "ネ": 4, "ノ": 1,
+      "ハ": 2, "ヒ": 2, "フ": 1, "ヘ": 1, "ホ": 4,
+      "マ": 2, "ミ": 3, "ム": 2, "メ": 2, "モ": 3,
+      "ヤ": 2, "ユ": 2, "ヨ": 3,
+      "ラ": 2, "リ": 2, "ル": 2, "レ": 1, "ロ": 3,
+      "ワ": 2, "ヲ": 3, "ン": 2
+    };
+
+    // 81霊数データ（1〜81画：具体的な文章解説版）
+    const LUCK_81 = {
+      1: ["大吉", "物事の始まりを象徴する強い独立運を持っています。自らの力で道を切り拓くリーダー気質を備えており、大きな目標に向かって着実に成功を収める力強い運勢です。"],
+      2: ["大凶", "周囲との意見の食い違いや迷いが生じやすく、気持ちが揺れ動きやすい傾向があります。一人で抱え込むと孤独を感じやすいため、信頼できる相談相手を持つことが開運の鍵になります。"],
+      3: ["大吉", "豊かな知恵と明るい行動力に恵まれ、どこにいても周囲から愛される人気運があります。柔軟な発想力を活かして新しい分野でもスムーズに成果を出せる発展的な運勢です。"],
+      4: ["大凶", "真面目で誠実な反面、予想外のトラブルや体調面の波に振り回されやすい傾向があります。無理を重ねず休息と備えを大切にすることで、困難を乗り越える力を養えます。"],
+      5: ["大吉", "知性と人望のバランスが極めて良く、周囲からの厚い信頼を集めて穏やかに発展する大吉数です。家庭も仕事も円満にまとまり、豊かな実りを受け取れる恵まれた運勢です。"],
+      6: ["大吉", "天からの恵みを受けやすく、温厚で誠実な人柄によって多くの人から引き立てられます。波風の少ない安定した環境の中で、着実に地位と安心を築いていける運勢です。"],
+      7: ["吉", "揺るぎない信念と強い意志力を持ち、困難な壁も自らの力で突破していける独立独歩の運勢です。少し頑固に見られることもありますが、専門分野で実力を発揮して大成します。"],
+      8: ["吉", "地道な努力をコツコツと積み重ね、目標を確実に達成する粘り強さを持っています。若い頃に培った経験がそのまま武器となり、年齢を重ねるほど大きく花開く大器晩成の運勢です。"],
+      9: ["大凶", "鋭い感性と高い知性を備えていますが、運気の上下が激しく波乱を招きやすい傾向があります。感情的にならず冷静な判断を心がけることで、持ち前の才能を安全に活かせます。"],
+      10: ["大凶", "どれだけ努力しても空回りしやすく、気力や体力が消耗しやすい繊細な運勢です。一人で完璧を目指そうとせず、周囲の協力を素直に受け入れることで運気が安定していきます。"],
+      11: ["大吉", "春の草木が芽吹くように、物事が順調に伸びていく着実な発展運を持っています。誠実な努力が正当に評価され、周囲の支援を受けながら安定した成功へと向かいます。"],
+      12: ["大凶", "優しく感受性が豊かですが、周囲の環境に流されやすく挫折を経験しやすい面があります。自分の軸をしっかり持ち、焦らず一歩ずつ足元を固めることで運勢が好転します。"],
+      13: ["大吉", "華やかな魅力と優れた表現力を持ち、アイデアとコミュニケーション力で人を惹きつける人気運です。芸術・企画・対人分野で才能が輝き、楽しく充実した人生を歩めます。"],
+      14: ["凶", "責任感が強く頑張り屋ですが、気苦労が絶えず人間関係で孤独を感じやすい傾向があります。抱え込みすぎず、肩の力を抜いて周囲に頼る姿勢を持つことで心が軽くなります。"],
+      15: ["大吉", "「最大吉数」の一つとされ、徳望・財運・家庭円満のすべてが揃う非常に恵まれた運勢です。穏やかな人柄で多くの人の助けを得ながら、人生を通じて豊かな繁栄を築きます。"],
+      16: ["大吉", "ピンチをチャンスに変える逆転の力と、多くの人をまとめる器の大きさを備えています。誠実な行動が周囲の支持を集め、目上の人からの引き立ても受けて大きく飛躍します。"],
+      17: ["吉", "目標に向かって真っ直ぐ突き進む強い行動力と突破力を持っています。妥協を許さない真っ直ぐな性格のため衝突もありますが、信念を貫くことで大きな成果を手にします。"],
+      18: ["吉", "一度決めたことは最後までやり抜く有言実行のタイプで、実務能力と統率力に優れています。負けず嫌いなエネルギーを建設的に使うことで、着実に社会的地位を築きます。"],
+      19: ["大凶", "非常に頭脳明晰で直感力に優れていますが、予想外の障害や人間関係の摩擦が起きやすい波乱の運勢です。謙虚さと慎重さを忘れないことで、トラブルを未然に防げます。"],
+      20: ["大凶", "物事が途中で停滞しやすく、健康面や気力の面で無理がたたってしまいやすい運勢です。大きな勝負は急がず、日々の生活リズムを整えて守りを固めることが大切になります。"],
+      21: ["大吉", "人の上に立って組織やチームを導く「頭領運」を備えています。独立心と実行力が非常に高く、自分の実力で大きな仕事や夢を成し遂げる力強い成功運です。"],
+      22: ["凶", "繊細な感性を持っていますが、迷いが多くせっかくのチャンスを逃しやすい傾向があります。考えすぎず小さな行動を積み重ねることで、徐々に自信と安定を取り戻せます。"],
+      23: ["大吉", "朝日が昇るような圧倒的なエネルギーと発展力を持ち、逆境さえも跳ね返して大成功を収める大吉数です。行動力と決断力に優れ、周囲を巻き込みながら大きく飛躍します。"],
+      24: ["大吉", "金運・財運に非常に強く恵まれ、ゼロから豊かな財産や人脈を築き上げるクリエイティブな運勢です。温厚で気配り上手なため、家庭も仕事も円満に栄えていきます。"],
+      25: ["吉", "優れた知性と緻密な計画力を持ち、何事も論理的に組み立てて成功へ導く実力派です。少し理屈っぽくなる面に気をつければ、周囲から頼られる参謀・専門家として活躍します。"],
+      26: ["凶", "人のために尽くす義侠心とカリスマ性を持っていますが、人生の浮き沈みが激しくなりやすい運勢です。波乱を乗り越える強さがある分、落ち着いた生活基盤を保つ意識が重要です。"],
+      27: ["中吉", "自分の信念を曲げない芯の強さと鋭い批判精神を持ち、実力勝負の世界で力を発揮します。自己主張が強くなりすぎないよう協調性を意識すると、本来の能力がさらに活きます。"],
+      28: ["大凶", "優れた才能や行動力を持ちながらも、環境の変化や離別など波乱万丈になりやすい運勢です。一時の感情で大きな決断をせず、周囲の意見に耳を傾けることで安定を得られます。"],
+      29: ["吉", "鋭い知略と行動力を兼ね備え、仕事面や財運面で大きな成果を上げる力を持っています。常に上を目指す向上心が強い分、満足感や感謝の気持ちを大切にするとより幸福感が高まります。"],
+      30: ["凶", "直感力と発想力に富んでいますが、良くも悪くも振れ幅が大きく投機的になりやすい傾向があります。地道な積み重ねを大切にすることで、不安定さを抑えて着実に前進できます。"],
+      31: ["大吉", "知性と勇気、そして人を惹きつける徳望を兼ね備えた最高峰の大吉数の一つです。周囲と調和しながら大きな目標を成し遂げ、仕事も家庭も末永く繁栄していく運勢です。"],
+      32: ["大吉", "思いがけない幸運や良いご縁に恵まれやすく、チャンスを掴んで一気に飛躍する強運を持っています。目上の人からの引き立ても強く、順調にステップアップしていけます。"],
+      33: ["大吉", "天に昇る龍のような勢いと強いカリスマ性を持ち、スケールが大きく飛躍する大吉数です。平凡に収まらないエネルギーがあるため、高い志を持って進むことで大成します。"],
+      34: ["大凶", "予期せぬトラブルや人間関係のもつれに巻き込まれやすく、精神的な負担を抱えやすい傾向があります。無理な冒険を避け、誠実で堅実な選択を心がけることが開運に繋がります。"],
+      35: ["大吉", "穏やかで品格があり、芸術的なセンスや知性を活かして着実に発展する平和な大吉数です。周囲と争うことなく信頼を積み重ね、安定した幸福を築いていけます。"],
+      36: ["凶", "面倒見が良く人のために動き回る優しい性格ですが、その分自分の苦労が増えやすい傾向があります。自分自身の時間と心身を大切にすることで、運気のバランスが整います。"],
+      37: ["吉", "誠実で嘘のない人柄が周囲から深く信頼され、専門職や技術の分野で着実に成功を収めます。派手さはなくとも自分の力で揺るぎない地位を築き上げる堅実な運勢です。"],
+      38: ["吉", "学問や芸術、技術などの分野で才能を発揮し、地道な努力によって穏やかな成功を収めます。競争よりも自分のペースで実力を磨く環境を選ぶと、大きく花開きます。"],
+      39: ["大吉", "豊かな財運と社会的地位に恵まれ、年齢を重ねるごとに運気が大きく開けていく大吉数です。指導力と包容力を兼ね備えており、晩年まで安心して繁栄を楽しめます。"],
+      40: ["凶", "頭の回転が速く策略に長けていますが、自信過剰になると孤立を招きやすい面があります。謙虚な姿勢と周囲への気配りを忘れないことで、知性を良い方向へ活かせます。"],
+      41: ["大吉", "高い実力と誠実な人柄を兼ね備え、大きな志を成し遂げて周囲から尊敬される大吉数です。リーダーとしても支え役としても優秀で、あらゆる面で安定した繁栄を築きます。"],
+      42: ["凶", "多才で器用な反面、興味が分散して迷いが生じやすく、一つのことをやり抜くのに苦労しがちです。目標を一つに絞って集中することで、本来の才能がしっかりと形になります。"],
+      43: ["凶", "外見は華やかで社交的に見えますが、内面では気苦労や迷いを抱えやすい傾向があります。見栄を張らず等身大の自分を大切にすることで、心から安心できる人間関係が築けます。"],
+      44: ["大凶", "思い通りに物事が進みにくく、悩みや逆境に直面しやすい試練の運勢です。焦って状況を変えようとせず、周囲の助けを借りながら忍耐強く時期を待つことで道が開けます。"],
+      45: ["大吉", "優れた知恵と柔軟な対応力でどんな難関も鮮やかに突破し、順風満帆に発展する大吉数です。周囲からの信頼も厚く、大きな成功と安定した幸福の両方を手にできます。"],
+      46: ["凶", "優しさゆえに周囲の事情に振り回されやすく、自分のペースを崩して苦労しやすい傾向があります。引き受けることと断ることの境界線を明確にすると、運気が大きく改善します。"],
+      47: ["大吉", "これまで積み重ねてきた努力が大きく花開き、豊かな実りと繁栄を受け取れる大吉数です。周囲からの引き立てや良いご縁にも恵まれ、充実した人生を歩めます。"],
+      48: ["大吉", "知性と人徳を兼ね備え、リーダーを支える参謀やアドバイザーとして絶大な信頼を得る大吉数です。名誉と安定に恵まれ、穏やかで実り多い人生を送ることができます。"],
+      49: ["凶", "変化の多い環境の中で吉凶の波が激しくなりやすい傾向があります。環境の変化に振り回されないよう、自分なりの生活習慣や信念を持つことで安定を保てます。"],
+      50: ["中吉", "前半生は試行錯誤や浮き沈みを経験しますが、それを糧にして後半生から運気が大きく開けていきます。経験を積むほど深みが増し、年齢とともに安定していく運勢です。"],
+      51: ["中吉", "多少の波はありながらも、持ち前の真面目さと努力によって着実に安定を手にする運勢です。焦らず一歩ずつ積み上げる姿勢を貫くことで、確かな信頼と成果を築けます。"],
+      52: ["大吉", "先を見通す優れた洞察力と企画力を持ち、新しい分野でも確実に成功を収める大吉数です。周囲の協力も得やすく、アイデアを形にして大きな繁栄へと繋げられます。"],
+      53: ["中吉", "周囲からは順調に見られますが、本人の内側では地道な努力や気苦労を重ねているタイプです。無理を溜め込まず適度にリフレッシュすることで、安定した運気を維持できます。"],
+      54: ["大凶", "頑張りが空回りしやすく、途中で計画が頓挫したり気力を消耗したりしやすい傾向があります。一人で抱え込まず専門家の意見や周囲のサポートを取り入れることが開運の鍵です。"],
+      55: ["中吉", "華やかな魅力と行動力を持っていますが、気分や体調の波によって結果が左右されやすい面があります。自己管理と計画性を意識することで、安定した成果を出せるようになります。"],
+      56: ["凶", "慎重すぎるあまりチャンスを逃しやすく、消極的になって運気が停滞しやすい傾向があります。失敗を恐れず小さな一歩を踏み出すことで、新しい可能性がどんどん広がります。"],
+      57: ["吉", "強い意志と忍耐力を備えており、苦労を乗り越えた先に大きな成功と安定を掴む大器晩成の運勢です。諦めずに続ける力が最大の武器となり、晩年に大きく花開きます。"],
+      58: ["中吉", "若い頃は苦労や試練を経験しやすいものの、それを乗り越えることで晩年に向けて運気が大きく上昇します。誠実な生き方が実を結び、穏やかで満ち足りた後半生を送れます。"],
+      59: ["凶", "迷いが生じやすく、決断を先延ばしにすることで運気が停滞しやすい傾向があります。優先順位をはっきりさせて行動に移す習慣をつけると、流れが大きく好転します。"],
+      60: ["大凶", "方向性を見失いやすく、周囲との行き違いやトラブルを招きやすい不安定な運勢です。独断で動かず、信頼できる人のアドバイスを素直に取り入れることで難を逃れられます。"],
+      61: ["吉", "名誉と利益の両方を手にする力を持っていますが、順調なときほど謙虚さが試される運勢です。周囲への感謝を忘れず協調性を大切にすれば、末永く繁栄を維持できます。"],
+      62: ["凶", "控えめで優しい反面、消極的になりすぎて孤立しやすい傾向があります。自分から心を開いて周囲とコミュニケーションを取ることで、温かい支援に恵まれるようになります。"],
+      63: ["大吉", "穏やかで円満な人柄によって多くのご縁に恵まれ、物事が順調に繁栄していく大吉数です。家庭も仕事もバランスよく発展し、安心感に満ちた人生を築けます。"],
+      64: ["大凶", "環境の変化や人間関係の離別に悩まされやすく、物事が停滞しやすい傾向があります。焦って結論を出さず、足元の基盤を丁寧に整えることで徐々に運気が回復します。"],
+      65: ["大吉", "豊かな財運と健康・長寿に恵まれ、周囲からの厚い信頼の中で穏やかに栄える大吉数です。大きな波乱が少なく、人生を通じて安定した幸福を味わうことができます。"],
+      66: ["大凶", "内外の意見の食い違いに挟まれやすく、身動きが取りづらくなる傾向があります。すべてを一人で背負おうとせず、周囲と率直に話し合うことで解決の糸口が見つかります。"],
+      67: ["大吉", "周囲からの引き立てや支援に恵まれ、目標に向かって順調にステップアップできる大吉数です。誠実な努力が確実に実を結び、希望通りの成果を手にすることができます。"],
+      68: ["大吉", "優れた発想力と緻密な計画力を兼ね備え、独自のアイデアや工夫で着実に成功を収める大吉数です。真面目な姿勢が評価され、安定した繁栄を築き上げます。"],
+      69: ["大凶", "先のことを心配しすぎて心が揺れ動きやすく、気苦労が多くなりやすい傾向があります。今できる目の前のことに集中することで、不安が和らぎ運気が安定していきます。"],
+      70: ["大凶", "努力が報われにくく、孤独感や虚しさを感じやすい繊細な運勢です。小さな楽しみや身近な人との繋がりを大切にすることで、心に温かさと活力が戻ってきます。"],
+      71: ["中吉", "誠実で真面目な性格ですが、考えすぎて行動に移すまでに時間がかかる面があります。思い切って行動力を発揮することで、本来の良さが周囲に伝わり運気が開けます。"],
+      72: ["凶", "前半生は順調に進みやすいものの、油断すると後半に波乱や停滞を招きやすい傾向があります。好調なときこそ謙虚さと備えを大切にすることで、安定した人生を維持できます。"],
+      73: ["吉", "高い志と穏やかな人柄を持ち、慎重に一歩ずつ前進することで平和な成功を収める運勢です。派手さはありませんが、周囲と調和しながら確かな幸福を築きます。"],
+      74: ["凶", "気力が湧きにくく停滞感を覚えやすい傾向がありますが、無理に動かず充電期間と捉えることが大切です。生活リズムを整えて小さな目標から始めることで運気が動き出します。"],
+      75: ["中吉", "新しい冒険よりも今あるものを守り育てる力に長けており、堅実で安定した人生を歩めます。真面目な姿勢が信頼を生み、穏やかで安心できる環境を築き上げます。"],
+      76: ["大凶", "環境の変化や人間関係の行き違いによって苦労が増えやすい試練の運勢です。感情的な対立を避け、冷静さと柔軟さを持って対応することで困難を乗り越えられます。"],
+      77: ["中吉", "前半生は努力や苦労を重ねますが、その経験が確かな実力となり後半生から運気が力強く上昇します。諦めずに積み上げたものが大きな信頼となって返ってくる運勢です。"],
+      78: ["中吉", "年齢を重ねるごとに周囲からの信頼が集まり、晩年に向けて穏やかで安定した幸福を築ける運勢です。謙虚な姿勢を保つことで、多くの人から愛され支えられます。"],
+      79: ["大凶", "一人で悩みを抱え込みやすく、精神的な疲れを溜めやすい傾向があります。信頼できる人に気持ちを打ち明け、周囲の助けを借りることで運気が穏やかに整っていきます。"],
+      80: ["大凶", "これまでの流れが一区切りつきやすく、迷いや虚無感を覚えやすい運勢です。過去にとらわれず新しい視点や学びを取り入れることで、次のステージへの扉が開きます。"],
+      81: ["大吉", "すべての数字が一巡して再び始まりに戻る「還元の吉数」であり、1画と同じく強い独立心と発展力で大きな成功を収める大吉数です。"]
+    };
+
+    function getCustomDict() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCustomDict(dict) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dict));
+      updateCustomDictStatus();
+    }
+
+    function updateCustomDictStatus() {
+      const custom = getCustomDict();
+      const entries = Object.entries(custom);
+      const statusEl = document.getElementById("customDictStatus");
+      if (entries.length === 0) {
+        statusEl.textContent = "追加登録済みの文字：なし";
+      } else {
+        statusEl.textContent = "追加登録済みの文字：" + entries.map(([k, v]) => `${k}(${v}画)`).join("、");
+      }
+    }
+
+    function clearCustomDict() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateCustomDictStatus();
+      alert("追加登録した画数データをリセットしました。");
+    }
+
+    function getMergedDict() {
+      return { ...BASE_STROKE_DICT, ...getCustomDict() };
+    }
+
+    function setSample(f, g) {
+      document.getElementById("familyInput").value = f;
+      document.getElementById("givenInput").value = g;
+      runKuwano();
+    }
+
+    function normalizeNum(num) {
+      while (num > 81) num -= 80;
+      return num;
+    }
+
+    function getGogyo(num) {
+      const mod = num % 10;
+      if (mod === 1 || mod === 2) return "木";
+      if (mod === 3 || mod === 4) return "火";
+      if (mod === 5 || mod === 6) return "土";
+      if (mod === 7 || mod === 8) return "金";
+      return "水";
+    }
+
+    function judgeGogyoRelation(ten, jin, chi) {
+      const elements = [getGogyo(ten), getGogyo(jin), getGogyo(chi)];
+      const soukoku = new Set(["木-土", "土-木", "土-水", "水-土", "水-火", "火-水", "火-金", "金-火", "金-木", "木-金"]);
+      const r1 = `${elements[0]}-${elements[1]}`;
+      const r2 = `${elements[1]}-${elements[2]}`;
+      const hasConflict = soukoku.has(r1) || soukoku.has(r2);
+
+      const summary = `${elements.join(" → ")} 【${hasConflict ? "注意：相剋あり" : "良好：相生・比和の循環"}】`;
+      const detail = hasConflict
+        ? `天格(${elements[0]})・人格(${elements[1]})・地格(${elements[2]})の並びに反発し合う要素（相剋）が含まれています。気持ちと行動がすれ違ったり、環境の変化でストレスを感じやすい面があるため、意識的に休息や周囲との対話を大切にすると運気が安定します。`
+        : `天格(${elements[0]})・人格(${elements[1]})・地格(${elements[2]})のエネルギーが互いに助け合い、スムーズに循環する理想的な配置です。本来の実力を発揮しやすく、健康面や対人面でも安定した流れに乗りやすい恵まれたバランスです。`;
+
+      return { summary, detail };
+    }
+
+    function getBadgeClass(rank) {
+      if (rank === "大吉") return "badge-daikichi";
+      if (rank === "吉") return "badge-kichi";
+      if (rank === "中吉") return "badge-chukichi";
+      return "badge-kyo";
+    }
+
+    function renderCards(containerId, items) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => {
+        const n = normalizeNum(item.num);
+        const [rank, desc] = LUCK_81[n] || ["不明", "該当する画数データが見つかりませんでした。"];
+        return `
+          <div class="result-card-item">
+            <div class="result-card-header">
+              <div class="result-label-box">
+                <div class="result-label">${item.label}</div>
+                <div class="result-sub">${item.sub}</div>
+              </div>
+              <div class="result-meta">
+                <div class="result-strokes">${item.num}画</div>
+                <div class="badge ${getBadgeClass(rank)}">${rank}</div>
+              </div>
+            </div>
+            <div class="result-desc">${desc}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showMissingPanel(missingChars) {
+      const panel = document.getElementById("missingPanel");
+      const list = document.getElementById("missingList");
+      list.innerHTML = missingChars.map(ch => `
+        <div class="missing-item">
+          <span class="missing-char">${ch}</span>
+          <input type="number" min="1" max="50" data-char="${ch}" placeholder="画数" />
+          <span>画</span>
+        </div>
+      `).join("");
+      panel.style.display = "block";
+    }
+
+    function saveMissingAndRun() {
+      const inputs = document.querySelectorAll("#missingList input[type='number']");
+      const custom = getCustomDict();
+      for (const inp of inputs) {
+        const ch = inp.getAttribute("data-char");
+        const val = parseInt(inp.value, 10);
+        if (!val || val < 1 || val > 50) {
+          alert(`「${ch}」の画数を1〜50の数字で入力してください。`);
+          inp.focus();
+          return;
+        }
+        custom[ch] = val;
+      }
+      saveCustomDict(custom);
+      document.getElementById("missingPanel").style.display = "none";
+      runKuwano();
+    }
+
+    function runKuwano() {
+      const family = document.getElementById("familyInput").value.trim();
+      const given = document.getElementById("givenInput").value.trim();
+      const errorBox = document.getElementById("errorBox");
+      const missingPanel = document.getElementById("missingPanel");
+      const resultArea = document.getElementById("resultArea");
+
+      errorBox.style.display = "none";
+      missingPanel.style.display = "none";
+
+      if (!family || !given) {
+        errorBox.textContent = "姓と名の両方を入力してください。";
+        errorBox.style.display = "block";
+        resultArea.style.display = "none";
+        return;
+      }
+
+      const dict = getMergedDict();
+      const fChars = Array.from(family);
+      const gChars = Array.from(given);
+      const missing = [...new Set([...fChars, ...gChars].filter(c => !(c in dict)))];
+
+      if (missing.length > 0) {
+        resultArea.style.display = "none";
+        showMissingPanel(missing);
+        return;
+      }
+
+      const fStrokes = fChars.map(c => dict[c]);
+      const gStrokes = gChars.map(c => dict[c]);
+      const allStrokes = [...fStrokes, ...gStrokes];
+
+      // 桑野式：五格計算
+      const tenkaku = fStrokes.reduce((a, b) => a + b, 0);
+      const jinkaku = fStrokes[fStrokes.length - 1] + gStrokes[0];
+      const chikaku = gStrokes.reduce((a, b) => a + b, 0);
+      const soukaku = allStrokes.reduce((a, b) => a + b, 0);
+      const gaikaku = soukaku - jinkaku;
+
+      // 桑野式：四運計算
+      const shakaiUn = tenkaku + gStrokes[0];
+      const kateiUn = fStrokes[fStrokes.length - 1] + chikaku;
+      const naiunA = fStrokes[0] + gStrokes[gStrokes.length - 1];
+      const naiunB = allStrokes.length >= 4
+        ? allStrokes.slice(1, -1).reduce((a, b) => a + b, 0)
+        : jinkaku;
+
+      // 陰陽判定（文章解説付き）
+      const inyoList = allStrokes.map(s => (s % 2 !== 0 ? "陽" : "陰"));
+      const isBalanced = new Set(inyoList).size > 1;
+      const inyoSummary = `${inyoList.join("・")} 【${isBalanced ? "良好なバランス" : "偏りあり"}】`;
+      const inyoDetail = isBalanced
+        ? "奇数（陽）と偶数（陰）がバランスよく混ざり合っています。積極性と慎重さの両面を状況に応じて使い分けることができ、安定した運気を保ちやすい理想的な配列です。"
+        : "すべての文字が奇数（陽）のみ、または偶数（陰）のみに揃っています。エネルギーが一方向に集中するため、良くも悪くも極端な結果が出やすい傾向があります。意識的に逆の性質（積極的すぎるなら慎重さ、控えめすぎるなら行動力）を取り入れると運気が整います。";
+
+      const gogyo = judgeGogyoRelation(tenkaku, jinkaku, chikaku);
+
+      document.getElementById("resultHeader").textContent = `${family} ${given} 様`;
+      document.getElementById("strokeBreakdown").textContent =
+        `${fChars.map((c, i) => `${c}(${fStrokes[i]}画)`).join(" ")} ／ ${gChars.map((c, i) => `${c}(${gStrokes[i]}画)`).join(" ")}`;
+      document.getElementById("inyoResult").textContent = inyoSummary;
+      document.getElementById("inyoDetail").textContent = inyoDetail;
+      document.getElementById("gogyoResult").textContent = gogyo.summary;
+      document.getElementById("gogyoDetail").textContent = gogyo.detail;
+
+      renderCards("gokakuList", [
+        { label: "天格（てんかく）", sub: "先祖から受け継いだ家系運・晩年への影響", num: tenkaku },
+        { label: "人格（じんかく）", sub: "主運・核となる性格・中年期（30〜40代）の運勢", num: jinkaku },
+        { label: "地格（ちかく）", sub: "初年運（〜20代）・幼少〜青年期の基礎性格", num: chikaku },
+        { label: "外格（がいかく）", sub: "対人関係・職場の環境・周囲とのご縁", num: gaikaku },
+        { label: "総格（そうかく）", sub: "人生全体の総合運・晩年期（50代〜）の到達点", num: soukaku }
+      ]);
+
+      renderCards("shiunList", [
+        { label: "社会運（しゃかいうん）", sub: "職場や社会での評価・仕事運・社会的成功", num: shakaiUn },
+        { label: "家庭運（かていうん）", sub: "結婚生活の傾向・家族関係・家庭内の立場", num: kateiUn },
+        { label: "内運A（ないうんA）", sub: "表に出さない本音・内面に秘めた本来の性質", num: naiunA },
+        { label: "内運B（ないうんB）", sub: "本人も気づいていない隠れた才能・潜在的な底力", num: naiunB }
+      ]);
+
+      resultArea.style.display = "block";
+      resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateCustomDictStatus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タロット占い - 78枚フルデッキ神秘の託宣</title>
+  <!-- Google Fonts: Cinzel & Noto Serif JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #1d172c 0%, #090710 100%);
+      color: #e4dcd0;
+      font-family: 'Noto Serif JP', -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* 下部固定ボタン分の余白を確保 */
+      padding: 14px 14px 96px;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* スマホ向けコンパクトヘッダー */
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      color: #dfb76c;
+      font-size: 22px;
+      letter-spacing: 2.5px;
+      margin-bottom: 2px;
+      text-shadow: 0 0 14px rgba(223, 183, 108, 0.45);
+    }
+
+    p.subtitle {
+      font-size: 11px;
+      color: #9d93b0;
+      letter-spacing: 0.5px;
+    }
+
+    /* コントロール群（スマホ幅に最適化） */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(223, 183, 108, 0.18);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .selector-label {
+      font-size: 10px;
+      color: #dfb76c;
+      letter-spacing: 1px;
+      font-weight: 700;
+      padding-left: 2px;
+    }
+
+    /* 横スクロールまたは均等配置のセグメントボタン */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: rgba(10, 8, 18, 0.65);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(223, 183, 108, 0.2);
+      width: 100%;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #b8b0c8;
+      padding: 7px 6px;
+      min-height: 36px;
+      font-size: 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 calc(33.33% - 4px);
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: #dfb76c;
+      color: #120e1a;
+      font-weight: 700;
+      border-color: #ffe29a;
+      box-shadow: 0 2px 8px rgba(223, 183, 108, 0.35);
+    }
+
+    /* 質問入力（iOSズーム防止のため16px） */
+    .question-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background: rgba(10, 8, 18, 0.85);
+      border: 1px solid rgba(223, 183, 108, 0.28);
+      border-radius: 12px;
+      padding: 2px 12px;
+      min-height: 44px;
+    }
+    .question-box:focus-within {
+      border-color: #dfb76c;
+    }
+    .question-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f6f1e5;
+      font-size: 16px;
+      padding: 6px 2px;
+      font-family: inherit;
+    }
+    .question-box input::placeholder {
+      color: #6d6380;
+      font-size: 13px;
+    }
+
+    /* 画面下部固定・親指操作アクションバー */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: linear-gradient(to top, rgba(9, 7, 16, 0.98) 70%, rgba(9, 7, 16, 0));
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .draw-btn {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #f3ce82, #a88135);
+      color: #0b0910;
+      border: 1px solid #ffe9b5;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      height: 50px;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.75), 0 0 16px rgba(223, 183, 108, 0.4);
+      transition: transform 0.1s ease, filter 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .draw-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* モバイル表示切替バー */
+    .mobile-view-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .view-toggle-btns {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid rgba(223, 183, 108, 0.22);
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: #a59cb6;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .view-btn.active {
+      background: rgba(223, 183, 108, 0.28);
+      color: #dfb76c;
+      font-weight: 700;
+    }
+
+    .card-count-indicator {
+      font-size: 12px;
+      font-weight: 700;
+      color: #dfb76c;
+    }
+
+    /* カード表示エリア（スマホ向け・初期はスワイプ集中表示） */
+    .cards-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 12px;
+    }
+
+    /* 1枚ずつ大きく見せるカルーセル（スワイプモード） */
+    .cards-wrapper.swipe-mode {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 4px 12vw 12px;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+    .cards-wrapper.swipe-mode::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cards-wrapper.swipe-mode .card-slot {
+      scroll-snap-align: center;
+      flex-shrink: 0;
+      width: 76vw;
+      max-width: 310px;
+    }
+
+    /* 2列グリッド一覧モード */
+    .cards-wrapper.grid-mode .card-slot {
+      width: calc(50% - 6px);
+    }
+
+    /* 単一カード時 */
+    .cards-wrapper.single-mode .card-slot {
+      width: 74vw;
+      max-width: 290px;
+    }
+
+    /* カルーセル用ドット＆ナビゲーション */
+    .carousel-nav {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .carousel-arrow {
+      background: rgba(223, 183, 108, 0.15);
+      border: 1px solid rgba(223, 183, 108, 0.35);
+      color: #dfb76c;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .carousel-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .c-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(223, 183, 108, 0.25);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .c-dot.active {
+      background: #dfb76c;
+      transform: scale(1.3);
+    }
+
+    /* カードスロット */
+    .card-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeInSlot 0.4s ease-out;
+    }
+
+    @keyframes fadeInSlot {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slot-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #dfb76c;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-align: center;
+      min-height: 18px;
+      width: 100%;
+    }
+
+    /* 3Dカードフリップコンテナ */
+    .card-flip-container {
+      perspective: 1000px;
+      width: 100%;
+      aspect-ratio: 1 / 1.59;
+      border-radius: 12px;
+    }
+
+    .card-flipper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.32, 1.2);
+    }
+
+    .card-flipper.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back-side {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid #dfb76c;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      background: #171322;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back-side {
+      z-index: 2;
+      transform: rotateY(0deg);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+    }
+
+    .card-front img, .card-back-side img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-front img.reversed {
+      transform: rotate(180deg);
+    }
+
+    .card-back-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #dfb76c;
+      font-size: 28px;
+      border: 2px dashed rgba(223, 183, 108, 0.3);
+      background: radial-gradient(circle, #27213b 0%, #100e18 100%);
+    }
+
+    /* カード詳細解説 */
+    .card-details {
+      margin-top: 10px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .card-suit-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(223, 183, 108, 0.16);
+      color: #dfb76c;
+      border: 1px solid rgba(223, 183, 108, 0.3);
+    }
+
+    .card-position {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .position-upright {
+      background: rgba(80, 200, 120, 0.18);
+      color: #72eca0;
+      border: 1px solid rgba(80, 200, 120, 0.45);
+    }
+
+    .position-reversed {
+      background: rgba(230, 80, 80, 0.18);
+      color: #ff9393;
+      border: 1px solid rgba(230, 80, 80, 0.45);
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: #c9bfd0;
+      line-height: 1.6;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 3px solid #dfb76c;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 2列グリッド時はコンパクトに表示 */
+    .cards-wrapper.grid-mode .card-desc {
+      font-size: 11px;
+      padding: 8px;
+    }
+
+    .desc-keywords {
+      font-size: 11px;
+      color: #dfb76c;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(223, 183, 108, 0.25);
+      padding-bottom: 4px;
+    }
+
+    .desc-body {
+      color: #e8e2f0;
+    }
+
+    .desc-advice {
+      font-size: 11px;
+      color: #ffe6a4;
+      background: rgba(223, 183, 108, 0.1);
+      padding: 6px 8px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+
+    /* Yes/No バッジ */
+    .yesno-badge {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .badge-yes { color: #5ce691; }
+    .badge-no { color: #ff6b6b; }
+    .badge-maybe { color: #ffd166; }
+
+    /* 総括・コピーパネル */
+    .overall-panel {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(20, 17, 30, 0.9);
+      border: 1px solid rgba(223, 183, 108, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+      margin-top: 6px;
+    }
+
+    .overall-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(223, 183, 108, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .overall-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #dfb76c;
+    }
+
+    .copy-btn {
+      background: rgba(223, 183, 108, 0.18);
+      border: 1px solid rgba(223, 183, 108, 0.45);
+      color: #dfb76c;
+      font-size: 11px;
+      padding: 6px 12px;
+      min-height: 32px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .overall-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #dfd6e8;
+      white-space: pre-line;
+    }
+
+    .copy-toast {
+      font-size: 11px;
+      color: #5ce691;
+      margin-right: 6px;
+      display: none;
+    }
+
+    footer {
+      font-size: 10px;
+      color: #6c627a;
+      text-align: center;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 class="font-cinzel">CELESTIAL TAROT</h1>
+    <p class="subtitle">全78枚フルデッキ • 運命の深層託宣</p>
+  </header>
+
+  <div class="controls">
+    <!-- デッキ構成選択 -->
+    <div class="selector-group">
+      <span class="selector-label">✦ デッキ選択</span>
+      <div class="btn-group">
+        <button class="nav-btn active" onclick="setDeckFilter('full', this)">全78枚</button>
+        <button class="nav-btn" onclick="setDeckFilter('major', this)">大アルカナ</button>
+        <button class="nav-btn" onclick="setDeckFilter('minor', this)">小アルカナ</button>
+      </div>
+    </div>
+
+    <!-- スプレッド形式選択 -->
+    <div class="selector-group">
+      <span class="selector-label">✦ スプレッド（展開法）</span>
+      <div class="btn-group">
+        <button class="nav-btn active" onclick="setSpreadMode('one', this)">1枚 (託宣)</button>
+        <button class="nav-btn" onclick="setSpreadMode('three', this)">3枚 (時系列)</button>
+        <button class="nav-btn" onclick="setSpreadMode('relation', this)">4枚 (気持ち)</button>
+        <button class="nav-btn" onclick="setSpreadMode('celtic', this)">10枚 (ケルト)</button>
+        <button class="nav-btn" onclick="setSpreadMode('yesno', this)">Yes / No</button>
+      </div>
+    </div>
+
+    <!-- 任意質問入力 -->
+    <div class="question-box">
+      <i data-lucide="sparkles" style="width:16px;height:16px;color:#dfb76c;margin-right:8px;flex-shrink:0;"></i>
+      <input type="text" id="userQuestion" placeholder="占いたい内容を入力（任意）" />
+    </div>
+  </div>
+
+  <!-- モバイル向け表示切り替えバー -->
+  <div class="mobile-view-bar" id="viewBar" style="display:none;">
+    <span class="card-count-indicator" id="cardCountIndicator">1 / 3 枚目</span>
+    <div class="view-toggle-btns">
+      <button class="view-btn active" id="btnSwipe" onclick="toggleDisplayMode('swipe')">1枚ずつ</button>
+      <button class="view-btn" id="btnGrid" onclick="toggleDisplayMode('grid')">2列一覧</button>
+    </div>
+  </div>
+
+  <!-- カード表示エリア -->
+  <div class="cards-wrapper single-mode" id="displayArea">
+    <div class="card-slot">
+      <div class="slot-label">下のボタンから運命を引く</div>
+      <div class="card-flip-container">
+        <div class="card-flipper">
+          <div class="card-back-side">
+            <img src="bh.jpg" alt="Card Back" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'card-back-fallback\'>✦<br><span style=\'font-size:11px;color:#a49cb2;margin-top:6px;\'>TAROT</span></div>';">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- カルーセル操作ナビ（複数枚・スワイプモード時） -->
+  <div class="carousel-nav" id="carouselNav">
+    <button class="carousel-arrow" onclick="scrollCarousel(-1)" aria-label="前のカード">
+      <i data-lucide="chevron-left" style="width:18px;height:18px;"></i>
+    </button>
+    <div class="carousel-dots" id="carouselDots"></div>
+    <button class="carousel-arrow" onclick="scrollCarousel(1)" aria-label="次のカード">
+      <i data-lucide="chevron-right" style="width:18px;height:18px;"></i>
+    </button>
+  </div>
+
+  <!-- 総括・アドバイス & コピーエリア -->
+  <div class="overall-panel" id="overallPanel">
+    <div class="overall-header">
+      <span class="overall-title">✦ 運命の総括アドバイス</span>
+      <div>
+        <span class="copy-toast" id="copyToast">完了</span>
+        <button class="copy-btn" onclick="copyResult()">
+          <i data-lucide="copy" style="width:13px;height:13px;"></i>
+          <span>コピー</span>
+        </button>
+      </div>
+    </div>
+    <div class="overall-body" id="overallText"></div>
+  </div>
+
+  <footer>
+    <p>Celestial Tarot • Mobile Edition</p>
+  </footer>
+
+  <!-- 画面下部固定・親指アクションボタン -->
+  <div class="bottom-action-bar">
+    <button class="draw-btn" onclick="performDraw()">
+      <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+      <span>カードを展開する</span>
+    </button>
+  </div>
+
+  <script>
+    /* ========================================================
+       タロットデッキ全78枚完全定義
+       ======================================================== */
+    const tarotDeck = [
+      /* --- 大アルカナ (22枚: 00.jpg 〜 21.jpg) --- */
+      {
+        id: "maj_00", file: "00.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "0", name: "愚者",
+        upright: { keywords: "自由・旅立ち・無限の可能性・直感・純真", detail: "固定観念や恐れを手放し、軽やかな足取りで新しいステージへ飛び出す時です。直感を信じて進むことで大きなチャンスが開けます。", advice: "『こうあるべき』という枠を外し、肩の力を抜いて第一歩を踏み出しましょう。" },
+        reversed: { keywords: "軽率・無計画・現実逃避・無謀・足元の油断", detail: "自由を求めるあまり、現実の準備や周囲への配慮がおろそかになっているサインです。一度立ち止まる冷静さを。", advice: "身軽な好奇心はそのままに、基本的な準備や確認を怠らないようにしましょう。" },
+        yesno: "YES（前向きな挑戦）"
+      },
+      {
+        id: "maj_01", file: "01.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "I", name: "魔術師",
+        upright: { keywords: "創造力・スタート・才能の発揮・強い意志・手腕", detail: "必要な素材や環境は揃っています。自信を持って自らの手で現実を形づくる好機。積極的な提案が成果を生みます。", advice: "自分にできることに集中し、最初のアクションを自分から起こしましょう。" },
+        reversed: { keywords: "空回り・自信過剰・準備不足・スランプ・口先だけ", detail: "実力はあるのに自信が持てないか、言葉ばかり先行している状態です。まずは基礎の確認と誠実な姿勢を。", advice: "背伸びをやめ、今日できる小さなタスクを一つずつ着実に完了させましょう。" },
+        yesno: "YES（行動を起こす好機）"
+      },
+      {
+        id: "maj_02", file: "02.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "II", name: "女教皇",
+        upright: { keywords: "直感・洞察力・静寂・内省・知性・客観性", detail: "外側の喧騒から離れ、自分の内なる直感と静けさに耳を傾ける時です。答えはすでにあなたの中にあります。", advice: "無理に結論を急がず、一人の静かな時間を作って思考と感情を整理しましょう。" },
+        reversed: { keywords: "神経過敏・批判的・冷酷・閉鎖性・ヒステリック", detail: "白黒をつけようとして神経が過敏になっているかもしれません。完璧主義を緩め、他者と自分に寛容さを。", advice: "批判的な視点を手放し、心の余白を持って状況を柔らかく受け止めましょう。" },
+        yesno: "MAYBE（静かに見極める時）"
+      },
+      {
+        id: "maj_03", file: "03.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "III", name: "女帝",
+        upright: { keywords: "豊穣・母性・愛・実り・心地よさ・繁栄", detail: "心身が満たされ、これまでの愛情や努力が具体的な実りとなって現れる恵まれた時期です。豊かさを存分に味わいましょう。", advice: "自分自身をたっぷりもてなし、五感が喜ぶ選択を優先してください。" },
+        reversed: { keywords: "散財・感情の暴走・嫉妬・過保護・怠惰・甘え", detail: "安心感が行き過ぎて怠惰になったり、相手に見返りを求めてしまっているサインです。自立した境界線を保ちましょう。", advice: "甘やかしと本当の優しさを区別し、適度な距離感を意識してください。" },
+        yesno: "YES（大いに恵まれる）"
+      },
+      {
+        id: "maj_04", file: "04.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "IV", name: "皇帝",
+        upright: { keywords: "統率力・秩序・責任感・現実化・強いリーダーシップ", detail: "ブレない信念と責任感を持って物事を推進できる時です。現実的な計画を立て、着実に主導権を握っていきましょう。", advice: "曖昧さを排し、長期的なビジョンと明確なルールを打ち出してください。" },
+        reversed: { keywords: "横暴・頑固・独断専行・意志薄弱・重圧", detail: "意見を押し通そうとして孤立したり、プレッシャーに圧倒されている恐れがあります。柔軟に耳を傾ける姿勢を。", advice: "強情さを手放し、周囲の意見を素直に聞き入れる柔軟性を取り戻しましょう。" },
+        yesno: "YES（現実的な判断が吉）"
+      },
+      {
+        id: "maj_05", file: "05.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "V", name: "法皇",
+        upright: { keywords: "慈悲・伝統・信頼・良き助言・道徳・規範", detail: "信頼できる先達からの助言や、正統な手順を踏むことが幸運を呼び込みます。約束事を守ることで信用が得られます。", advice: "一人で抱え込まず、信頼できる専門家や先輩に相談して知恵を借りましょう。" },
+        reversed: { keywords: "独善・形式主義・偏見・不信感・古い慣習", detail: "前例や常識に囚われすぎて身動きが取れなくなっている暗示です。本質的でないルールに縛られていないか見直しましょう。", advice: "『世間の常識』ではなく、今の自分にとって真に必要な本質を選んでください。" },
+        yesno: "YES（信頼と助言に従えば吉）"
+      },
+      {
+        id: "maj_06", file: "06.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "VI", name: "恋人",
+        upright: { keywords: "調和・幸福な選択・情熱・相思相愛・心地よい共鳴", detail: "心から納得のいく『直感的な正しい選択』ができる素晴らしい時期です。純粋な気持ちで人と接することで絆が深まります。", advice: "損得勘定ではなく、心が自然と高鳴りワクワクする選択肢を選びましょう。" },
+        reversed: { keywords: "不和・迷い・目移り・誘惑への屈服・すれ違い", detail: "甘い誘惑に惑わされて本当に大切なことを見失ったり、優柔不断でエネルギーが散漫になっています。", advice: "一時の感情に流されず、長期的に大切にしたい絆を最優先にしてください。" },
+        yesno: "YES（心に従う選択を）"
+      },
+      {
+        id: "maj_07", file: "07.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "VII", name: "戦車",
+        upright: { keywords: "勝利・前進・突破力・迅速な行動・自己コントロール", detail: "強い意志で状況をコントロールし、猛スピードで前進する時です。多少の困難もあなたの勢いで突破できます。", advice: "ためらわずに攻めの姿勢を貫いてください。スピード感と決断力が武器になります。" },
+        reversed: { keywords: "暴走・焦り・衝突・制御不能・挫折・空回り", detail: "焦るあまり周囲が見えなくなって衝突したり、エネルギーが空回りしているサインです。一度ブレーキを踏みましょう。", advice: "周囲の状況やペース配分を冷静に見直し、体勢を立て直してください。" },
+        yesno: "YES（勢いよく前進せよ）"
+      },
+      {
+        id: "maj_08", file: "08.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "VIII", name: "力",
+        upright: { keywords: "内なる強さ・忍耐・包容力・信頼による克服・不屈", detail: "力づくではなく、優しさと粘り強さで困難を手なずける真の強さです。温かい包容力で時間を味方につけましょう。", advice: "力でねじ伏せようとせず、長期的な信頼関係を信じてじっくり向き合ってください。" },
+        reversed: { keywords: "無力感・諦め・感情の爆発・忍耐切れ・自信喪失", detail: "我慢の限界を感じて投げ出したくなったり、感情に振り回されて弱気になっている状態です。", advice: "自分を責めず、まずは十分な休養を取って心のスタミナを回復させましょう。" },
+        yesno: "YES（粘り強さが勝利を呼ぶ）"
+      },
+      {
+        id: "maj_09", file: "09.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "IX", name: "隠者",
+        upright: { keywords: "内省・思慮深さ・自己探求・真理の探究・静寂の叡智", detail: "世間の評価から離れ、自分の本質や本当に大切な価値観と向き合う時間です。確かな心の灯火が見つかります。", advice: "一人の静かな時間を持ち、自分の本当の気持ちや目標を丁寧に書き出してみましょう。" },
+        reversed: { keywords: "孤独感・閉鎖性・現実逃避・偏屈・孤立", detail: "自分の殻に閉じこもりすぎて他者との対話を拒絶していませんか？頑なな心を少し緩めて窓を開きましょう。", advice: "一人で抱え込まず、信頼できる人にだけは素直な本音を小さく打ち明けてみてください。" },
+        yesno: "MAYBE（内なる声と対話せよ）"
+      },
+      {
+        id: "maj_10", file: "10.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "X", name: "運命の輪",
+        upright: { keywords: "好転・チャンス到来・タイミング・巡り合わせ・飛躍", detail: "運命の歯車が噛み合い、状況が一気に好転する転換点です。準備してきたことを迷わず実行に移しましょう。", advice: "流れが来たと感じたら躊躇せずその波に飛び乗ってください。直感が成功を呼びます。" },
+        reversed: { keywords: "すれ違い・タイミングのズレ・一時的な停滞・逆風", detail: "今は流れが噛み合わない時期。無理に状況を動かそうとせず、次のチャンスに向けて実力を蓄えましょう。", advice: "焦って結果を急がず、次の好転の波が巡ってくるのをじっくり待ちましょう。" },
+        yesno: "YES（大きな転機の波）"
+      },
+      {
+        id: "maj_11", file: "11.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XI", name: "正義",
+        upright: { keywords: "公正・客観性・誠実・適切な判断・均衡と調和", detail: "感情に流されず、冷静かつ公平な判断を下す時です。誠実に行動してきたことに対して正当な結果が返ってきます。", advice: "私情を挟まず、事実と誠実さを基準にしてバランスの良い決断を下してください。" },
+        reversed: { keywords: "偏見・不公正・優柔不断・一方的な裁き・罪悪感", detail: "どちらか一方に偏った判断をしてしまったり、事実を歪めて見ている可能性があります。アンバランスを見直して。", advice: "自分に嘘をついていないか、もう一度公平でフラットな視点から全体を見直してください。" },
+        yesno: "MAYBE（客観的な判断次第）"
+      },
+      {
+        id: "maj_12", file: "12.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XII", name: "吊るされた男",
+        upright: { keywords: "自己犠牲・視点の転換・忍耐・精神的覚醒・受容", detail: "物質的な行動が制限される代わりに、これまで見えなかった真実が開ける悟りの時間です。現状を受け入れることで大成長します。", advice: "物事を逆の視点から眺めてみてください。一見不自由に思える状況の中に最大の打開策があります。" },
+        reversed: { keywords: "徒労・無駄な我慢・報われない抵抗・身動き不能", detail: "我慢すること自体が目的になってしまい、不毛な状況に自ら縛り付けられているサインです。", advice: "意味のない我慢を手放し、自ら自由になるための別の選択肢を探してください。" },
+        yesno: "NO（今は動かず耐える時）"
+      },
+      {
+        id: "maj_13", file: "13.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XIII", name: "死神",
+        upright: { keywords: "再生・劇的な終焉・不要なものの手放し・リセット", detail: "役目を終えたサイクルが完全に幕を閉じ、新しい章が始まります。執着を手放すことで真新しい光が差し込みます。", advice: "終わるべきものに感謝して手放し、新しい始まりのためのスペースを空けましょう。" },
+        reversed: { keywords: "執着・未練・過去の引きずり・膠着・変化の恐れ", detail: "終わらせるべきだと頭では分かっているのに、変化が怖くて過去にしがみついてしまっている状態です。", advice: "変化を恐れず、過去に未練を残すのをやめて前を向く勇気を持ってください。" },
+        yesno: "NO（古いものを捨てるべき時）"
+      },
+      {
+        id: "maj_14", file: "14.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XIV", name: "節制",
+        upright: { keywords: "調和・バランス・自然な融合・穏やかな循環・中庸", detail: "異なる要素が美しく混ざり合い、穏やかな循環が生まれています。中庸を保つことで心身のバランスが整います。", advice: "何事も『ほどほど』のバランスを意識し、相手と穏やかな歩調を合わせて進みましょう。" },
+        reversed: { keywords: "不摂生・極端・浪費・不調和・感情の乱れ", detail: "生活リズムや感情のバランスが崩れたり、極端な言動で周囲との調和を乱している可能性があります。", advice: "過度な欲や無理を控え、心身の休養と生活リズムの調整を最優先にしてください。" },
+        yesno: "YES（穏やかに進展する）"
+      },
+      {
+        id: "maj_15", file: "15.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XV", name: "悪魔",
+        upright: { keywords: "執着・欲望・束縛・甘い誘惑・共依存", detail: "目先の快楽や強いこだわり、他者への執着に心が囚われている状態です。鎖は自らの意志で外すことができます。", advice: "自分を縛っている本当の原因が『自分の甘えや恐れ』であることを直視しましょう。" },
+        reversed: { keywords: "悪縁の解消・覚醒・束縛からの脱出・自立・再生", detail: "長年縛られていた呪縛や悪習慣から抜け出す絶好の好機です。自分軸を取り戻して清々しい自由へと歩み出せます。", advice: "しがらみや不要なプライドを思い切って断ち切り、本来の自由な自分へ戻りましょう。" },
+        yesno: "NO（甘い誘惑に注意）"
+      },
+      {
+        id: "maj_16", file: "16.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XVI", name: "塔",
+        upright: { keywords: "急変・価値観の崩壊・予期せぬ衝撃・覚醒・真実の発覚", detail: "偽りの土台の上に築かれたものが突然崩れ去る激動の暗示。本物の真実の上に人生を築き直すための神聖なリセットです。", advice: "崩壊に抗ってしがみつくのをやめ、ゼロから強固な基盤を作り直す覚悟を決めましょう。" },
+        reversed: { keywords: "危機回避・被害の最小化・徐々に進む改革・再建", detail: "最悪の決定打は免れたものの、根本的な原因の解消が求められています。弱点だった部分を真摯に修復していきましょう。", advice: "嵐の後の片付けを怠らず、根本的な原因を一つずつ丁寧に改善してください。" },
+        yesno: "NO（抜本的な見直しが必要）"
+      },
+      {
+        id: "maj_17", file: "17.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XVII", name: "星",
+        upright: { keywords: "希望・ひらめき・明るい見通し・心の平穏・純粋な願い", detail: "暗闇を抜けて希望の星が輝き出します。心の奥底にある純粋な夢や直感を信じることで、温かい未来が引き寄せられます。", advice: "無理な背伸びを手放し、ありのままの自分と未来の可能性を信じて希望を抱いてください。" },
+        reversed: { keywords: "失望・高すぎる理想・見通しの甘さ・悲観的・自信喪失", detail: "理想が高すぎて現実とのギャップに落ち込んだり、ネガティブな想像で勝手に諦めてしまっているサインです。", advice: "悲観的にならず、目の前にある手の届く確かな一歩を大切に積み重ねてください。" },
+        yesno: "YES（希望が叶う兆し）"
+      },
+      {
+        id: "maj_18", file: "18.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XVIII", name: "月",
+        upright: { keywords: "不安・曖昧・迷い・胸騒ぎ・潜在意識の揺らぎ", detail: "先の見通しが立たず、漠然とした不安を感じやすい時です。思い込みで自爆しないよう、今は重大な決断を避けましょう。", advice: "不安を無理に打ち消そうとせず、今は事実だけを見つめて静かに様子を見てください。" },
+        reversed: { keywords: "霧が晴れる・不安の解消・真相の判明・夜明け", detail: "迷いの霧が晴れ、事態の真相や相手の本心が見えてきます。前進するための道筋がクリアに浮かび上がってきます。", advice: "恐れずに現実を見つめ、明らかになった事実をもとに次のステップへ踏み出しましょう。" },
+        yesno: "NO（警戒と確認が必要）"
+      },
+      {
+        id: "maj_19", file: "19.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XIX", name: "太陽",
+        upright: { keywords: "成功・祝福・生命力・幸福・純粋な歓喜・明朗", detail: "黄金の光に照らされ、すべてが明るく輝く最高の運気です。隠し事のない純粋な笑顔と活力が溢れ、愛と喜びに満たされます。", advice: "自分を包み隠さず、素直な笑顔と情熱を前面に出して堂々と進んでください。" },
+        reversed: { keywords: "熱意の低下・一時的な不調・見栄・自惚れ・不完全燃焼", detail: "完全な失敗ではありませんが、太陽が雲に隠れたように元気が切れていたり、過信による油断が生じやすい時です。", advice: "焦って結果を急がず、心身のエネルギーを満タンに回復させてから再スタートしましょう。" },
+        yesno: "YES（輝かしい成功）"
+      },
+      {
+        id: "maj_20", file: "20.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XX", name: "審判",
+        upright: { keywords: "復活・覚醒・過去の清算・吉報・奇跡の再起", detail: "過去の努力や諦めかけていた願いが報われ、再び息を吹き返す奇跡のタイミングです。新しいステージへと引き上げられます。", advice: "過去を言い訳にせず、今届いている呼びかけや再挑戦のチャンスに素直に応えましょう。" },
+        reversed: { keywords: "後悔・未練・再起の躊躇・判断の先送り・自己否定", detail: "過去の失敗を悔やむばかりで、目の前にあるチャンスを逃してしまっている暗示です。区切りをつける勇気を。", advice: "自分を責めるのをやめ、これまでの経験すべてを成長の糧として前を向きましょう。" },
+        yesno: "YES（復活・再度の好機）"
+      },
+      {
+        id: "maj_21", file: "21.jpg", type: "major", suit: "major", suitName: "大アルカナ", num: "XXI", name: "世界",
+        upright: { keywords: "達成・完全・最高の結末・調和の極み・新ステージ", detail: "一つの大きな旅が最高の形で完結しました。完全な調和と満たされた幸福感の中で、次の世界への扉が開かれます。", advice: "これまでの歩みを誇りに思い、満たされた感謝の気持ちで今を味わい尽くしてください。" },
+        reversed: { keywords: "未完成・中途半端・あと一歩の妥協・停滞・マンネリ", detail: "ほぼゴールに近い状態ですが、最後のツメが甘かったり、妥協して中途半端に終わらせてしまう恐れがあります。", advice: "妥協して終わらせず、あと一歩の努力を惜しまずにやり遂げてください。" },
+        yesno: "YES（最善の成就）"
+      },
+
+      /* --- 小アルカナ：ワンド (Wands 14枚: w01.jpg 〜 w14.jpg) --- */
+      {
+        id: "w_01", file: "w01.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "Ace", name: "ワンドのエース",
+        upright: { keywords: "情熱の芽生え・強い意欲・新しい挑戦・インスピレーション", detail: "力強い創造の炎が灯りました。直感的にやりたいことが湧き上がり、情熱的に第一歩を踏み出せる最高のタイミングです。", advice: "損得を考えすぎず、内側から湧き出るワクワクと初期衝動を信じてスタートしましょう。" },
+        reversed: { keywords: "空回り・情熱の空洞化・焦燥・出鼻をくじかれる", detail: "やる気ばかりが空回りして形にならなかったり、情熱が急激に冷めてしまう暗示です。無理に進めず火種を温めて。", advice: "焦ってスタートを切らず、自分が本当に熱くなれる原点を再確認してください。" },
+        yesno: "YES（情熱に従うべき）"
+      },
+      {
+        id: "w_02", file: "w02.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "2", name: "ワンドの2",
+        upright: { keywords: "広い視野・将来の展望・次なる野望・海外・計画", detail: "城壁から地球儀を見つめ、次なる大きな舞台へと思いを馳せています。基盤が整い、さらなる高みへ挑戦する準備期です。", advice: "手元の小さな世界に満足せず、半年〜数年先の大きなスケールで計画を練りましょう。" },
+        reversed: { keywords: "現状への足踏み・未知への恐れ・計画の狂い・内弁慶", detail: "新しい一歩を踏み出すのが怖くて、居心地のいい場所に留まり続けています。変化を恐れるあまり視野が狭窄気味です。", advice: "安全地帯から一歩外へ出る勇気を持ってください。小さな挑戦が扉を開きます。" },
+        yesno: "YES（広い視野での挑戦）"
+      },
+      {
+        id: "w_03", file: "w03.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "3", name: "ワンドの3",
+        upright: { keywords: "順調な進展・手応え・協力関係・航路の確立・発展", detail: "送り出した船が成果を運んでくるのを待つ確信の時。これまでのアプローチが正しかった手応えが得られ、世界が広がります。", advice: "自分の進んでいる道を信じ、協力者とともにさらに遠くの目標を目指しましょう。" },
+        reversed: { keywords: "見込み違い・連携ミス・期待外れ・進展の遅延", detail: "期待していた成果が遅れたり、パートナーとの歩調が合わずにやきもきする暗示です。過度な期待は一度手放しましょう。", advice: "他力本願をやめ、状況を定期的に点検しながら着実な連絡を取り合いましょう。" },
+        yesno: "YES（大いなる発展）"
+      },
+      {
+        id: "w_04", file: "w04.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "4", name: "ワンドの4",
+        upright: { keywords: "祝福・安心・休息の場・家庭円満・平和・祝祭", detail: "花輪で飾られた門の下で喜びに満ちた乾杯が交わされます。一つの節目を無事に迎え、心休まる安らぎの時間を享受できます。", advice: "張り詰めた糸を緩め、身近な仲間や家族と達成の喜びを分かち合いましょう。" },
+        reversed: { keywords: "一時的な緊張・くつろげない環境・小さな不和", detail: "本来なら喜ぶべき場面なのに心が落ち着かなかったり、身近な人間関係で小さな遠慮やすれ違いが生じがちです。", advice: "周囲に気を遣いすぎず、自分自身がリラックスできる居場所を整えてください。" },
+        yesno: "YES（心温まる結末）"
+      },
+      {
+        id: "w_05", file: "w05.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "5", name: "ワンドの5",
+        upright: { keywords: "切磋琢磨・健全な議論・競争・試行錯誤・活発な意見", detail: "若者たちが杖を交えて競い合っています。敵対ではなく、互いを高め合うための有意義なぶつかり合いです。", advice: "衝突を恐れず、自分の意見を堂々と主張して本音でぶつかり合いましょう。" },
+        reversed: { keywords: "不毛な争い・内紛・エネルギーの消耗・妥協・疲労", detail: "建設的でない言い争いや意地の張り合いで体力を削られています。無意味なマウント合戦からは距離を置きましょう。", advice: "勝ち負けに拘るのをやめ、冷静に対話できる場へと一度仕切り直してください。" },
+        yesno: "MAYBE（切磋琢磨が必要）"
+      },
+      {
+        id: "w_06", file: "w06.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "6", name: "ワンドの6",
+        upright: { keywords: "凱旋・勝利・称賛・周囲からの高評価・自信", detail: "月桂冠を掲げた騎士が拍手喝采の中を進みます。あなたの努力が公に認められ、リーダーシップと勝利を手中に収めます。", advice: "堂々と胸を張って成果を受け取り、周囲への感謝を伝えることで支持を固めましょう。" },
+        reversed: { keywords: "自惚れ・期待外れ・評価の横取り・自信喪失・落選", detail: "慢心から油断が生じたり、期待していたほどの評価が得られずに落胆する暗示です。見栄を張ると墓穴を掘ります。", advice: "謙虚さを取り戻し、周囲のおかげで成果が出せていることを思い出してください。" },
+        yesno: "YES（誇らしい勝利）"
+      },
+      {
+        id: "w_07", file: "w07.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "7", name: "ワンドの7",
+        upright: { keywords: "有利な防衛・孤軍奮闘・信念の死守・優位性の維持", detail: "高台に立ち、下から迫る挑戦者たちを巧みに退けています。多勢に無勢でも、あなたの有利な立場と信念は揺らぎません。", advice: "弱気にならず強気の姿勢を貫いてください。あなたの立場は十分に優位です。" },
+        reversed: { keywords: "守勢の限界・四面楚歌・プレッシャー・防戦一方", detail: "次から次へと押し寄せる要求や批判に圧倒され、耐えきれなくなっています。一人で抱え込むのは限界です。", advice: "すべてを一人で引き受けるのをやめ、優先順位をつけて一部を手放しましょう。" },
+        yesno: "YES（信念を守り通せる）"
+      },
+      {
+        id: "w_08", file: "w08.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "8", name: "ワンドの8",
+        upright: { keywords: "急展開・スピード・好転の知らせ・電撃的な進展", detail: "大空を8本の杖が一斉に飛翔しています。状況が目まぐるしい速さで動き出し、待ち望んでいた連絡やチャンスが舞い込みます。", advice: "迷っている暇はありません。反射神経を研ぎ澄まし、即断即決で波に乗りましょう。" },
+        reversed: { keywords: "遅延・通信トラブル・焦りによるミス・キャンセル", detail: "急激な流れに追いつけずパニックになったり、連絡の行き違いで足並みが乱れる暗示です。確認を怠らないで。", advice: "スピードを落として事実確認を徹底し、行き違いがないか再点検してください。" },
+        yesno: "YES（急速な展開）"
+      },
+      {
+        id: "w_09", file: "w09.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "9", name: "ワンドの9",
+        upright: { keywords: "警戒・万全の備え・粘り強さ・最後の砦・防衛態勢", detail: "傷つきながらも杖を握りしめ、最後の防衛ラインを守っています。過去の経験を活かした用心深さが危機を防ぎます。", advice: "油断せず最後までガードを固めてください。これまでの備えがあなたを守ります。" },
+        reversed: { keywords: "過剰な猜疑心・疲労困憊・頑なな警戒・孤立", detail: "警戒心が強すぎて誰も信じられなくなっていたり、張り詰めすぎて心が折れそうです。敵ばかりではありません。", advice: "肩の力を少し抜き、信頼できる相手には心を開いて休養を取りましょう。" },
+        yesno: "MAYBE（油断大敵）"
+      },
+      {
+        id: "w_10", file: "w10.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "10", name: "ワンドの10",
+        upright: { keywords: "重圧・過負荷・責任過多・抱え込み・ゴール間近", detail: "10本の重い杖を一人で抱えて街へ向かっています。限界に近い負担ですが、目的地はもう目の前です。", advice: "一人で背負いすぎです。他人に任せられるタスクはすぐに割り振ってください。" },
+        reversed: { keywords: "プレッシャーからの解放・荷下ろし・ギブアップ・挫折", detail: "重荷に耐えかねて投げ出してしまうか、逆に賢く荷物を手放して軽やかさを取り戻す転換点です。", advice: "本当に背負うべきものだけを残し、不要な責任や見栄は綺麗に下ろしましょう。" },
+        yesno: "NO（重荷を手放すべき）"
+      },
+      {
+        id: "w_11", file: "w11.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "Page", name: "ワンドのペイジ",
+        upright: { keywords: "冒険心・吉報・情熱的な探求・好奇心旺盛な使者", detail: "若々しい情熱と好奇心に満ち、新しいアイデアや未知の挑戦に胸を躍らせています。心躍る知らせが届く予兆です。", advice: "無邪気な好奇心を大切にし、面白そうな誘いには即座に手を挙げてみましょう。" },
+        reversed: { keywords: "熱しやすく冷めやすい・軽薄・口先だけ・悪態", detail: "最初は威勢がいいのにすぐに飽きて投げ出したり、無責任な言動で周囲を振り回してしまう恐れがあります。", advice: "思いつきで周囲を巻き込まず、始めたことは最後までやり遂げる責任感を持ちましょう。" },
+        yesno: "YES（前向きな朗報）"
+      },
+      {
+        id: "w_12", file: "w12.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "Knight", name: "ワンドのナイト",
+        upright: { keywords: "果敢な突進・情熱的行動力・スピード・旅立ち・冒険", detail: "燃え盛る情熱を胸に、馬を駆って新天地へ飛び出します。圧倒的な推進力とバイタリティで状況を力強くリードします。", advice: "迷わずアクセル全開で突き進んでください。あなたの熱量が周囲を動かします。" },
+        reversed: { keywords: "短気・暴走・喧嘩っ早さ・無責任な逃避・中途半端", detail: "熱くなりすぎて周囲と衝突したり、飽きると急に投げ出して別のところへ逃げてしまう悪癖の警告です。", advice: "カッとならずにクールダウンし、周囲のペースにも配慮して歩調を合わせましょう。" },
+        yesno: "YES（力強く突き進め）"
+      },
+      {
+        id: "w_13", file: "w13.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "Queen", name: "ワンドのクイーン",
+        upright: { keywords: "明るさ・魅力・堂々とした自信・包容力・活気", detail: "ひまわりと黒猫を従えた魅力的な女王。太陽のように周囲を明るく照らし、自然体で人を惹きつける温かいオーラがあります。", advice: "自分を卑下せず、自信に満ちた笑顔と堂々とした振る舞いで場をリードしてください。" },
+        reversed: { keywords: "支配的・ヒステリック・嫉妬深さ・自己中心的・見栄", detail: "注目されないと不機嫌になったり、周囲を思い通りにコントロールしようとして反感を買うサインです。", advice: "他人の目を気にしすぎず、内面の穏やかさと寛大さを大切にしてください。" },
+        yesno: "YES（明るい魅力で成就）"
+      },
+      {
+        id: "w_14", file: "w14.jpg", type: "minor", suit: "wands", suitName: "ワンド", num: "King", name: "ワンドのキング",
+        upright: { keywords: "カリスマ・指導力・大胆な決断・情熱的リーダー", detail: "燃え盛る王座に座る堂々たる王。確固たるビジョンと強い意志で多くの人を導き、偉大なプロジェクトを成功へ導きます。", advice: "大局的な視野に立ち、確固たる自信を持ってチームや計画を力強く牽引しましょう。" },
+        reversed: { keywords: "ワンマン・傲慢・過激・独断専行・短気な支配", detail: "自分のやり方を押し付けて部下やパートナーを威圧していませんか？強権的な態度は孤立を招きます。", advice: "独善的にならず、仲間の意見にも耳を傾ける謙虚な器の大きさを示してください。" },
+        yesno: "YES（強いリーダーシップで吉）"
+      },
+
+      /* --- 小アルカナ：カップ (Cups 14枚: c01.jpg 〜 c14.jpg) --- */
+      {
+        id: "c_01", file: "c01.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "Ace", name: "カップのエース",
+        upright: { keywords: "愛情の溢れ・共感・心の充足・新しい愛の始まり", detail: "聖なる杯から清らかな水がとめどなく溢れ出ています。深い愛や豊かな感性、心通い合う温かい人間関係の幕開けです。", advice: "心を素直に開き、湧き上がる純粋な優しさや好意をストレートに表現しましょう。" },
+        reversed: { keywords: "感情の枯渇・愛の空回り・過剰な感情移入・失望", detail: "心が満たされず寂しさを感じたり、一方通行の思いで疲弊しているサインです。まず自分を愛してあげて。", advice: "他人に愛を求めすぎるのをやめ、自分の傷ついた心をゆっくり癒やしましょう。" },
+        yesno: "YES（心満たされる始まり）"
+      },
+      {
+        id: "c_02", file: "c02.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "2", name: "カップの2",
+        upright: { keywords: "心の絆・相思相愛・深いパートナーシップ・調和・対等", detail: "男女が杯を交わし、魂が引き合う美しい調和の瞬間です。恋愛、友情、ビジネスパートナーとしての最高の相性を示します。", advice: "相手の目を見て素直な本音を伝え、対等で温かい対話を重ねてください。" },
+        reversed: { keywords: "すれ違い・誤解・価値観の不一致・一時的な疎遠", detail: "小さな誤解や遠慮からコミュニケーションが滞り、心の距離が空いてしまっています。早めのフォローを。", advice: "意地を張らず、素直な言葉で相手への歩み寄りを自分から示しましょう。" },
+        yesno: "YES（素晴らしい相思相愛）"
+      },
+      {
+        id: "c_03", file: "c03.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "3", name: "カップの3",
+        upright: { keywords: "喜びの共有・祝杯・仲間との結束・実りの祝宴", detail: "三人の乙女が杯を掲げて喜びを分かち合っています。コミュニティや友人関係に恵まれ、心弾む楽しい時間を過ごせます。", advice: "一人で抱え込まず、気心の知れた仲間とお祝いや楽しいおしゃべりを楽しみましょう。" },
+        reversed: { keywords: "内輪揉め・羽目の外しすぎ・表面的な付き合い・孤立", detail: "仲間内での噂話や派閥争いに巻き込まれたり、お酒や遊びに流されて散財する暗示です。線引きを。", advice: "表面的なノリに流されず、本当に信頼できる人との時間を選びましょう。" },
+        yesno: "YES（祝福と分かち合い）"
+      },
+      {
+        id: "c_04", file: "c04.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "4", name: "カップの4",
+        upright: { keywords: "不満・倦怠期・マンネリ・差し出された好機の無視", detail: "目の前に新しい杯が差し出されているのに、腕組みをして不満そうに下を向いています。現状への飽きと閉塞感です。", advice: "ないものねだりをやめ、すでに差し伸べられているチャンスに視野を広げましょう。" },
+        reversed: { keywords: "意欲の回復・新しい気づき・倦怠期の打破・前進", detail: "ふと顔を上げ、新しい可能性に気づいて行動を起こし始めます。退屈な日々から脱出する前向きなサインです。", advice: "差し出された新しい誘いやアイデアに素直に乗っかってみてください。" },
+        yesno: "NO（マンネリを打破すべき）"
+      },
+      {
+        id: "c_05", file: "c05.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "5", name: "カップの5",
+        upright: { keywords: "喪失感・後悔・悲しみ・残されたものへの盲点", detail: "倒れた3つの杯を見つめて黒いマントで嘆いています。しかし背後にはまだ2つの杯が無事に残っています。", advice: "失ったものを数えて悔やむのをやめ、手元に残された大切なものに目を向けましょう。" },
+        reversed: { keywords: "立ち直り・希望の再生・悲しみの克服・再出発", detail: "涙を拭って振り返り、残された希望に気づいて前を向きます。心の傷が癒え、再スタートを切る好機です。", advice: "過去を綺麗に清算し、新しい関係やチャンスに向かって顔を上げましょう。" },
+        yesno: "NO（過去を悔やむより前を向く）"
+      },
+      {
+        id: "c_06", file: "c06.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "6", name: "カップの6",
+        upright: { keywords: "ノスタルジー・懐かしい再会・純粋な思い出・無償の愛", detail: "昔ながらの庭で子供たちが花咲く杯を贈り合っています。幼少期の温かい記憶や、古くからの友人との再会が幸運を呼びます。", advice: "昔の思い出や初心を振り返り、打算のない純粋な気持ちを大切にしてください。" },
+        reversed: { keywords: "過去への囚われ・思い出依存・大人への脱皮・前進", detail: "「あの頃は良かった」と昔の栄光や思い出に縋り付いていませんか？過去の殻を破り、現実の未来へ進む時です。", advice: "過去のノスタルジーに区切りをつけ、今の年齢と立場で未来を築きましょう。" },
+        yesno: "YES（心温まる原点回帰）"
+      },
+      {
+        id: "c_07", file: "c07.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "7", name: "カップの7",
+        upright: { keywords: "幻想・目移り・選択肢の過多・絵空事・迷い", detail: "雲の中に現れた無数の宝物に見とれて現実が見えなくなっています。夢を見るのは楽しいですが、行動が伴っていません。", advice: "あれこれ妄想を広げるのを一度止め、現実的に実行可能な一つに絞り込みましょう。" },
+        reversed: { keywords: "現実への覚醒・明確な選択・迷いの払拭・具体化", detail: "夢想の霧が晴れ、自分が本当に選ぶべき現実的な道がクリアに見えてきます。地に足の着いた決断ができます。", advice: "迷いを断ち切り、最も確実で具体的な選択肢にエネルギーを注ぎましょう。" },
+        yesno: "NO（現実的な選択に絞るべき）"
+      },
+      {
+        id: "c_08", file: "c08.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "8", name: "カップの8",
+        upright: { keywords: "次の旅立ち・手放し・価値観の転換・静かな離脱", detail: "これまで積み上げてきた8つの杯を残し、月明かりの下で山へと背を向けて立ち去ります。精神的な卒業の時です。", advice: "未練を手放し、今の自分にとって本当に魂が求める高みへと静かに歩き出しましょう。" },
+        reversed: { keywords: "未練・踏ん切りの悪さ・再挑戦・後戻り・迷い", detail: "去るべきだと分かっているのに過去の執着を断ち切れず、立ち止まってしまっています。勇気を持って決断を。", advice: "惰性で居続けるのをやめ、自分の成長のために新たな旅立ちを決断してください。" },
+        yesno: "YES（未練を手放し次へ）"
+      },
+      {
+        id: "c_09", file: "c09.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "9", name: "カップの9",
+        upright: { keywords: "ウィッシュカード・願望成就・個人的満足・至福", detail: "9つの杯を背に満足そうに微笑む人物。「ウィッシュカード（願いが叶う）」と呼ばれ、物質的・精神的な大満足を示します。", advice: "願いが叶う最高のサインです。受け取る豊かさを心から喜んで受け取りましょう。" },
+        reversed: { keywords: "自惚れ・食べ過ぎ・自己満足・底の浅い贅沢・散財", detail: "自分の快楽ばかりを優先して傲慢になったり、過度の贅沢で健康や信用を損なう恐れがあります。感謝を忘れずに。", advice: "自分だけの満足に閉じこもらず、周囲への気遣いと謙虚さを大切にしてください。" },
+        yesno: "YES（願いは叶う）"
+      },
+      {
+        id: "c_10", file: "c10.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "10", name: "カップの10",
+        upright: { keywords: "家族の幸福・永続する愛・平和・虹の祝福・満ち足りた絆", detail: "空にかかる虹の杯を家族が見上げ、子供たちが無心に踊っています。周囲全体が温かい愛と安らぎに包まれる大団円です。", advice: "身近な人たちとの絆を大切にし、穏やかで幸福な日常に心から感謝しましょう。" },
+        reversed: { keywords: "家庭の不和・表面的な平和・価値観の対立・すれ違い", detail: "外からは仲良く見えても、内側で不満やすれ違いが溜まっていませんか？形式だけでなく本音の対話が必要です。", advice: "体裁を取り繕うのをやめ、家族やパートナーと本音でじっくり話し合いましょう。" },
+        yesno: "YES（最高の幸福と調和）"
+      },
+      {
+        id: "c_11", file: "c11.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "Page", name: "カップのペイジ",
+        upright: { keywords: "純粋な心・直感・優しい知らせ・感受性・愛の芽生え", detail: "杯の中から顔を出した魚と対話する感受性豊かな若者。心温まるメッセージや、クリエイティブな閃きがもたらされます。", advice: "子供のような純真な感性を信じ、心に浮かんだ優しい言葉を素直に届けてください。" },
+        reversed: { keywords: "情緒不安定・甘え・現実逃避・傷つきやすさ・依存", detail: "些細なことで傷ついて引きこもったり、他人に依存して甘えすぎてしまう傾向があります。精神的な自立を。", advice: "感情の波に飲み込まれず、客観的な事実と自分の感情を切り離して捉えましょう。" },
+        yesno: "YES（心温まるインスピレーション）"
+      },
+      {
+        id: "c_12", file: "c12.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "Knight", name: "カップのナイト",
+        upright: { keywords: "ロマンチスト・愛の告白・優しい提案・理想の追求", detail: "杯を掲げて穏やかに白馬を進める白馬の騎士。誠実な好意、プロポーズ、魅力的なオファーを運んでくる幸運の使者です。", advice: "理想を高く掲げ、優しさとロマンチックな真心を持って相手にアプローチしましょう。" },
+        reversed: { keywords: "口先だけの甘言・浮気心・優柔不断・現実離れの空想", detail: "甘い言葉で相手を翻弄したり、現実の責任から逃げて夢ばかり追ってしまう暗示です。甘い誘惑には警戒を。", advice: "口先だけの約束を避け、誠実な行動と言葉の一致を証明してください。" },
+        yesno: "YES（優しい提案に乗るべし）"
+      },
+      {
+        id: "c_13", file: "c13.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "Queen", name: "カップのクイーン",
+        upright: { keywords: "慈愛・深い共感力・豊かな直感・包容力・献身", detail: "美しく装飾された杯を見つめる愛情豊かな女王。他者の痛みを我が事のように感じ取る深い共感力と癒やしの力があります。", advice: "理屈で裁くのではなく、温かい母のような共感と優しさで相手を包み込んであげましょう。" },
+        reversed: { keywords: "感情の暴走・過度な依存・ヒステリー・共倒れ・被害妄想", detail: "他人の感情に振り回されて心がパンクしたり、相手を束縛して重たくなってしまっています。境界線を引いて。", advice: "他人の問題と自分の感情を切り離し、自分軸の心の静けさを取り戻してください。" },
+        yesno: "YES（愛と優しさで包む）"
+      },
+      {
+        id: "c_14", file: "c14.jpg", type: "minor", suit: "cups", suitName: "カップ", num: "King", name: "カップのキング",
+        upright: { keywords: "寛大・感情の成熟・包容力ある指導者・穏やかな知恵", detail: "荒波の上に浮かぶ玉座に座りながらも、心は常に穏やか。深い人間理解と包容力で、周囲に安心感を与える大人の風格です。", advice: "どんな嵐の中でも冷静さを保ち、温かく寛大な心で周囲を支えましょう。" },
+        reversed: { keywords: "気分のムラ・不誠実・冷酷・感情の抑圧・不倫トラブル", detail: "感情をコントロールできずに不機嫌を撒き散らしたり、優しさを装って人を操ろうとする恐れがあります。", advice: "表面的な取り繕いをやめ、誠実で公正な大人の責任感を持って人と接してください。" },
+        yesno: "YES（寛大な対応が吉）"
+      },
+
+      /* --- 小アルカナ：ソード (Swords 14枚: s01.jpg 〜 s14.jpg) --- */
+      {
+        id: "s_01", file: "s01.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "Ace", name: "ソードのエース",
+        upright: { keywords: "明晰な思考・決断力・真実の勝利・突破口・知性", detail: "雲から伸びた手が王冠を戴く剣を握りしめています。迷いを断ち切る鋭い決断と知性で、どんな難局も突破できます。", advice: "情に流されず、事実と論理に基づいて迷わずスパッと決断を下しましょう。" },
+        reversed: { keywords: "冷酷な判断・誤った決断・口論・暴力的な言葉・挫折", detail: "言葉の刃で相手を深く傷つけたり、独善的な判断で失敗を招く恐れがあります。攻撃的な態度は改めましょう。", advice: "言葉遣いに細心の注意を払い、感情的な批判や言い争いを避けてください。" },
+        yesno: "YES（明晰な決断が道を開く）"
+      },
+      {
+        id: "s_02", file: "s02.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "2", name: "ソードの2",
+        upright: { keywords: "心の均衡・緊張状態の維持・中立・感情の遮断・保留", detail: "目隠しをした女性が2本の剣を交差させています。感情を遮断し、どちらにも偏らない緊張の均衡を保っています。", advice: "今は無理に決着をつけず、感情を抑えて中立の立場を冷静に保ちましょう。" },
+        reversed: { keywords: "均衡の崩壊・真実の直視・優柔不断の打破・葛藤", detail: "見て見ぬ振りをしていた問題に向き合わざるを得なくなります。目隠しを外し、真実を受け入れる時です。", advice: "先送りをやめ、現実を直視して避けられない選択に踏み出してください。" },
+        yesno: "MAYBE（今は静観が賢明）"
+      },
+      {
+        id: "s_03", file: "s03.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "3", name: "ソードの3",
+        upright: { keywords: "心の痛み・別離・悲痛な真実・拒絶・深い傷", detail: "雨降る空の下、3本の剣がハートを貫いています。辛い裏切りやすれ違いによる痛みを経験しますが、真実を知るための通過儀礼です。", advice: "痛みを無理に誤魔化さず、しっかり泣いて受け止めることで心の浄化を図りましょう。" },
+        reversed: { keywords: "心の回復・傷の癒え・和解の兆し・痛みの克服", detail: "最悪の心の痛みを通り抜け、傷口が徐々に塞がり始めています。許しと回復のプロセスが進んでいます。", advice: "過去の痛みにいつまでも囚われず、前を向いて新しい人間関係を築きましょう。" },
+        yesno: "NO（心の痛みにケアが必要）"
+      },
+      {
+        id: "s_04", file: "s04.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "4", name: "ソードの4",
+        upright: { keywords: "急速な休息・一時休戦・充電・静寂・瞑想", detail: "教会の中で横たわり静かに祈りを捧げる騎士。戦いを一時中断し、傷ついた心身を回復させるための神聖な充電期です。", advice: "今は活動をストップし、スマホや仕事から離れて徹底的に休息を取ってください。" },
+        reversed: { keywords: "活動再開・充電完了・社会復帰・覚醒", detail: "十分な休息を経てエネルギーが満ち、再び立ち上がる準備が整いました。前線への復帰のサインです。", advice: "ベッドから起き上がり、新しい気持ちで活動をゆっくり再開させましょう。" },
+        yesno: "NO（今は休むべき）"
+      },
+      {
+        id: "s_05", file: "s05.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "5", name: "ソードの5",
+        upright: { keywords: "虚しい勝利・エゴの衝突・後味の悪さ・利己主義", detail: "相手を打ち負かしたものの、信頼を失い後味の悪さだけが残る不毛な勝利。プライドのぶつかり合いに注意。", advice: "勝つことだけに固執せず、失われる人間関係の大きさに気づいてください。" },
+        reversed: { keywords: "敗北の受容・争いの終結・和解への道", detail: "不毛な争いから身を引く決意。敗北感を乗り越え、これ以上の被害を出さない賢明な撤退を選べます。", advice: "無意味なプライドを捨て、争いの場から静かに立ち去りましょう。" },
+        yesno: "NO（争えば互いに傷つく）"
+      },
+      {
+        id: "s_06", file: "s06.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "6", name: "ソードの6",
+        upright: { keywords: "困難からの脱出・新天地への移動・回復への旅路", detail: "荒波を抜けて穏やかな岸辺へと静かに船を漕ぎ出します。最悪期は去り、徐々に状況は回復へと向かいます。", advice: "過去の重荷はそのままに、まずは安全な場所へ静かに避難しましょう。" },
+        reversed: { keywords: "足止めの停滞・過去のトラブルのぶり返し・遅延", detail: "トラブルから抜け出そうとしても障害に阻まれて身動きが取れません。問題の根本解決を。", advice: "焦って逃げようとせず、引っかかっている問題を一つずつほどいてください。" },
+        yesno: "YES（着実に好転する）"
+      },
+      {
+        id: "s_07", file: "s07.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "7", name: "ソードの7",
+        upright: { keywords: "策略・機転・裏技・単独行動・秘密の計画", detail: "正面突破ではなく、知恵と機転を利かせて要領よく立ち回る時です。ただし狡猾さが行き過ぎないよう自戒を。", advice: "力任せに進めず、スマートな知恵と戦略を使って要領よく立ち回りましょう。" },
+        reversed: { keywords: "策略の発覚・誠実さへの回帰・良心の呵責", detail: "隠し事や誤魔化しが白日の下に晒される暗示です。小細工をやめて正攻法に戻るべき時です。", advice: "嘘や誤魔化しを潔く認め、誠実で堂々とした態度を取り戻してください。" },
+        yesno: "MAYBE（裏技や慎重さが必要）"
+      },
+      {
+        id: "s_08", file: "s08.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "8", name: "ソードの8",
+        upright: { keywords: "思い込みの束縛・孤立感・無力感・盲目", detail: "目隠しされ剣に囲まれていますが、足元は縛られていません。あなたを縛っているのは自分自身の恐怖と思い込みです。", advice: "「できない」という思い込みを捨て、目隠しを外して一歩前へ踏み出してください。" },
+        reversed: { keywords: "束縛からの解放・視野の拡大・自立・克服", detail: "自分を縛っていた恐れに気づき、自らの力で縄を解いて自由になれます。希望の光が見えてきます。", advice: "恐れを克服し、制限のない自由な世界へ胸を張って歩き出しましょう。" },
+        yesno: "NO（思い込みを解くべき）"
+      },
+      {
+        id: "s_09", file: "s09.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "9", name: "ソードの9",
+        upright: { keywords: "絶望・悪夢・激しい不安・夜の孤独・苦悩", detail: "夜中に顔を覆って泣くほどの深い苦悩。しかしその不安の多くは、頭の中で膨らませすぎた幻想です。", advice: "一人で夜に悩まないでください。太陽の下で信頼できる人に相談しましょう。" },
+        reversed: { keywords: "夜明け・不安の解消・希望の光・立ち直り", detail: "最悪の悪夢から目が覚め、現実的な解決策が見えてきます。苦悩の夜が明け、心が軽くなるサインです。", advice: "恐れていたほど現実は悪くないことに気づき、前向きに朝を迎えましょう。" },
+        yesno: "NO（取り越し苦労に注意）"
+      },
+      {
+        id: "s_10", file: "s10.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "10", name: "ソードの10",
+        upright: { keywords: "完全な終焉・底打ち・破局・夜明け前", detail: "10本の剣に貫かれ、状況は完全に底を打ちました。これ以上悪くなることはなく、ここから再生の夜明けが始まります。", advice: "これ以上の抵抗をやめて終わりを完全に受け入れ、次の夜明けを待ちましょう。" },
+        reversed: { keywords: "底からの浮上・再生の兆し・再起・好転", detail: "どん底を脱し、一筋の光明に向かってゆっくりと起き上がり始めます。奇跡的な再スタートの兆候です。", advice: "過去の苦しみに別れを告げ、希望を持って新しい人生を歩み始めましょう。" },
+        yesno: "NO（完全な手放しが必要）"
+      },
+      {
+        id: "s_11", file: "s11.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "Page", name: "ソードのペイジ",
+        upright: { keywords: "警戒・情報収集・鋭い知性・用心深さ", detail: "周囲を鋭く見渡し、真実の情報を集めて警戒を怠りません。知的好奇心と機敏な警戒心が身を守ります。", advice: "軽はずみに動かず、まずは客観的な情報と証拠をしっかり集めましょう。" },
+        reversed: { keywords: "猜疑心・スパイ行為・口の軽さ・未熟な批判", detail: "疑心暗鬼になって人を監視したり、無責任な悪口や批判を口にしてトラブルを招く恐れがあります。", advice: "他人を粗探しするのをやめ、自分の発言に責任を持って行動してください。" },
+        yesno: "MAYBE（情報確認が先決）"
+      },
+      {
+        id: "s_12", file: "s12.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "Knight", name: "ソードのナイト",
+        upright: { keywords: "猛スピード・鋭い決断・果敢な攻撃・論理的突破", detail: "猛烈な突風のように目標へ向かって突進します。一切の妥協を排したシャープな知性と行動力で道を切り拓きます。", advice: "躊躇している時間はありません。論理と確信を持って一気に攻め込みましょう。" },
+        reversed: { keywords: "無謀・暴言・せっかち・独善的な突撃", detail: "スピードを急ぎすぎて周囲をなぎ倒し、批判的な暴言で人を傷つける恐れがあります。ブレーキを。", advice: "感情的な攻撃をやめ、立ち止まって相手の心情にも配慮を払いましょう。" },
+        yesno: "YES（迅速な行動が吉）"
+      },
+      {
+        id: "s_13", file: "s13.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "Queen", name: "ソードのクイーン",
+        upright: { keywords: "自立・明晰な知性・公平な判断・毅然とした態度", detail: "私情を挟まず、真実と公正さを厳格に見極める知的な女性。凛とした自立心と知性で物事を整理します。", advice: "情に流されず、冷静かつ筋の通った客観的な判断を毅然と下してください。" },
+        reversed: { keywords: "辛辣・批判的・冷酷・心を閉ざした孤立", detail: "過去の心の傷から他人を寄せ付けず、批判的で冷たい言葉で周囲を遠ざけてしまっているサインです。", advice: "厳しさの中に温かさを織り交ぜ、素直な優しさを忘れないでください。" },
+        yesno: "YES（明晰な判断を）"
+      },
+      {
+        id: "s_14", file: "s14.jpg", type: "minor", suit: "swords", suitName: "ソード", num: "King", name: "ソードのキング",
+        upright: { keywords: "最高の知性・権威・論理的指導力・正義の裁き", detail: "厳格な倫理観と卓越した知性で公正な秩序を保つ指導者。一切の私心を捨て、客観的な正義を貫きます。", advice: "ルールと論理に基づいた公平な決断を下し、知的な威厳を示しましょう。" },
+        reversed: { keywords: "冷酷非情・独裁的・理屈の押し付け・狡猾", detail: "法律や理屈を悪用して他人を支配したり、血も涙もない冷酷な判断を下す恐れがあります。反省を。", advice: "正論で人を打ち負かそうとせず、人の心の痛みに寄り添う度量を持ってください。" },
+        yesno: "YES（論理的な決断が吉）"
+      },
+
+      /* --- 小アルカナ：ペンタクル (Pentacles 14枚: p01.jpg 〜 p14.jpg) --- */
+      {
+        id: "p_01", file: "p01.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "Ace", name: "ペンタクルのエース",
+        upright: { keywords: "物質的恵み・確かな実り・金運・現実の始まり", detail: "雲から現れた手が黄金のコインを授けてくれます。昇給、就職、健康、資産形成など現実的な大チャンスです。", advice: "差し出されたチャンスをしっかり掴み、現実的な土台をコツコツ築きましょう。" },
+        reversed: { keywords: "好機の逸失・浪費・金銭トラブル・基盤の脆さ", detail: "せっかくの金銭的チャンスを逃したり、目先の欲で浪費してしまう暗示です。足元を固めましょう。", advice: "うまい儲け話に飛びつかず、地道な収支管理と節約を徹底してください。" },
+        yesno: "YES（確かな豊かさの始まり）"
+      },
+      {
+        id: "p_02", file: "p02.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "2", name: "ペンタクルの2",
+        upright: { keywords: "柔軟なやりくり・バランス・マルチタスク・適応", detail: "2つのコインを無限の輪の中で軽やかにジャグリングしています。状況の変化を楽しみながら器用にこなせる時です。", advice: "深刻にならず、遊び心と柔軟性を持って物事を器用にやりくりしましょう。" },
+        reversed: { keywords: "収支の破綻・キャパオーバー・混乱・不手際", detail: "あれもこれもと手を広げすぎてコントロールを失い、生活や収支がパンク寸前です。整理が必要です。", advice: "抱え込みすぎたタスクを減らし、優先度の高い一つに集中してください。" },
+        yesno: "MAYBE（柔軟なバランスが必要）"
+      },
+      {
+        id: "p_03", file: "p03.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "3", name: "ペンタクルの3",
+        upright: { keywords: "職人技・チームワーク・専門性の発揮・評価", detail: "大聖堂を建てるために専門家たちが協力し合っています。あなたのスキルが認められ、協力体制で大成します。", advice: "仲間と役割分担を明確にし、専門知識を出し合って高い品質を目指しましょう。" },
+        reversed: { keywords: "チームワークの乱れ・技術不足・手抜き・批判", detail: "チーム内での連絡不足やすれ違い、あるいは手抜き作業によって作品の質が落ちる恐れがあります。", advice: "基本の技術を怠らず、関係者と丁寧な打ち合わせを重ねてください。" },
+        yesno: "YES（協力して成果を出す）"
+      },
+      {
+        id: "p_04", file: "p04.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "4", name: "ペンタクルの4",
+        upright: { keywords: "現状維持・安定・固執・守りの姿勢", detail: "手元の富をがっちりと抱え込み、守りを固めています。安定は保たれますが、変化を拒み視野が狭くなりがちです。", advice: "大切なものを守りつつも、過度なケチや頑固さを手放して循環させましょう。" },
+        reversed: { keywords: "執着の緩和・散財・基盤の喪失・手放し", detail: "守りに入りすぎていた姿勢を緩めて開放的になるか、逆に散財して資産を減らしてしまう両面があります。", advice: "守るべきものと手放すべきものを賢く見極め、適度な柔軟性を持ちましょう。" },
+        yesno: "MAYBE（守りを固める時）"
+      },
+      {
+        id: "p_05", file: "p05.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "5", name: "ペンタクルの5",
+        upright: { keywords: "困窮・孤立・物質的喪失・助けの盲点", detail: "雪降る夜にステンドグラスの教会の前を通り過ぎる貧しい旅人。すぐ側に救いの扉があるのに気づいていません。", advice: "一人で惨めさに耐えようとせず、周囲に助けを求め、温かい支援を受け入れましょう。" },
+        reversed: { keywords: "困窮からの脱出・支援の発見・健康の回復", detail: "最悪の経済的・精神的危機を脱し、支援の手や新しい仕事が見つかります。希望の回復のサインです。", advice: "差し伸べられた温かい手に感謝し、前を向いて生活の基盤を再建してください。" },
+        yesno: "NO（救いの手を求めるべき）"
+      },
+      {
+        id: "p_06", file: "p06.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "6", name: "ペンタクルの6",
+        upright: { keywords: "施し・公平な分配・寛大・ギブアンドテイク", detail: "天秤を片手に、持てる者が持たざる者に公平に富を分け与えています。健全で美しい恩恵の循環が生まれます。", advice: "受け取った恩を感謝して受け取り、あなた自身も余裕があれば他者に還元しましょう。" },
+        reversed: { keywords: "不平等な分配・見返りの強要・依存・不誠実な施し", detail: "恩着せがましい態度で見返りを求められたり、依存関係に陥る恐れがあります。対等な関係を。", advice: "貸し借りに縛られないよう、対等で健全な境界線を意識してください。" },
+        yesno: "YES（公平な分かち合い）"
+      },
+      {
+        id: "p_07", file: "p07.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "7", name: "ペンタクルの7",
+        upright: { keywords: "成果の見直し・中間評価・次のステップへの思案", detail: "実った作物を前に立ち止まり、「これで本当に良かったか？」と思案しています。これまでの努力の点検期です。", advice: "一度作業の手を止め、これまでの成果と今後の方向性をじっくり見直しましょう。" },
+        reversed: { keywords: "焦燥感・徒労感・中途半端な諦め・不満", detail: "かけた手間の割に実りが少ないと感じて嫌気が差しています。焦って途中で投げ出さないでください。", advice: "すぐに結果が出なくても焦らず、改善点を見つけて辛抱強く育て続けましょう。" },
+        yesno: "MAYBE（見直しと改善が必要）"
+      },
+      {
+        id: "p_08", file: "p08.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "8", name: "ペンタクルの8",
+        upright: { keywords: "修練・地道な努力・職人気質・技術の向上", detail: "一枚一枚丁寧にコインを彫り続ける職人。地道で誠実な反復練習が、あなたを本物のスペシャリストへ育てます。", advice: "派手さを追わず、目の前の作業に心を込めてコツコツと腕を磨きましょう。" },
+        reversed: { keywords: "手抜き・集中力の欠如・マンネリ・未熟", detail: "作業が雑になってミスを連発したり、単調な毎日に飽きて集中力を欠いている状態です。初心を思い出して。", advice: "雑な仕事を改め、基本に立ち返って一つひとつの工程を丁寧に行ってください。" },
+        yesno: "YES（地道な努力が結実）"
+      },
+      {
+        id: "p_09", file: "p09.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "9", name: "ペンタクルの9",
+        upright: { keywords: "自立した豊かさ・優雅・洗練・努力の結晶", detail: "美しい葡萄園で小鳥を腕に乗せる気品ある女性。自らの努力で勝ち取った優雅で満ち足りた豊かな暮らしです。", advice: "自立した成功を堂々と誇り、贅沢で上質な時間を心ゆくまで味わってください。" },
+        reversed: { keywords: "見せかけの富・浪費・孤独感・不正な利益", detail: "外見だけ着飾って内面が伴わなかったり、お金目当ての浅い関係に虚しさを感じる暗示です。本質を大切に。", advice: "見栄を張るのをやめ、真の自立と心から信頼できる人間関係を大切にしてください。" },
+        yesno: "YES（優雅な達成）"
+      },
+      {
+        id: "p_10", file: "p10.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "10", name: "ペンタクルの10",
+        upright: { keywords: "一族の繁栄・遺産・永続する富・伝統と継承", detail: "三世代の家族と愛犬が城門に集う最高潮の安定。代々受け継がれる豊かな富と絆が完成する大団円です。", advice: "先人の知恵や家族の絆を大切にし、長期的な視点で安定した基盤を守り継ぎましょう。" },
+        reversed: { keywords: "遺産トラブル・家族の不和・伝統の重圧・損失", detail: "お金や不動産を巡る家族間の揉め事、あるいは古いしきたりに縛られて息苦しさを感じるサインです。", advice: "お金の問題を感情論にせず、公平で透明な話し合いを心がけてください。" },
+        yesno: "YES（揺るぎない繁栄）"
+      },
+      {
+        id: "p_11", file: "p11.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "Page", name: "ペンタクルのペイジ",
+        upright: { keywords: "向学心・着実な一歩・真面目・新しい学習", detail: "コインを両手で大切に見つめる勤勉な若者。新しいスキルや資格の習得、真面目な努力が将来の大きな実りとなります。", advice: "驕らず謙虚に学びの姿勢を持ち、小さな一歩を確実に積み重ねてください。" },
+        reversed: { keywords: "怠惰・散漫・浪費・計画性の欠如", detail: "集中力が続かず勉強を投げ出したり、目先の遊びに流されて大事なチャンスを不意にする恐れがあります。", advice: "誘惑を断ち切り、将来の自分のために時間を有効に投資しましょう。" },
+        yesno: "YES（着実な前進）"
+      },
+      {
+        id: "p_12", file: "p12.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "Knight", name: "ペンタクルのナイト",
+        upright: { keywords: "実直・忍耐・確実な歩み・責任感・信頼性", detail: "重い軍馬に乗って歩みを止めず、着実に前進する最も信頼できる騎士。時間はかかっても必ずやり遂げます。", advice: "近道を探さず、地道で確実な方法を選んで一歩ずつゴールへ進みましょう。" },
+        reversed: { keywords: "頑固・鈍重・融通が利かない・停滞", detail: "慎重になりすぎて全く前進しなかったり、頑固に前例に固執して周囲を苛立たせる暗示です。柔軟性を。", advice: "慎重さと怠慢を取り違えないよう、少しスピードアップを意識してください。" },
+        yesno: "YES（着実にやり遂げる）"
+      },
+      {
+        id: "p_13", file: "p13.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "Queen", name: "ペンタクルのクイーン",
+        upright: { keywords: "慈愛・家庭的な温もり・現実的知恵・繁栄", detail: "豊かな大地でコインを優しく抱く母性あふれる女王。生活を豊かに整え、周囲を温かく育む現実的な知恵があります。", advice: "身近な生活環境を心地よく整え、現実的な温かさで周囲をサポートしましょう。" },
+        reversed: { keywords: "過度の心配性・物質への執着・疑心暗鬼・過保護", detail: "お金や健康の不安に囚われてケチケチしたり、身内を過剰に縛り付けてしまうサインです。心を大きく。", advice: "お金や物の心配ばかりせず、豊かな心で人を信じるゆとりを持ちましょう。" },
+        yesno: "YES（温かい実り）"
+      },
+      {
+        id: "p_14", file: "p14.jpg", type: "minor", suit: "pentacles", suitName: "ペンタクル", num: "King", name: "ペンタクルのキング",
+        upright: { keywords: "実業界の覇者・確固たる富・成功・頼もしさ", detail: "豊かな葡萄と牛の彫刻に囲まれた王座に座る成功者。ビジネスと資産を完璧に管理し、盤石の繁栄を築きます。", advice: "確かな手腕と責任感を発揮し、現実的な成果をしっかり手中に収めましょう。" },
+        reversed: { keywords: "強欲・拝金主義・頑迷・金銭的トラブル", detail: "すべてをお金や損得だけで判断し、人情を失っている暗示です。富に執着しすぎて足元をすくわれないよう自戒を。", advice: "損得勘定を一旦手放し、人間関係の温かさや誠実さを最優先にしてください。" },
+        yesno: "YES（物質的成功）"
+      }
+    ];
+
+    /* ========================================================
+       状態管理
+       ======================================================== */
+    let currentDeckFilter = 'full'; // 'full' | 'major' | 'minor'
+    let currentSpreadMode = 'one';  // 'one' | 'three' | 'relation' | 'celtic' | 'yesno'
+    let lastDrawnResults = [];
+    let currentDisplayMode = 'swipe'; // 'swipe' | 'grid'
+
+    function setDeckFilter(filter, btn) {
+      currentDeckFilter = filter;
+      btn.parentElement.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setSpreadMode(mode, btn) {
+      currentSpreadMode = mode;
+      btn.parentElement.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleDisplayMode(mode) {
+      currentDisplayMode = mode;
+      const area = document.getElementById('displayArea');
+      const btnGrid = document.getElementById('btnGrid');
+      const btnSwipe = document.getElementById('btnSwipe');
+      const carouselNav = document.getElementById('carouselNav');
+
+      area.classList.remove('swipe-mode', 'grid-mode', 'single-mode');
+
+      if (lastDrawnResults.length <= 1) {
+        area.classList.add('single-mode');
+        if (carouselNav) carouselNav.style.display = 'none';
+        return;
+      }
+
+      if (mode === 'swipe') {
+        area.classList.add('swipe-mode');
+        btnSwipe.classList.add('active');
+        btnGrid.classList.remove('active');
+        if (carouselNav) carouselNav.style.display = 'flex';
+        updateCarouselIndicator();
+      } else {
+        area.classList.add('grid-mode');
+        btnGrid.classList.add('active');
+        btnSwipe.classList.remove('active');
+        if (carouselNav) carouselNav.style.display = 'none';
+        document.getElementById('cardCountIndicator').textContent = `全 ${lastDrawnResults.length} 枚一覧`;
+      }
+    }
+
+    function scrollCarousel(direction) {
+      const area = document.getElementById('displayArea');
+      const slot = area.querySelector('.card-slot');
+      if (!slot) return;
+      const step = slot.offsetWidth + 14;
+      area.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
+
+    function scrollToCardIndex(idx) {
+      const area = document.getElementById('displayArea');
+      const slots = area.querySelectorAll('.card-slot');
+      if (slots[idx]) {
+        slots[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function updateCarouselIndicator() {
+      if (currentDisplayMode !== 'swipe' || lastDrawnResults.length <= 1) return;
+      const area = document.getElementById('displayArea');
+      const slots = area.querySelectorAll('.card-slot');
+      if (!slots.length) return;
+
+      const areaCenter = area.scrollLeft + area.offsetWidth / 2;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+
+      slots.forEach((slot, i) => {
+        const slotCenter = slot.offsetLeft + slot.offsetWidth / 2;
+        const diff = Math.abs(areaCenter - slotCenter);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      });
+
+      const indicator = document.getElementById('cardCountIndicator');
+      if (indicator) {
+        indicator.textContent = `${closestIdx + 1} / ${lastDrawnResults.length} 枚目`;
+      }
+
+      document.querySelectorAll('.c-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === closestIdx);
+      });
+    }
+
+    /* ========================================================
+       カード展開ロジック
+       ======================================================== */
+    function performDraw() {
+      const area = document.getElementById('displayArea');
+      const viewBar = document.getElementById('viewBar');
+      const dotsContainer = document.getElementById('carouselDots');
+      area.innerHTML = '';
+      if (dotsContainer) dotsContainer.innerHTML = '';
+      lastDrawnResults = [];
+
+      // デッキの絞り込み
+      let pool = [...tarotDeck];
+      if (currentDeckFilter === 'major') {
+        pool = pool.filter(c => c.type === 'major');
+      } else if (currentDeckFilter === 'minor') {
+        pool = pool.filter(c => c.type === 'minor');
+      }
+
+      // シャッフル
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+      const spreadMap = {
+        one: [{ title: "今の託宣", isYesNo: false }],
+        three: [
+          { title: "1. 過去 / これまで", isYesNo: false },
+          { title: "2. 現在 / 直面する課題", isYesNo: false },
+          { title: "3. 近い未来 / 展望", isYesNo: false }
+        ],
+        relation: [
+          { title: "1. お相手の現状・余裕", isYesNo: false },
+          { title: "2. あなたへの本音・印象", isYesNo: false },
+          { title: "3. 課題やすれ違いの原因", isYesNo: false },
+          { title: "4. あなたからの接し方", isYesNo: false }
+        ],
+        celtic: [
+          { title: "1. 現状 (要)", isYesNo: false },
+          { title: "2. 試練 / 障害", isYesNo: false },
+          { title: "3. 潜在意識 / 根底", isYesNo: false },
+          { title: "4. 過去 / 背景", isYesNo: false },
+          { title: "5. 顕在意識 / 目標", isYesNo: false },
+          { title: "6. 近い未来", isYesNo: false },
+          { title: "7. 本人の立場・姿勢", isYesNo: false },
+          { title: "8. 周囲の環境・他者", isYesNo: false },
+          { title: "9. 希望と不安", isYesNo: false },
+          { title: "10. 最終結果", isYesNo: false }
+        ],
+        yesno: [{ title: "Yes / No 託宣", isYesNo: true }]
+      };
+
+      const selectedSpread = spreadMap[currentSpreadMode];
+
+      selectedSpread.forEach((slotInfo, index) => {
+        renderCard(area, shuffled[index], slotInfo.title, slotInfo.isYesNo, index);
+        if (dotsContainer && selectedSpread.length > 1) {
+          const dot = document.createElement('span');
+          dot.className = 'c-dot' + (index === 0 ? ' active' : '');
+          dot.onclick = () => scrollToCardIndex(index);
+          dotsContainer.appendChild(dot);
+        }
+      });
+
+      // 複数枚の場合はモバイル最適化の「1枚ずつスワイプ」を初期セット
+      if (selectedSpread.length > 1) {
+        viewBar.style.display = 'flex';
+        toggleDisplayMode('swipe');
+        area.scrollLeft = 0;
+      } else {
+        viewBar.style.display = 'none';
+        toggleDisplayMode('single');
+      }
+
+      updateOverallPanel();
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        const target = selectedSpread.length > 1 ? viewBar : area;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+
+    function setSpreadMode(mode, btn) {
+      currentSpreadMode = mode;
+      btn.parentElement.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleDisplayMode(mode) {
+      currentDisplayMode = mode;
+      const area = document.getElementById('displayArea');
+      const btnGrid = document.getElementById('btnGrid');
+      const btnSwipe = document.getElementById('btnSwipe');
+
+      if (mode === 'swipe') {
+        area.classList.add('swipe-mode');
+        btnSwipe.classList.add('active');
+        btnGrid.classList.remove('active');
+      } else {
+        area.classList.remove('swipe-mode');
+        btnGrid.classList.add('active');
+        btnSwipe.classList.remove('active');
+      }
+    }
+
+    /* ========================================================
+       カード展開ロジック
+       ======================================================== */
+    function performDraw() {
+      const area = document.getElementById('displayArea');
+      const viewBar = document.getElementById('viewBar');
+      const cardCountIndicator = document.getElementById('cardCountIndicator');
+      area.innerHTML = '';
+      lastDrawnResults = [];
+
+      // デッキの絞り込み
+      let pool = [...tarotDeck];
+      if (currentDeckFilter === 'major') {
+        pool = pool.filter(c => c.type === 'major');
+      } else if (currentDeckFilter === 'minor') {
+        pool = pool.filter(c => c.type === 'minor');
+      }
+
+      // シャッフル
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+      const spreadMap = {
+        one: [{ title: "今の託宣", isYesNo: false }],
+        three: [
+          { title: "1. 過去 / これまで", isYesNo: false },
+          { title: "2. 現在 / 直面する課題", isYesNo: false },
+          { title: "3. 近い未来 / 展望", isYesNo: false }
+        ],
+        relation: [
+          { title: "1. お相手の現状・余裕", isYesNo: false },
+          { title: "2. あなたへの本音・印象", isYesNo: false },
+          { title: "3. 課題やすれ違いの原因", isYesNo: false },
+          { title: "4. あなたからの接し方", isYesNo: false }
+        ],
+        celtic: [
+          { title: "1. 現状 (要)", isYesNo: false },
+          { title: "2. 試練 / 障害", isYesNo: false },
+          { title: "3. 潜在意識 / 根底", isYesNo: false },
+          { title: "4. 過去 / 背景", isYesNo: false },
+          { title: "5. 顕在意識 / 目標", isYesNo: false },
+          { title: "6. 近い未来", isYesNo: false },
+          { title: "7. 本人の立場・姿勢", isYesNo: false },
+          { title: "8. 周囲の環境・他者", isYesNo: false },
+          { title: "9. 希望と不安", isYesNo: false },
+          { title: "10. 最終結果", isYesNo: false }
+        ],
+        yesno: [{ title: "Yes / No 託宣", isYesNo: true }]
+      };
+
+      const selectedSpread = spreadMap[currentSpreadMode];
+
+      // 複数枚の場合はビュー切替バーを表示
+      if (selectedSpread.length > 1) {
+        viewBar.style.display = 'flex';
+        cardCountIndicator.textContent = `${selectedSpread.length} 枚展開`;
+        if (window.innerWidth < 640 && selectedSpread.length >= 4) {
+          toggleDisplayMode('swipe');
+        } else {
+          toggleDisplayMode('grid');
+        }
+      } else {
+        viewBar.style.display = 'none';
+        toggleDisplayMode('grid');
+      }
+
+      selectedSpread.forEach((slotInfo, index) => {
+        renderCard(area, shuffled[index], slotInfo.title, slotInfo.isYesNo, index);
+      });
+
+      updateOverallPanel();
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function renderCard(container, cardData, slotTitle, isYesNo = false, delayIndex = 0) {
+      const isReversed = Math.random() < 0.45;
+      const detailData = isReversed ? cardData.reversed : cardData.upright;
+
+      lastDrawnResults.push({
+        slot: slotTitle,
+        card: cardData,
+        isReversed: isReversed,
+        isYesNo: isYesNo
+      });
+
+      const slot = document.createElement('div');
+      slot.className = 'card-slot';
+
+      let yesnoHtml = '';
+      if (isYesNo) {
+        let badgeClass = 'badge-maybe';
+        if (cardData.yesno.startsWith('YES')) badgeClass = 'badge-yes';
+        if (cardData.yesno.startsWith('NO')) badgeClass = 'badge-no';
+        yesnoHtml = `<div class="yesno-badge ${badgeClass}">${cardData.yesno}</div>`;
+      }
+
+      const fileName = cardData.file;
+
+      slot.innerHTML = `
+        <div class="slot-label">${slotTitle}</div>
+        <div class="card-flip-container">
+          <div class="card-flipper" id="flipper-${delayIndex}">
+            <!-- 裏面（初期） -->
+            <div class="card-back-side">
+              <img src="bh.jpg" alt="Card Back" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'card-back-fallback\\'>✦<br><span style=\\'font-size:10px;color:#a49cb2;margin-top:4px;\\'>TAROT</span></div>';">
+            </div>
+            <!-- 表面（めくられた後） -->
+            <div class="card-front">
+              <img src="${fileName}" 
+                   alt="${cardData.name}" 
+                   class="${isReversed ? 'reversed' : ''}"
+                   onerror="this.onerror=null; this.src='bh.jpg'; this.onerror=function(){ this.parentElement.innerHTML='<div class=\\'card-back-fallback\\'>✦<br><b style=\\'font-size:12px;margin-top:4px;\\'>${cardData.name}</b><span style=\\'font-size:9px;color:#a49cb2;\\'>(${fileName})</span></div>'; };">
+            </div>
+          </div>
+        </div>
+        <div class="card-details">
+          ${yesnoHtml}
+          <div class="card-title font-cinzel">
+            <span class="card-suit-tag">${cardData.suitName}</span>
+            <span>${cardData.num}. ${cardData.name}</span>
+          </div>
+          <div class="card-position ${isReversed ? 'position-reversed' : 'position-upright'}">
+            ${isReversed ? '逆位置 (Reversed)' : '正位置 (Upright)'}
+          </div>
+          <div class="card-desc">
+            <div class="desc-keywords">✦ ${detailData.keywords}</div>
+            <div class="desc-body">${detailData.detail}</div>
+            <div class="desc-advice"><b>助言:</b> ${detailData.advice}</div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(slot);
+
+      setTimeout(() => {
+        const flipper = document.getElementById(`flipper-${delayIndex}`);
+        if (flipper) flipper.classList.add('flipped');
+      }, 120 + delayIndex * 150);
+    }
+
+    /* ========================================================
+       総括メッセージ生成
+       ======================================================== */
+    function updateOverallPanel() {
+      const panel = document.getElementById('overallPanel');
+      const textEl = document.getElementById('overallText');
+      const qInput = document.getElementById('userQuestion');
+      const question = qInput ? qInput.value.trim() : '';
+
+      if (!panel || !textEl || lastDrawnResults.length === 0) return;
+
+      let msg = '';
+      if (question) {
+        msg += `【ご質問: 「${question}」】\n\n`;
+      }
+
+      if (currentSpreadMode === 'one') {
+        const item = lastDrawnResults[0];
+        const data = item.isReversed ? item.card.reversed : item.card.upright;
+        msg += `現れたカードは『${item.card.name}（${item.isReversed ? '逆位置' : '正位置'}）』です。\n`
+             + `鍵となるエネルギー:「${data.keywords}」\n\n`
+             + `${data.detail}\n\n`
+             + `【運命の行動指針】\n${data.advice}`;
+      } else if (currentSpreadMode === 'three') {
+        const [c1, c2, c3] = lastDrawnResults;
+        const d1 = c1.isReversed ? c1.card.reversed : c1.card.upright;
+        const d2 = c2.isReversed ? c2.card.reversed : c2.card.upright;
+        const d3 = c3.isReversed ? c3.card.reversed : c3.card.upright;
+        msg += `【過去の経緯】『${c1.card.name} (${c1.isReversed ? '逆' : '正'})』: ${d1.detail}\n\n`
+             + `【現在の状況】『${c2.card.name} (${c2.isReversed ? '逆' : '正'})』: ${d2.detail}\n\n`
+             + `【近未来と助言】『${c3.card.name} (${c3.isReversed ? '逆' : '正'})』: ${d3.detail}\n`
+             + `✦ アドバイス: ${d3.advice}`;
+      } else if (currentSpreadMode === 'relation') {
+        const [p1, p2, p3, p4] = lastDrawnResults;
+        const d1 = p1.isReversed ? p1.card.reversed : p1.card.upright;
+        const d2 = p2.isReversed ? p2.card.reversed : p2.card.upright;
+        const d3 = p3.isReversed ? p3.card.reversed : p3.card.upright;
+        const d4 = p4.isReversed ? p4.card.reversed : p4.card.upright;
+        msg += `1. お相手の現状: 『${p1.card.name}』- ${d1.detail}\n\n`
+             + `2. あなたへの本音: 『${p2.card.name}』- ${d2.detail}\n\n`
+             + `3. 課題やすれ違い: 『${p3.card.name}』- ${d3.detail}\n\n`
+             + `4. あなたからの接し方: 『${p4.card.name}』- ${d4.advice}`;
+      } else if (currentSpreadMode === 'celtic') {
+        const key = lastDrawnResults[0];
+        const obstacle = lastDrawnResults[1];
+        const outcome = lastDrawnResults[9];
+        const dKey = key.isReversed ? key.card.reversed : key.card.upright;
+        const dObs = obstacle.isReversed ? obstacle.card.reversed : obstacle.card.upright;
+        const dOut = outcome.isReversed ? outcome.card.reversed : outcome.card.upright;
+        msg += `【ケルト十字 核心のメッセージ】\n`
+             + `現状の中心には『${key.card.name} (${key.isReversed ? '逆位置' : '正位置'})』が位置し、「${dKey.keywords}」が今最も強く働いています。\n`
+             + `直面している試練は『${obstacle.card.name}』(${dObs.keywords}) ですが、\n`
+             + `最終結果には『${outcome.card.name} (${outcome.isReversed ? '逆位置' : '正位置'})』が現れました。\n\n`
+             + `✦ 最終展望: ${dOut.detail}\n`
+             + `✦ 克服への助言: ${dOut.advice}`;
+      } else if (currentSpreadMode === 'yesno') {
+        const item = lastDrawnResults[0];
+        const data = item.isReversed ? item.card.reversed : item.card.upright;
+        msg += `託宣の判定: 【${item.card.yesno}】\n\n`
+             + `カード『${item.card.name}（${item.isReversed ? '逆位置' : '正位置'}）』からのメッセージ:\n`
+             + `${data.detail}\n\n`
+             + `助言: ${data.advice}`;
+      }
+
+      textEl.textContent = msg;
+      panel.style.display = 'block';
+    }
+
+    /* ========================================================
+       クリップボードコピー
+       ======================================================== */
+    function copyResult() {
+      if (lastDrawnResults.length === 0) return;
+      const qInput = document.getElementById('userQuestion');
+      const question = qInput ? qInput.value.trim() : '';
+
+      let text = `✦ タロット託宣結果 ✦\n`;
+      if (question) text += `問い: ${question}\n`;
+      text += `デッキ: ${currentDeckFilter === 'full' ? '78枚フルデッキ' : currentDeckFilter === 'major' ? '大アルカナ' : '小アルカナ'}\n\n`;
+
+      lastDrawnResults.forEach(r => {
+        const data = r.isReversed ? r.card.reversed : r.card.upright;
+        text += `【${r.slot}】${r.card.suitName} ${r.card.num}. ${r.card.name} (${r.isReversed ? '逆位置' : '正位置'})\n`;
+        if (r.isYesNo) text += `判定: ${r.card.yesno}\n`;
+        text += `象徴: ${data.keywords}\n`;
+        text += `解釈: ${data.detail}\n`;
+        text += `助言: ${data.advice}\n\n`;
+      });
+
+      const overall = document.getElementById('overallText').textContent;
+      if (overall) {
+        text += `【運命の総括アドバイス】\n${overall}\n`;
+      }
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('copyToast');
+        if (toast) {
+          toast.style.display = 'inline';
+          setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    window.addEventListener('load', () => {
+      if (window.lucide) lucide.createIcons();
+      const area = document.getElementById('displayArea');
+      if (area) {
+        area.addEventListener('scroll', updateCarouselIndicator, { passive: true });
+      }
+    });
+  </script>
+</body>
+</html>

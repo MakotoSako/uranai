@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>六星占術 運命鑑定書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-washi: #f5f0e6;
+      --bg-card: #fbf8f1;
+      --bg-accent: #efe7d6;
+      --ink-main: #231f1e;
+      --ink-sub: #4f4742;
+      --ink-muted: #7d736c;
+      --vermilion: #b83227;
+      --vermilion-light: #f6e6e4;
+      --indigo: #233b58;
+      --indigo-light: #e5ebf2;
+      --gold: #9e792c;
+      --gold-light: #f4eedf;
+      --border-color: #d4c8b4;
+      --shadow-soft: 0 6px 18px rgba(35, 31, 30, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      html {
+        font-size: 18px;
+      }
+    }
+
+    body {
+      font-family: 'Shippori Mincho', serif;
+      background-color: var(--bg-washi);
+      color: var(--ink-main);
+      line-height: 1.75;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(rgba(166, 130, 54, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(35, 31, 30, 0.04) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.6) 0%, rgba(238, 229, 213, 0.6) 100%);
+      background-size: 32px 32px, 19px 19px, 100% 100%;
+      background-position: 0 0, 11px 13px, 0 0;
+      padding: 10px 8px 48px;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 24px 16px 64px;
+      }
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .scroll-frame {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      padding: 4px;
+      border-radius: 4px;
+    }
+
+    .scroll-inner {
+      border: 1px solid var(--border-color);
+      padding: 22px 14px 28px;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .scroll-inner {
+        padding: 42px 38px;
+      }
+    }
+
+    .corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--vermilion);
+      border-style: solid;
+      opacity: 0.75;
+    }
+    .corner.tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px double var(--border-color);
+    }
+
+    .subtitle-top {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: var(--vermilion);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ink-main);
+      margin-bottom: 8px;
+    }
+
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+    }
+
+    .header-desc {
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+      line-height: 1.65;
+    }
+
+    /* スマホで押しやすい4タブナビゲーション（2列×2段） */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 720px) {
+      .tabs {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+    }
+
+    .tab-btn {
+      font-family: 'Shippori Mincho', serif;
+      background: var(--bg-accent);
+      border: 1px solid var(--border-color);
+      color: var(--ink-sub);
+      min-height: 46px;
+      padding: 10px 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.03em;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: #e7dcc8;
+      color: var(--ink-main);
+    }
+
+    .tab-btn.active {
+      background: var(--vermilion);
+      color: #fff;
+      border-color: var(--vermilion);
+      box-shadow: 0 2px 8px rgba(184, 50, 39, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 入力ボックスとプルダウン（スマホ指操作向け大型サイズ） */
+    .input-box {
+      background: var(--bg-accent);
+      border: 1px solid var(--border-color);
+      padding: 20px 12px;
+      margin-bottom: 22px;
+      text-align: center;
+      border-radius: 4px;
+    }
+
+    .input-label {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: var(--ink-main);
+    }
+
+    .date-selects {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .date-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    select {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 1rem;
+      height: 48px;
+      padding: 0 8px;
+      border: 1.5px solid #bfa988;
+      background: #fffdf9;
+      color: var(--ink-main);
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    select.sel-year {
+      min-width: 132px;
+    }
+
+    select.sel-md {
+      min-width: 56px;
+      text-align: center;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--vermilion);
+    }
+
+    .date-unit {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+
+    .btn-primary {
+      font-family: 'Shippori Mincho', serif;
+      background: var(--ink-main);
+      color: #fffdf9;
+      border: 1px solid var(--ink-main);
+      width: 100%;
+      max-width: 320px;
+      min-height: 50px;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-radius: 4px;
+    }
+
+    .btn-primary:hover, .btn-primary:active {
+      background: var(--vermilion);
+      border-color: var(--vermilion);
+    }
+
+    .result-area {
+      display: none;
+    }
+
+    .result-area.show {
+      display: block;
+      animation: fadeIn 0.32s ease;
+    }
+
+    /* 鑑定結果ヘッダーカード */
+    .star-header-card {
+      border: 1px solid var(--border-color);
+      background: #fffdf9;
+      padding: 22px 14px;
+      text-align: center;
+      margin-bottom: 22px;
+      border-radius: 4px;
+    }
+
+    .meta-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .hanko-stamp {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      border: 1.5px solid var(--vermilion);
+      color: var(--vermilion);
+      font-weight: 700;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+      border-radius: 2px;
+      background: #fff;
+    }
+
+    .star-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .star-title {
+        font-size: 2.3rem;
+      }
+    }
+
+    .star-formula {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .star-catch {
+      display: inline-block;
+      background: var(--gold-light);
+      color: #6b5018;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border-radius: 3px;
+      line-height: 1.5;
+    }
+
+    .sec-heading {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      border-left: 4px solid var(--vermilion);
+      padding-left: 10px;
+      margin: 26px 0 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .info-box {
+      background: #fffdf9;
+      border: 1px solid var(--border-color);
+      padding: 16px 16px;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+      border-radius: 4px;
+    }
+
+    .this-year-box {
+      border: 1px solid var(--border-color);
+      background: #fffdf9;
+      padding: 18px 16px;
+      margin-bottom: 22px;
+      border-radius: 4px;
+    }
+
+    .this-year-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .year-badge {
+      background: var(--indigo);
+      color: #fff;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 2px;
+    }
+
+    .year-badge.vermilion {
+      background: var(--vermilion);
+    }
+
+    .luck-name {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .luck-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+
+    .luck-tag.good {
+      background: var(--gold-light);
+      color: #7c5b14;
+      border: 1px solid #d4be8d;
+    }
+
+    .luck-tag.caution {
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border: 1px solid #b5c6d9;
+    }
+
+    .luck-tag.satsukai {
+      background: var(--vermilion-light);
+      color: var(--vermilion);
+      border: 1px solid #e0a8a3;
+    }
+
+    /* 今日・今月のカード（スマホ縦積み最適化） */
+    .daily-monthly-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .daily-monthly-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .dm-card {
+      border: 1px solid var(--border-color);
+      background: #fffdf9;
+      padding: 20px 16px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dm-card-advice {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-accent);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .dm-star-banner {
+      background: #fffdf9;
+      border: 1px solid var(--border-color);
+      padding: 14px 14px;
+      text-align: center;
+      margin-bottom: 18px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* 横スクロール不要のスマホ最適化テーブル */
+    .table-wrap {
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+      background: #fffdf9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    @media (min-width: 640px) {
+      th, td {
+        padding: 14px 14px;
+      }
+    }
+
+    th {
+      background: var(--bg-accent);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink-main);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-current {
+      background: #fdf9ee;
+      font-weight: 600;
+    }
+
+    tr.row-daisatsukai {
+      background: #fbf3f2;
+    }
+
+    .col-year {
+      width: 28%;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .col-luck {
+      width: 24%;
+    }
+
+    .luck-cell-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .badge-mini {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      font-weight: 700;
+      border-radius: 2px;
+      line-height: 1.3;
+    }
+
+    .badge-daisatsukai {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    .badge-satsukai {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .badge-good {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    /* 相性占いレイアウト */
+    .compat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 760px) {
+      .compat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .person-card {
+      background: #fffdf9;
+      border: 1px solid var(--border-color);
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 4px;
+    }
+
+    .person-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--vermilion);
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .compat-result-card {
+      background: #fffdf9;
+      border: 1px solid var(--border-color);
+      padding: 22px 16px;
+      text-align: center;
+      border-radius: 4px;
+    }
+
+    .compat-pair {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--ink-main);
+      line-height: 1.5;
+    }
+
+    .compat-score-box {
+      display: inline-block;
+      border: 2px solid var(--vermilion);
+      padding: 10px 22px;
+      margin-bottom: 16px;
+      background: var(--vermilion-light);
+      border-radius: 4px;
+    }
+
+    .compat-score-label {
+      font-size: 0.82rem;
+      color: var(--vermilion);
+      font-weight: 700;
+      display: block;
+    }
+
+    .compat-score-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--vermilion);
+      letter-spacing: 0.06em;
+    }
+
+    .compat-desc {
+      text-align: left;
+      font-size: 0.96rem;
+      line-height: 1.8;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 16px;
+      margin-top: 10px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="scroll-frame">
+      <div class="scroll-inner">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <header>
+          <div class="subtitle-top">東洋占術・運命周期鑑定</div>
+          <h1>六星占術 運命鑑定書</h1>
+          <p class="header-desc">生年月日から「運命星（＋／－）」と年運・月運・日運のサイクル、相性を読み解きます。</p>
+        </header>
+
+        <!-- 4タブナビゲーション -->
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="tab-personal">個人鑑定</button>
+          <button class="tab-btn" data-tab="tab-daily">今日・今月の運勢</button>
+          <button class="tab-btn" data-tab="tab-cycle">12年周期表</button>
+          <button class="tab-btn" data-tab="tab-compat">相性占い</button>
+        </nav>
+
+        <!-- タブ1：個人鑑定 -->
+        <section id="tab-personal" class="tab-panel active">
+          <div class="input-box">
+            <label class="input-label">あなたの生年月日を選択してください</label>
+            <div class="date-selects">
+              <span class="date-group"><select id="p-year" class="sel-year" aria-label="生年"></select><span class="date-unit">年</span></span>
+              <span class="date-group"><select id="p-month" class="sel-md" aria-label="生月"></select><span class="date-unit">月</span></span>
+              <span class="date-group"><select id="p-day" class="sel-md" aria-label="生日"></select><span class="date-unit">日</span></span>
+            </div>
+            <button id="btn-diagnose" class="btn-primary">運命を鑑定する</button>
+          </div>
+
+          <div id="personal-result" class="result-area">
+            <div class="star-header-card">
+              <div class="meta-badges">
+                <span id="res-eto" class="hanko-stamp"></span>
+              </div>
+              <div id="res-star-name" class="star-title"></div>
+              <div id="res-formula" class="star-formula"></div>
+              <div id="res-catch" class="star-catch"></div>
+            </div>
+
+            <h2 class="sec-heading">基本性格と特徴</h2>
+            <div id="res-personality" class="info-box"></div>
+
+            <h2 class="sec-heading">今年（2026年）の運気</h2>
+            <div class="this-year-box">
+              <div class="this-year-top">
+                <span class="year-badge">2026年（令和8年）</span>
+                <span id="res-2026-luck" class="luck-name"></span>
+                <span id="res-2026-tag" class="luck-tag good"></span>
+              </div>
+              <p id="res-2026-desc"></p>
+            </div>
+
+            <h2 class="sec-heading">12年運気年表（2024〜2035年）</h2>
+            <p style="font-size:0.86rem; color:var(--ink-sub); margin-bottom:10px;">
+              ※赤く強調されている3年間（陰影・停止・減退）が「大殺界」です。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-year">年</th>
+                    <th class="col-luck">運気</th>
+                    <th>過ごし方の指針</th>
+                  </tr>
+                </thead>
+                <tbody id="res-timeline-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- タブ2：今日・今月の運勢 -->
+        <section id="tab-daily" class="tab-panel">
+          <div class="input-box">
+            <label class="input-label">生年月日から今日と今月の運気を見る</label>
+            <div class="date-selects">
+              <span class="date-group"><select id="dm-year" class="sel-year" aria-label="生年"></select><span class="date-unit">年</span></span>
+              <span class="date-group"><select id="dm-month" class="sel-md" aria-label="生月"></select><span class="date-unit">月</span></span>
+              <span class="date-group"><select id="dm-day" class="sel-md" aria-label="生日"></select><span class="date-unit">日</span></span>
+            </div>
+            <button id="btn-dm-diagnose" class="btn-primary">今日・今月の運気を占う</button>
+          </div>
+
+          <div id="dm-result" class="result-area">
+            <div id="dm-star-banner" class="dm-star-banner"></div>
+
+            <div class="daily-monthly-grid">
+              <div class="dm-card">
+                <div>
+                  <div class="this-year-top">
+                    <span id="dm-today-badge" class="year-badge vermilion">本日の運気</span>
+                    <span id="dm-today-luck" class="luck-name"></span>
+                    <span id="dm-today-tag" class="luck-tag good"></span>
+                  </div>
+                  <p id="dm-today-desc"></p>
+                </div>
+                <div id="dm-today-short" class="dm-card-advice"></div>
+              </div>
+
+              <div class="dm-card">
+                <div>
+                  <div class="this-year-top">
+                    <span id="dm-month-badge" class="year-badge">今月の運気</span>
+                    <span id="dm-month-luck" class="luck-name"></span>
+                    <span id="dm-month-tag" class="luck-tag good"></span>
+                  </div>
+                  <p id="dm-month-desc"></p>
+                </div>
+                <div id="dm-month-short" class="dm-card-advice"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- タブ3：12年周期表 -->
+        <section id="tab-cycle" class="tab-panel">
+          <h2 class="sec-heading" style="margin-top:0;">運命周期・12のサイクル一覧</h2>
+          <p style="font-size:0.92rem; color:var(--ink-sub); margin-bottom:14px;">
+            六星占術では、すべての人の運気が「種子」から「減退」までの12周期（年・月・日）で巡ると考えます。
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:12%; text-align:center;">順</th>
+                  <th style="width:26%;">運気</th>
+                  <th>季節の例え・意味と過ごし方</th>
+                </tr>
+              </thead>
+              <tbody id="cycle-master-body"></tbody>
+            </table>
+          </div>
+
+          <div class="info-box" style="background: var(--vermilion-light); border-color: #e0a8a3;">
+            <strong style="color: var(--vermilion); display:block; margin-bottom:6px;">■ 「大殺界（陰影・停止・減退）」の心得</strong>
+            12周期の最後の3つ（3年間・3ヶ月間・3日間）は運気の「真冬」にあたり、新しいこと（結婚・転職・引っ越し・起業・大きな買い物など）を始めるとトラブルを招きやすいとされます。読書や勉強、健康管理、周囲への奉仕など「充電と内省」に充てることで、次の「種子」のタイミングで大きく花開きます。
+          </div>
+        </section>
+
+        <!-- タブ4：相性占い -->
+        <section id="tab-compat" class="tab-panel">
+          <div class="input-box">
+            <div class="compat-grid">
+              <div class="person-card">
+                <div class="person-label">【 あなた 】の生年月日</div>
+                <div class="date-selects" style="margin-bottom:0;">
+                  <span class="date-group"><select id="c1-year" class="sel-year"></select><span class="date-unit">年</span></span>
+                  <span class="date-group"><select id="c1-month" class="sel-md"></select><span class="date-unit">月</span></span>
+                  <span class="date-group"><select id="c1-day" class="sel-md"></select><span class="date-unit">日</span></span>
+                </div>
+              </div>
+              <div class="person-card">
+                <div class="person-label">【 お相手 】の生年月日</div>
+                <div class="date-selects" style="margin-bottom:0;">
+                  <span class="date-group"><select id="c2-year" class="sel-year"></select><span class="date-unit">年</span></span>
+                  <span class="date-group"><select id="c2-month" class="sel-md"></select><span class="date-unit">月</span></span>
+                  <span class="date-group"><select id="c2-day" class="sel-md"></select><span class="date-unit">日</span></span>
+                </div>
+              </div>
+            </div>
+            <button id="btn-compat" class="btn-primary">二人の相性を鑑定する</button>
+          </div>
+
+          <div id="compat-result" class="result-area">
+            <div class="compat-result-card">
+              <div id="compat-pair-title" class="compat-pair"></div>
+              <div class="compat-score-box">
+                <span class="compat-score-label">総合相性度</span>
+                <span id="compat-score" class="compat-score-val"></span>
+              </div>
+              <div id="compat-summary" style="font-weight:700; font-size:1.02rem; color:var(--indigo); margin-bottom:10px;"></div>
+              <div id="compat-detail" class="compat-desc"></div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          六星占術 運命鑑定書<br>運気の流れを知り、日々を穏やかに整えるための指針としてご活用ください。
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ETO_LIST = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+    const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+    const STARS_INFO = {
+      '土星人': {
+        catch: '理想と正義感を貫く完璧主義者',
+        personality: '真面目で責任感が強く、高い理想に向かってコツコツと努力を積み重ねるタイプです。曲がったことが嫌いな正義感の持ち主ですが、自分の信念を曲げない頑固さや、少し融通が利かない一面もあります。家庭や伝統を大切にし、信頼を裏切らない誠実さが最大の魅力です。',
+        baseIndex: 0
+      },
+      '金星人': {
+        catch: '自由奔放で行動力あふれる現実派',
+        personality: '明るく社交的で、思い立ったらすぐに行動するスピード感とフットワークの軽さを持っています。新しい情報やトレンドに敏感で、合理的な判断が得意です。束縛を嫌う自由人ゆえに熱しやすく冷めやすい傾向もありますが、その屈託のない明るさで周囲を惹きつけます。',
+        baseIndex: 10
+      },
+      '火星人': {
+        catch: '独自の美学を持つミステリアスな芸術家肌',
+        personality: 'プライドが高く、自分の世界観やこだわりを大切にする独創的なタイプです。初対面では人見知りをしてクールに見られがちですが、一度心を許した相手や身内には深い愛情と情熱を注ぎます。他人に流されない強い芯と鋭い直感力を備えています。',
+        baseIndex: 8
+      },
+      '天王星人': {
+        catch: '愛情深く人を惹きつけるロマンチスト',
+        personality: '優しく穏やかで、誰とでもすぐに打ち解けられる温かい人柄の持ち主です。寂しがり屋で人と関わることが大好きなため、周囲にはいつも人が集まります。情に厚い分、決断を先延ばしにしたり優柔不断になったりしやすい面もありますが、持ち前の愛嬌で困難を乗り切ります。',
+        baseIndex: 6
+      },
+      '木星人': {
+        catch: '堅実な努力で信頼を築く大器晩成型',
+        personality: '控えめで礼儀正しく、ルールや秩序を重んじる堅実派です。派手な冒険よりも確実な道を選び、忍耐強く物事を成し遂げる力を持っています。若い頃は苦労することもありますが、年齢を重ねるごとに実力と人望が開花する大器晩成の星です。',
+        baseIndex: 4
+      },
+      '水星人': {
+        catch: 'クールな知性と商才を備えた独立独歩の星',
+        personality: '冷静沈着で状況判断に優れ、経済観念やビジネスのセンス（商才）に恵まれたタイプです。独立心が旺盛で、人に頼らず自分の力で道を切り開く強さを持っています。一見ドライでマイペースに見えますが、親しい人への面倒見はとても良い一面があります。',
+        baseIndex: 2
+      }
+    };
+
+    const CYCLE_12 = [
+      { name: '種子', type: 'good', label: '好運気・始動', short: '物事のスタート・種まきに最適', desc: '12周期の始まりとなる「春」の入り口です。新しい目標を立てたり、新規事業・習い事・交友関係をスタートさせたりするのに絶好のタイミングです。' },
+      { name: '緑生', type: 'good', label: '好運気・成長', short: '芽が出て順調に育つ成長期', desc: '「種子」のタイミングで始めたことが少しずつ形になり、成長を実感できる時期です。周囲の協力も得られやすく、積極的に行動範囲を広げることで運気が伸びます。' },
+      { name: '立花', type: 'good', label: '好運気・開花', short: '方向性が定まり花が咲く時期', desc: '人生の基盤や方向性がしっかりと定まり、公私ともに充実する好調期です。努力が具体的な成果として表れやすく、自信を持って前へ進めます。' },
+      { name: '健弱', type: 'satsukai', label: '小殺界・休息', short: '小休止・体調管理を優先する時期', desc: 'これまでの疲れが一気に出やすい「小殺界」です。無理をして突き進むと体調を崩したり判断ミスを招いたりするため、スケジュールにゆとりを持ちましょう。' },
+      { name: '達成', type: 'good', label: '最大好運気', short: '望みが叶う12周期の頂点', desc: '12周期の中で最も運気が輝く「真夏」の頂点です。これまでの努力が実を結び、大きな目標の達成や喜ばしい出来事が訪れやすい最高のタイミングです。' },
+      { name: '乱気', type: 'satsukai', label: '中殺界・迷い', short: '精神的な迷いや人間関係に注意', desc: '心の中に迷いや不安が生じやすい「中殺界」です。感情的な判断や衝動的な行動は控え、周囲とのコミュニケーションを丁寧に行うことでトラブルを防げます。' },
+      { name: '再会', type: 'good', label: '好運気・再始動', short: '再チャレンジや良縁が戻る時期', desc: '低迷していた運気が再び上昇に転じます。一度諦めたことへの再挑戦や、疎遠になっていた人との再会・復縁など、嬉しいチャンスが巡ってくるタイミングです。' },
+      { name: '財成', type: 'good', label: '好運気・金運', short: '経済的な実りや評価を得る時期', desc: '金運・物質運が非常に高まる収穫の秋です。仕事での昇進や収入アップ、買い物や資産形成など、これまでの頑張りが目に見える形となって返ってきます。' },
+      { name: '安定', type: 'good', label: '好運気・集大成', short: '収穫の集大成・穏やかに整える時', desc: 'これまでの成果が定着し、心身ともに満たされる穏やかな好運気です。次に控える「大殺界」に備え、身辺や環境を整えておくと安心です。' },
+      { name: '陰影', type: 'daisatsukai', label: '大殺界（1年目）', short: '大殺界の入り口・現状維持を徹底', desc: '「大殺界」の始まり（冬の入り口）です。大きな決断・転職・引っ越し・新規契約などは避け、慎重さと現状維持を心がけてください。' },
+      { name: '停止', type: 'daisatsukai', label: '大殺界（2年目）', short: '大殺界の中心・学びと休息に専念', desc: '12周期の中で最も運気が低迷する「真冬」のタイミングです。新しいことは一切始めず、読書や勉強、健康管理、周囲への感謝など内側を整えることに徹しましょう。' },
+      { name: '減退', type: 'daisatsukai', label: '大殺界（3年目）', short: '大殺界の最終・春を待つ準備期間', desc: '冬の終わりが近づき少しずつ気が緩みやすい時ですが、まだ大殺界の渦中です。フライングして動き出さず、次の「種子」に向けた計画づくりに充てましょう。' }
+    ];
+
+    function getUnmeisu(year, month) {
+      const refUtc = Date.UTC(1961, 5, 1);
+      const targetUtc = Date.UTC(year, month - 1, 1);
+      const diffDays = Math.round((targetUtc - refUtc) / (1000 * 60 * 60 * 24));
+      const idx0to59 = ((14 + diffDays) % 60 + 60) % 60;
+      return idx0to59 + 1;
+    }
+
+    function getSeedEtoIndex(starName, isPlus) {
+      let idx = STARS_INFO[starName].baseIndex;
+      if (!isPlus) idx = (idx + 1) % 12;
+      return idx;
+    }
+
+    function getYearCycleIndex(starName, isPlus, targetYear) {
+      const targetEtoIndex = ((targetYear - 4) % 12 + 12) % 12;
+      const seedEtoIndex = getSeedEtoIndex(starName, isPlus);
+      return ((targetEtoIndex - seedEtoIndex) % 12 + 12) % 12;
+    }
+
+    function getMonthCycleIndex(starName, isPlus, targetMonth) {
+      const monthEtoIndex = (targetMonth + 2) % 12;
+      const seedEtoIndex = getSeedEtoIndex(starName, isPlus);
+      return ((monthEtoIndex - seedEtoIndex) % 12 + 12) % 12;
+    }
+
+    function getDayCycleIndex(starName, isPlus, dateObj) {
+      const refUtc = Date.UTC(1961, 5, 1);
+      const targetUtc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.round((targetUtc - refUtc) / (1000 * 60 * 60 * 24));
+      const dayEtoIndex = ((2 + diffDays) % 12 + 12) % 12;
+      const seedEtoIndex = getSeedEtoIndex(starName, isPlus);
+      return ((dayEtoIndex - seedEtoIndex) % 12 + 12) % 12;
+    }
+
+    function calculateRokusei(year, month, day) {
+      const unmeisu = getUnmeisu(year, month);
+      let seisu = (unmeisu + day - 1) % 60;
+      if (seisu <= 0) seisu += 60;
+
+      let starName = '';
+      if (seisu >= 1 && seisu <= 10) starName = '土星人';
+      else if (seisu >= 11 && seisu <= 20) starName = '水星人';
+      else if (seisu >= 21 && seisu <= 30) starName = '火星人';
+      else if (seisu >= 31 && seisu <= 40) starName = '木星人';
+      else if (seisu >= 41 && seisu <= 50) starName = '金星人';
+      else starName = '天王星人';
+
+      const etoIndex = ((year - 4) % 12 + 12) % 12;
+      const etoName = ETO_LIST[etoIndex];
+      const isPlus = (etoIndex % 2 === 0);
+      const polarity = isPlus ? '＋' : '－';
+      const polarityLabel = isPlus ? '陽（＋）' : '陰（－）';
+      const fullStar = `${starName}（${polarity}）`;
+
+      return {
+        unmeisu,
+        seisu,
+        starName,
+        etoName,
+        polarity,
+        polarityLabel,
+        isPlus,
+        fullStar
+      };
+    }
+
+    function toWarekiShort(year) {
+      if (year >= 2019) return `R${year - 2018}`;
+      if (year >= 1989) return `H${year - 1988}`;
+      if (year >= 1926) return `S${year - 1925}`;
+      return `T${year - 1911}`;
+    }
+
+    function populateDateSelectors(yId, mId, dId, defaultY, defaultM, defaultD) {
+      const ySel = document.getElementById(yId);
+      const mSel = document.getElementById(mId);
+      const dSel = document.getElementById(dId);
+
+      for (let y = 1930; y <= 2026; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = `${y} (${toWarekiShort(y)})`;
+        if (y === defaultY) opt.selected = true;
+        ySel.appendChild(opt);
+      }
+
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (m === defaultM) opt.selected = true;
+        mSel.appendChild(opt);
+      }
+
+      function updateDays() {
+        const y = parseInt(ySel.value, 10);
+        const m = parseInt(mSel.value, 10);
+        const currentD = parseInt(dSel.value, 10) || defaultD;
+        const maxDays = new Date(y, m, 0).getDate();
+        dSel.innerHTML = '';
+        for (let d = 1; d <= maxDays; d++) {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          if (d === Math.min(currentD, maxDays)) opt.selected = true;
+          dSel.appendChild(opt);
+        }
+      }
+
+      ySel.addEventListener('change', updateDays);
+      mSel.addEventListener('change', updateDays);
+      updateDays();
+    }
+
+    function syncDateSelectors(srcPrefix, dstPrefix) {
+      const y = document.getElementById(`${srcPrefix}-year`).value;
+      const m = document.getElementById(`${srcPrefix}-month`).value;
+      const d = document.getElementById(`${srcPrefix}-day`).value;
+      document.getElementById(`${dstPrefix}-year`).value = y;
+      document.getElementById(`${dstPrefix}-month`).value = m;
+      document.getElementById(`${dstPrefix}-month`).dispatchEvent(new Event('change'));
+      document.getElementById(`${dstPrefix}-day`).value = d;
+    }
+
+    function renderMasterCycleTable() {
+      const tbody = document.getElementById('cycle-master-body');
+      tbody.innerHTML = CYCLE_12.map((c, idx) => {
+        let badgeClass = 'badge-good';
+        if (c.type === 'daisatsukai') badgeClass = 'badge-daisatsukai';
+        else if (c.type === 'satsukai') badgeClass = 'badge-satsukai';
+
+        const rowClass = c.type === 'daisatsukai' ? ' class="row-daisatsukai"' : '';
+        return `
+          <tr${rowClass}>
+            <td style="text-align:center;"><strong>${idx + 1}</strong></td>
+            <td>
+              <span class="luck-cell-name">${c.name}</span>
+              <span class="badge-mini ${badgeClass}">${c.label}</span>
+            </td>
+            <td>${c.desc}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // タブ1：個人鑑定
+    function runPersonalDiagnosis() {
+      const y = parseInt(document.getElementById('p-year').value, 10);
+      const m = parseInt(document.getElementById('p-month').value, 10);
+      const d = parseInt(document.getElementById('p-day').value, 10);
+
+      syncDateSelectors('p', 'dm');
+
+      const res = calculateRokusei(y, m, d);
+      const starData = STARS_INFO[res.starName];
+
+      document.getElementById('res-eto').textContent = `${res.etoName}年・${res.polarityLabel}`;
+      document.getElementById('res-star-name').textContent = res.fullStar;
+      document.getElementById('res-formula').textContent = `運命数：${res.unmeisu} ＋ 生まれ日：${d} － 1 ＝ 星数：${res.seisu}`;
+      document.getElementById('res-catch').textContent = starData.catch;
+      document.getElementById('res-personality').textContent = starData.personality;
+
+      const idx2026 = getYearCycleIndex(res.starName, res.isPlus, 2026);
+      const cycle2026 = CYCLE_12[idx2026];
+      document.getElementById('res-2026-luck').textContent = cycle2026.name;
+      document.getElementById('res-2026-desc').textContent = cycle2026.desc;
+
+      const tagEl = document.getElementById('res-2026-tag');
+      tagEl.textContent = cycle2026.label;
+      tagEl.className = 'luck-tag ' + (cycle2026.type === 'daisatsukai' ? 'satsukai' : (cycle2026.type === 'satsukai' ? 'caution' : 'good'));
+
+      const tbody = document.getElementById('res-timeline-body');
+      let rowsHtml = '';
+      for (let yr = 2024; yr <= 2035; yr++) {
+        const cIdx = getYearCycleIndex(res.starName, res.isPlus, yr);
+        const cObj = CYCLE_12[cIdx];
+
+        let trClass = '';
+        if (cObj.type === 'daisatsukai') trClass = 'row-daisatsukai';
+        else if (yr === 2026) trClass = 'row-current';
+
+        let badgeClass = 'badge-good';
+        if (cObj.type === 'daisatsukai') badgeClass = 'badge-daisatsukai';
+        else if (cObj.type === 'satsukai') badgeClass = 'badge-satsukai';
+
+        const currentMark = yr === 2026 ? '<br><span style="color:var(--vermilion); font-size:0.78rem; font-weight:700;">【今年】</span>' : '';
+
+        rowsHtml += `
+          <tr class="${trClass}">
+            <td class="col-year">${yr}年<br><span style="font-weight:400; font-size:0.78rem; color:var(--ink-sub);">(${toWarekiShort(yr)})</span>${currentMark}</td>
+            <td class="col-luck">
+              <span class="luck-cell-name">${cObj.name}</span>
+              <span class="badge-mini ${badgeClass}">${cObj.label}</span>
+            </td>
+            <td>${cObj.short}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rowsHtml;
+
+      document.getElementById('personal-result').classList.add('show');
+      runDailyMonthlyDiagnosis(true);
+    }
+
+    // タブ2：今日・今月の運勢
+    function runDailyMonthlyDiagnosis(silentSync = false) {
+      const y = parseInt(document.getElementById('dm-year').value, 10);
+      const m = parseInt(document.getElementById('dm-month').value, 10);
+      const d = parseInt(document.getElementById('dm-day').value, 10);
+
+      if (!silentSync) {
+        syncDateSelectors('dm', 'p');
+      }
+
+      const res = calculateRokusei(y, m, d);
+      const now = new Date();
+      const todayY = now.getFullYear();
+      const todayM = now.getMonth() + 1;
+      const todayD = now.getDate();
+      const todayW = WEEKDAYS[now.getDay()];
+
+      document.getElementById('dm-star-banner').innerHTML =
+        `あなたの運命星：<span style="color:var(--vermilion); font-size:1.2rem;">${res.fullStar}</span>`;
+
+      const todayCycleIdx = getDayCycleIndex(res.starName, res.isPlus, now);
+      const todayCycle = CYCLE_12[todayCycleIdx];
+      document.getElementById('dm-today-badge').textContent = `本日 ${todayM}月${todayD}日（${todayW}）`;
+      document.getElementById('dm-today-luck').textContent = todayCycle.name;
+      document.getElementById('dm-today-desc').textContent = todayCycle.desc;
+      document.getElementById('dm-today-short').textContent = `今日の指針：${todayCycle.short}`;
+
+      const todayTagEl = document.getElementById('dm-today-tag');
+      todayTagEl.textContent = todayCycle.label.replace('1年目', '1日目').replace('2年目', '2日目').replace('3年目', '3日目');
+      todayTagEl.className = 'luck-tag ' + (todayCycle.type === 'daisatsukai' ? 'satsukai' : (todayCycle.type === 'satsukai' ? 'caution' : 'good'));
+
+      const monthCycleIdx = getMonthCycleIndex(res.starName, res.isPlus, todayM);
+      const monthCycle = CYCLE_12[monthCycleIdx];
+      document.getElementById('dm-month-badge').textContent = `今月 ${todayY}年${todayM}月`;
+      document.getElementById('dm-month-luck').textContent = monthCycle.name;
+      document.getElementById('dm-month-desc').textContent = monthCycle.desc;
+      document.getElementById('dm-month-short').textContent = `今月の指針：${monthCycle.short}`;
+
+      const monthTagEl = document.getElementById('dm-month-tag');
+      monthTagEl.textContent = monthCycle.label.replace('1年目', '1ヶ月目').replace('2年目', '2ヶ月目').replace('3年目', '3ヶ月目');
+      monthTagEl.className = 'luck-tag ' + (monthCycle.type === 'daisatsukai' ? 'satsukai' : (monthCycle.type === 'satsukai' ? 'caution' : 'good'));
+
+      document.getElementById('dm-result').classList.add('show');
+    }
+
+    // タブ4：相性占い
+    function runCompatibilityDiagnosis() {
+      const y1 = parseInt(document.getElementById('c1-year').value, 10);
+      const m1 = parseInt(document.getElementById('c1-month').value, 10);
+      const d1 = parseInt(document.getElementById('c1-day').value, 10);
+
+      const y2 = parseInt(document.getElementById('c2-year').value, 10);
+      const m2 = parseInt(document.getElementById('c2-month').value, 10);
+      const d2 = parseInt(document.getElementById('c2-day').value, 10);
+
+      const p1 = calculateRokusei(y1, m1, d1);
+      const p2 = calculateRokusei(y2, m2, d2);
+
+      const starOrder = ['土星人', '金星人', '火星人', '天王星人', '木星人', '水星人'];
+      const diff = Math.abs(starOrder.indexOf(p1.starName) - starOrder.indexOf(p2.starName));
+      const samePolarity = (p1.isPlus === p2.isPlus);
+
+      let scoreText = '';
+      let summary = '';
+      let detail = '';
+
+      if (p1.starName === p2.starName && samePolarity) {
+        scoreText = '★★★★☆（85点）';
+        summary = '価値観や行動ペースが驚くほど似通う「鏡のような関係」';
+        detail = `お二人とも同じ${p1.fullStar}同士のため、言葉にしなくても考えていることや好みが自然と理解し合えます。一緒にいて気疲れしない居心地の良さがありますが、運気の波（大殺界の時期など）もまったく同じタイミングで訪れるため、お互いに冷静な客観性を持つことが長続きの秘訣です。`;
+      } else if (diff === 1 || diff === 5) {
+        scoreText = '★★★★★（95点）';
+        summary = '互いの長所を引き出し合い、自然に支え合える「最高の好相性」';
+        detail = `${p1.fullStar}と${p2.fullStar}は、一方にない魅力をもう一方が補い合える理想的な組み合わせです。無理に合わせようとしなくても役割分担がスムーズに決まり、一緒にいることでお互いの運気や魅力がさらに高まります。公私ともに頼もしいパートナーとなれるでしょう。`;
+      } else if (diff === 2 || diff === 4) {
+        scoreText = '★★★★☆（80点）';
+        summary = '適度な刺激と尊敬が生まれる「成長し合える関係」';
+        detail = `${p1.fullStar}の視点と${p2.fullStar}の発想には心地よい違いがあり、一緒に過ごすことで新しい世界が広がります。最初はペースの違いに戸惑うことがあっても、互いの得意分野を認め合うことで、長く安定した信頼関係を築くことができます。`;
+      } else {
+        scoreText = samePolarity ? '★★★☆☆（72点）' : '★★★★☆（82点）';
+        summary = '正反対の魅力に惹かれ合う「ドラマチックな補完関係」';
+        detail = `${p1.fullStar}と${p2.fullStar}は性質やアプローチが異なるため、自分にないものを持つ相手として強く惹かれ合います。意見がぶつかったときは「相手は自分と違う星を持っている」と一歩引いて受け止めることで、最強の補完パートナーへと進化します。`;
+      }
+
+      const c1_2026 = CYCLE_12[getYearCycleIndex(p1.starName, p1.isPlus, 2026)];
+      const c2_2026 = CYCLE_12[getYearCycleIndex(p2.starName, p2.isPlus, 2026)];
+      detail += `\n\n【2026年の運気バランス】\nあなたは「${c1_2026.name}（${c1_2026.label}）」、お相手は「${c2_2026.name}（${c2_2026.label}）」の年にあたります。運気が好調な方が相手を優しくサポートすることで、二人の絆がいっそう深まります。`;
+
+      document.getElementById('compat-pair-title').textContent = `${p1.fullStar} × ${p2.fullStar}`;
+      document.getElementById('compat-score').textContent = scoreText;
+      document.getElementById('compat-summary').textContent = summary;
+      document.getElementById('compat-detail').innerHTML = detail.replace(/\n/g, '<br>');
+
+      document.getElementById('compat-result').classList.add('show');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    populateDateSelectors('p-year', 'p-month', 'p-day', 2026, 1, 1);
+    populateDateSelectors('dm-year', 'dm-month', 'dm-day', 2026, 1, 1);
+    populateDateSelectors('c1-year', 'c1-month', 'c1-day', 2026, 1, 1);
+    populateDateSelectors('c2-year', 'c2-month', 'c2-day', 2026, 1, 1);
+    renderMasterCycleTable();
+
+    document.getElementById('btn-diagnose').addEventListener('click', runPersonalDiagnosis);
+    document.getElementById('btn-dm-diagnose').addEventListener('click', () => runDailyMonthlyDiagnosis(false));
+    document.getElementById('btn-compat').addEventListener('click', runCompatibilityDiagnosis);
+  </script>
+</body>
+</html>

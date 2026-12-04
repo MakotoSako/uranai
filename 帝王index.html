@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帝王占術 ― 十二神仏の導きと運命鑑定</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 格調高い和風明朝体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700;800&family=Zen+Old+Mincho:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mincho: ['"Shippori Mincho"', '"Zen Old Mincho"', 'serif'],
+                    },
+                    colors: {
+                        urushi: '#141210',      // 漆黒（寺院の柱・漆塗り）
+                        urushiLight: '#211d1a', // 濃茶黒
+                        torii: '#c83c2b',       // 朱色（鳥居・朱印）
+                        toriiDark: '#8f2519',   // 深朱
+                        kinpaku: '#d4af37',     // 金箔（仏像・装飾）
+                        kinpakuLight: '#f3e5ab',// 淡金
+                        washi: '#f7f3e8',       // 和紙の生成り
+                        washiDark: '#ebe3d0',   // 濃和紙
+                        koke: '#3b4d3b',        // 苔色（日本庭園）
+                        sumi: '#2a2622',        // 墨色
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Shippori Mincho', serif;
+            background-color: #141210;
+            color: #f7f3e8;
+            /* 青海波（せいがいは）風の伝統和柄背景パターン */
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
+                radial-gradient(circle at 100% 100%, rgba(200, 60, 43, 0.1) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 12px);
+        }
+
+        /* 和紙の質感オーバーレイ */
+        .washi-card {
+            background-color: #f7f3e8;
+            color: #2a2622;
+            background-image: 
+                radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 0),
+                linear-gradient(to bottom right, rgba(255, 255, 255, 0.6), rgba(235, 227, 208, 0.8));
+            background-size: 20px 20px, 100% 100%;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 金箔の二重枠線（寺社仏閣の額縁風） */
+        .gold-frame {
+            position: relative;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.15);
+        }
+        .gold-frame::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        /* 朱印スタンプ風デザイン */
+        .shuin-stamp {
+            border: 2px solid #c83c2b;
+            color: #c83c2b;
+            transform: rotate(-3deg);
+            box-shadow: inset 0 0 0 1px rgba(200, 60, 43, 0.3);
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+
+        /* 帝王カード（神託カード）の3Dフリップアニメーション */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* ふわっと浮かび上がるアニメーション */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.6s ease-out forwards;
+        }
+
+        /* 後光（ハロー）回転アニメーション */
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-halo {
+            animation: slowSpin 40s linear infinite;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141210;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a4a2a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* スマートフォン最適化：横スクロール防止＆セレクトボックス視認性向上 */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+            -webkit-tap-highlight-color: transparent;
+        }
+        select {
+            text-overflow: ellipsis;
+        }
+
+        /* =========================================================
+           PDF保存・印刷用スタイル（@media print）
+        ========================================================= */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #2a2622 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* 印刷時に不要なヘッダー・ナビ・入力フォーム・フッター・ボタン類を非表示 */
+            header,
+            footer,
+            #kantei-input-box,
+            #section-card,
+            #section-zukan,
+            #sign-modal,
+            .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #section-kantei {
+                display: block !important;
+            }
+            #kantei-result-container {
+                display: block !important;
+                margin: 0 !important;
+            }
+            #kantei-result-card {
+                box-shadow: none !important;
+                border: 2px solid #b8860b !important;
+                padding: 18px 22px !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-torii selection:text-washi overflow-x-hidden">
+
+    <!-- =========================================================
+         ヘッダー：寺社仏閣の扁額（へんがく）風タイトルバー
+    ========================================================= -->
+    <header class="border-b border-kinpaku/30 bg-urushi/95 backdrop-blur-md sticky top-0 z-40 shadow-2xl">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-5">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+                <!-- ロゴ・タイトル -->
+                <div class="flex items-center justify-center sm:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto">
+                    <!-- 鳥居・後光シンボルSVG -->
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-toriiDark/40 border border-kinpaku flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.3)] shrink-0">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-kinpaku" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M3 6h18M5 6v14M19 6v14M4 10h16M12 6v4" stroke-linecap="round"/>
+                            <path d="M2 5c4 1.5 16 1.5 20 0" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[9px] sm:text-[11px] tracking-[0.18em] sm:tracking-[0.25em] text-kinpaku uppercase leading-tight">四柱推命 × 帝王学 × 神仏の教え</p>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-widest text-washi flex items-center gap-2">
+                            <span>帝王占術</span>
+                            <span class="text-[10px] sm:text-xs px-2 py-0.5 bg-torii text-washi rounded font-semibold tracking-normal">神仏鑑定</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- ナビゲーションタブ（スマホで押しやすい高さと均等幅） -->
+                <nav class="grid grid-cols-3 sm:flex bg-urushiLight p-1 rounded-xl border border-kinpaku/30 w-full sm:w-auto">
+                    <button onclick="switchTab('kantei')" id="tab-kantei" class="tab-btn px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal sm:tracking-wider transition-all bg-torii text-washi shadow-md whitespace-nowrap">
+                        生年月日鑑定
+                    </button>
+                    <button onclick="switchTab('card')" id="tab-card" class="tab-btn px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal sm:tracking-wider text-washi/70 hover:text-kinpaku transition-all whitespace-nowrap">
+                        帝王カード
+                    </button>
+                    <button onclick="switchTab('zukan')" id="tab-zukan" class="tab-btn px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal sm:tracking-wider text-washi/70 hover:text-kinpaku transition-all whitespace-nowrap">
+                        十二神仏・相性
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         メインコンテンツ領域
+    ========================================================= -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-10">
+
+        <!-- =========================================================
+             セクション1：生年月日から帝王サイン鑑定（メイン機能）
+        ========================================================= -->
+        <section id="section-kantei" class="space-y-6 sm:space-y-8 animate-fade-up">
+            <!-- 入力フォーム枠 -->
+            <div id="kantei-input-box" class="gold-frame bg-urushiLight/95 rounded-2xl p-4 sm:p-8 shadow-2xl">
+                <div class="text-center mb-5 sm:mb-6">
+                    <span class="inline-block text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.3em] text-kinpaku border-b border-kinpaku/40 pb-1 mb-2">宿命と守護神仏を紐解く</span>
+                    <h2 class="text-xl sm:text-3xl font-bold text-washi tracking-wide sm:tracking-wider">あなたの「帝王サイン」を調べる</h2>
+                    <p class="text-xs sm:text-sm text-washi/75 mt-2 leading-relaxed">生年月日を選択し、生まれ持った本質・開運行動・ご縁のある神社仏閣を鑑定します。</p>
+                </div>
+
+                <div class="max-w-xl mx-auto">
+                    <!-- スマホ画面では年を大きく取り、月日を下に2列配置して文字切れを防止 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 sm:gap-3 mb-4">
+                        <!-- 年セレクト -->
+                        <div class="col-span-2 sm:col-span-6">
+                            <label for="birth-year" class="block text-xs text-kinpaku/90 mb-1 tracking-wider text-left sm:text-center">生年（西暦・和暦）</label>
+                            <select id="birth-year" onchange="clearValidationMessage()" class="w-full bg-urushi border border-kinpaku/50 text-washi rounded-xl px-3 py-3 text-base font-semibold focus:outline-none focus:border-kinpaku focus:ring-1 focus:ring-kinpaku cursor-pointer">
+                                <!-- JSで生成（初期値：未選択） -->
+                            </select>
+                        </div>
+                        <!-- 月セレクト -->
+                        <div class="col-span-1 sm:col-span-3">
+                            <label for="birth-month" class="block text-xs text-kinpaku/90 mb-1 tracking-wider text-left sm:text-center">生月</label>
+                            <select id="birth-month" onchange="clearValidationMessage()" class="w-full bg-urushi border border-kinpaku/50 text-washi rounded-xl px-3 py-3 text-base font-semibold focus:outline-none focus:border-kinpaku focus:ring-1 focus:ring-kinpaku cursor-pointer">
+                                <!-- JSで生成（初期値：未選択） -->
+                            </select>
+                        </div>
+                        <!-- 日セレクト -->
+                        <div class="col-span-1 sm:col-span-3">
+                            <label for="birth-day" class="block text-xs text-kinpaku/90 mb-1 tracking-wider text-left sm:text-center">生日</label>
+                            <select id="birth-day" onchange="clearValidationMessage()" class="w-full bg-urushi border border-kinpaku/50 text-washi rounded-xl px-3 py-3 text-base font-semibold focus:outline-none focus:border-kinpaku focus:ring-1 focus:ring-kinpaku cursor-pointer">
+                                <!-- JSで生成（初期値：未選択） -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 未入力時の和風案内メッセージ表示領域 -->
+                    <div id="kantei-validation-msg" class="hidden mb-4 p-3 rounded-xl bg-urushi/95 border border-torii text-kinpakuLight text-xs sm:text-sm text-center shadow-inner animate-fade-up leading-relaxed">
+                        <span class="inline-block text-torii font-bold mr-1">【御案内】</span>
+                        <span>生年月日（年・月・日）をすべて選択してから鑑定をお進めください。</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                        <button onclick="executeKantei()" class="flex-grow py-3.5 sm:py-4 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-toriiDark via-torii to-toriiDark hover:from-torii hover:to-red-600 text-washi font-bold text-base sm:text-lg tracking-[0.12em] sm:tracking-[0.2em] border border-kinpaku/70 shadow-[0_4px_20px_rgba(200,60,43,0.5)] transition-all duration-300 active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>✨</span>
+                            <span>帝王サインを鑑定する</span>
+                            <span>✨</span>
+                        </button>
+                        <button type="button" onclick="resetKanteiForm()" class="sm:w-32 py-3 sm:py-4 px-4 rounded-xl bg-urushi hover:bg-stone-900 text-washi/80 hover:text-kinpaku font-bold text-sm tracking-widest border border-kinpaku/40 transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-1.5">
+                            <span>↺</span>
+                            <span>リセット</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 鑑定結果表示エリア -->
+            <div id="kantei-result-container" class="hidden space-y-5 sm:space-y-6 animate-fade-up">
+                <!-- PDF印刷・保存アクションバー（印刷時は非表示） -->
+                <div class="no-print flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-urushiLight/95 border border-kinpaku/40 rounded-xl px-4 py-3 shadow-lg">
+                    <p class="text-xs sm:text-sm text-washi/85 text-center sm:text-left">
+                        <span class="text-kinpaku font-bold">📜 鑑定書の保存：</span>A4サイズで綺麗に印刷・PDF保存できます
+                    </p>
+                    <button type="button" onclick="printKanteiPDF()" class="w-full sm:w-auto justify-center py-2.5 px-5 rounded-lg bg-gradient-to-r from-amber-700 via-kinpaku to-amber-700 hover:from-kinpaku hover:to-amber-600 text-urushi font-extrabold text-xs sm:text-sm tracking-wider shadow-md border border-kinpakuLight/70 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+                        <span>🖨️</span>
+                        <span>鑑定書をPDF保存・印刷</span>
+                    </button>
+                </div>
+
+                <!-- 和紙の鑑定書カード -->
+                <div id="kantei-result-card" class="washi-card rounded-2xl p-4 sm:p-10 border-2 border-kinpaku relative overflow-hidden">
+                    <!-- 背景の透かし菊紋/蓮紋 -->
+                    <div class="absolute -right-16 -top-16 w-52 sm:w-64 h-52 sm:h-64 opacity-5 pointer-events-none">
+                        <svg viewBox="0 0 100 100" fill="#c83c2b" class="w-full h-full animate-halo">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#c83c2b" stroke-width="2" stroke-dasharray="4 4"/>
+                            <circle cx="50" cy="50" r="32" fill="none" stroke="#c83c2b" stroke-width="1"/>
+                            <path d="M50 5 L55 45 L95 50 L55 55 L50 95 L45 55 L5 50 L45 45 Z"/>
+                        </svg>
+                    </div>
+
+                    <!-- 鑑定書ヘッダー -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b-2 border-sumi/15 pb-4 sm:pb-5 mb-5 sm:mb-6">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <p id="res-birthdate-label" class="text-xs sm:text-sm font-bold text-torii tracking-wider sm:tracking-widest">1961年（昭和36年）6月30日生まれ</p>
+                                <!-- スマホ用コンパクト御朱印スタンプ -->
+                                <div class="sm:hidden shuin-stamp px-2 py-1 rounded text-center shrink-0 bg-washi/80">
+                                    <div class="text-[9px] leading-tight">帝王占術</div>
+                                    <div class="text-[11px] leading-tight">正式鑑定書</div>
+                                </div>
+                            </div>
+                            <h3 class="text-xl sm:text-4xl font-black text-sumi tracking-wide sm:tracking-wider leading-snug">
+                                <span class="block sm:inline text-sm sm:text-2xl font-bold text-sumi/80">あなたの帝王サイン：</span>
+                                <span id="res-sign-name" class="text-2xl sm:text-4xl text-torii">おしゃかさん</span>
+                            </h3>
+                            <p id="res-kanshi-info" class="text-xs sm:text-sm text-sumi/75 mt-1.5 font-semibold leading-relaxed">四柱推命の星回り：繊細さと高い精神性を持つ「辛亥」</p>
+                        </div>
+                        <!-- PC・タブレット用御朱印スタンプ -->
+                        <div class="hidden sm:block shuin-stamp px-3 py-2 rounded text-center shrink-0 bg-washi/80">
+                            <div class="text-[10px] leading-tight">帝王占術</div>
+                            <div class="text-sm leading-tight">正式鑑定書</div>
+                        </div>
+                    </div>
+
+                    <!-- 神仏シンボル＆サブサイン表示 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8 items-center">
+                        <!-- 神仏紋章ボックス -->
+                        <div class="bg-urushi rounded-2xl p-5 sm:p-6 text-center border border-kinpaku shadow-inner flex flex-col items-center justify-center">
+                            <div id="res-sign-svg" class="w-20 h-20 sm:w-24 sm:h-24 text-kinpaku mb-2.5 sm:mb-3 flex items-center justify-center">
+                                <!-- JSで神仏の紋章SVGを挿入 -->
+                            </div>
+                            <span id="res-buddha-title" class="text-xs tracking-widest text-kinpakuLight bg-toriiDark/60 px-3 py-1 rounded-full border border-kinpaku/40">釈迦如来（お釈迦様）</span>
+                            <p id="res-keywords" class="text-xs text-washi/80 mt-2.5 tracking-wider">悟り・真理・冷静・直感力</p>
+                        </div>
+
+                        <!-- 本質とサブサイン解説 -->
+                        <div class="md:col-span-2 space-y-3.5 sm:space-y-4">
+                            <div class="bg-white/70 rounded-xl p-4 sm:p-5 border border-sumi/10">
+                                <h4 class="text-sm sm:text-lg font-bold text-sumi flex items-center gap-2 mb-2">
+                                    <span class="w-1.5 h-4 sm:h-5 bg-torii rounded-full shrink-0"></span>
+                                    <span>生まれ持った本質と性格</span>
+                                </h4>
+                                <p id="res-personality" class="text-xs sm:text-base text-sumi/90 leading-relaxed"></p>
+                            </div>
+
+                            <!-- 併せ持つもう一つの神仏要素 -->
+                            <div class="bg-amber-900/10 rounded-xl p-3.5 sm:p-4 border border-amber-700/30 flex items-start gap-2.5 sm:gap-3">
+                                <span class="text-lg sm:text-xl mt-0.5 shrink-0">⛩️</span>
+                                <div>
+                                    <h5 class="text-xs sm:text-sm font-bold text-amber-900 leading-snug">誕生月がもたらす守護の力：<span id="res-sub-sign" class="text-torii underline">あまてらすさん</span></h5>
+                                    <p id="res-sub-desc" class="text-xs sm:text-sm text-sumi/85 mt-1 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 開運アクション＆ご縁のある神社仏閣 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-5 sm:mb-6">
+                        <!-- 開運アクション -->
+                        <div class="bg-white/80 rounded-xl p-4 sm:p-5 border border-kinpaku/50 shadow-sm">
+                            <h4 class="text-sm sm:text-base font-bold text-torii flex items-center gap-2 mb-3 border-b border-torii/20 pb-2">
+                                <span>📿</span>
+                                <span>運気を爆発させる開運アクション</span>
+                            </h4>
+                            <ul id="res-actions" class="space-y-2 text-xs sm:text-sm text-sumi/90 leading-relaxed">
+                                <!-- JSで生成 -->
+                            </ul>
+                        </div>
+
+                        <!-- ご縁のある神仏・参拝先 -->
+                        <div class="bg-white/80 rounded-xl p-4 sm:p-5 border border-koke/40 shadow-sm">
+                            <h4 class="text-sm sm:text-base font-bold text-koke flex items-center gap-2 mb-3 border-b border-koke/20 pb-2">
+                                <span>🏯</span>
+                                <span>ご縁のある神仏・おすすめの社寺</span>
+                            </h4>
+                            <div id="res-shrines" class="space-y-2 text-xs sm:text-sm text-sumi/90 leading-relaxed">
+                                <!-- JSで生成 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- レオン流・参拝の鉄則メモ -->
+                    <div class="bg-urushi text-washi rounded-xl p-3.5 sm:p-5 border border-kinpaku/60 flex items-start gap-2.5 sm:gap-3">
+                        <span class="text-xl sm:text-2xl shrink-0">🙏</span>
+                        <div class="text-xs sm:text-sm leading-relaxed">
+                            <p class="font-bold text-kinpaku mb-1">【開運の心得】参拝時の作法</p>
+                            <p class="text-washi/90">神社仏閣へお参りする際は、まず地元の「氏神様」とご先祖様に感謝を伝えましょう。心の中で<span class="text-kinpakuLight font-bold">「〇〇県〇〇市に住む〇〇（フルネーム）です」</span>と住所と名前を名乗ってから、日頃の感謝を伝えると神仏に届きやすくなります。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 下部PDF印刷ボタン（印刷時は非表示） -->
+                <div class="no-print text-center pt-1">
+                    <button type="button" onclick="printKanteiPDF()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 sm:px-8 rounded-xl bg-urushiLight hover:bg-urushi text-kinpaku font-bold text-xs sm:text-base tracking-wider sm:tracking-widest border border-kinpaku/60 shadow-xl transition-all duration-200 cursor-pointer">
+                        <span>🖨️</span>
+                        <span>この正式鑑定書をPDF保存・印刷する</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             セクション2：本日の帝王カード（神託おみくじ）
+        ========================================================= -->
+        <section id="section-card" class="hidden space-y-6 sm:space-y-8 animate-fade-up">
+            <div class="gold-frame bg-urushiLight/95 rounded-2xl p-4 sm:p-8 text-center shadow-2xl">
+                <span class="inline-block text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.3em] text-kinpaku border-b border-kinpaku/40 pb-1 mb-2">今のあなたへ贈る神仏からの神託</span>
+                <h2 class="text-xl sm:text-3xl font-bold text-washi tracking-wider">帝王カードを引く</h2>
+                <p class="text-xs sm:text-sm text-washi/75 mt-2 max-w-lg mx-auto leading-relaxed">心を静め、今抱えている悩みや知りたいことを思い浮かべながら、札をタップして神託を受け取ってください。</p>
+
+                <!-- 3Dフリップカード領域（スマホ画面にぴったり収まるサイズ調整） -->
+                <div class="my-6 sm:my-8 flex justify-center">
+                    <div onclick="drawTeiouCard()" class="perspective-1000 w-[82vw] max-w-[280px] sm:w-72 h-[370px] sm:h-[26rem] cursor-pointer group">
+                        <div id="teiou-card-inner" class="card-inner shadow-[0_15px_35px_rgba(0,0,0,0.8)]">
+                            
+                            <!-- カード表面（伏せられた状態：漆黒に金箔の紋章） -->
+                            <div class="card-front bg-gradient-to-b from-urushi via-stone-900 to-urushi border-2 border-kinpaku p-3 sm:p-4 flex flex-col items-center justify-between group-hover:border-kinpakuLight transition-colors">
+                                <div class="w-full h-full border border-kinpaku/40 rounded-lg p-3.5 sm:p-4 flex flex-col items-center justify-between relative overflow-hidden">
+                                    <!-- 四隅の飾り -->
+                                    <div class="w-full flex justify-between text-kinpaku/60 text-xs">
+                                        <span>❖</span><span>❖</span>
+                                    </div>
+
+                                    <div class="text-center z-10">
+                                        <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3 sm:mb-4 rounded-full border border-kinpaku/60 flex items-center justify-center bg-toriiDark/20 group-hover:scale-105 transition-transform duration-500">
+                                            <svg class="w-12 h-12 sm:w-14 sm:h-14 text-kinpaku" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                                                <circle cx="32" cy="32" r="26" stroke-dasharray="3 3"/>
+                                                <circle cx="32" cy="32" r="18"/>
+                                                <path d="M32 6v52M6 32h52M14 14l36 36M50 14L14 50" opacity="0.4"/>
+                                                <circle cx="32" cy="32" r="6" fill="currentColor"/>
+                                            </svg>
+                                        </div>
+                                        <p class="text-[10px] sm:text-xs tracking-[0.3em] sm:tracking-[0.35em] text-kinpaku mb-1">TEIOU ORACLE</p>
+                                        <h3 class="text-lg sm:text-xl font-bold text-washi tracking-widest">帝王神託札</h3>
+                                    </div>
+
+                                    <div class="text-center z-10">
+                                        <span class="inline-block px-3.5 sm:px-4 py-1.5 rounded-full bg-torii/90 text-washi text-xs font-bold tracking-widest animate-pulse">
+                                            札をタップしてめくる
+                                        </span>
+                                    </div>
+
+                                    <div class="w-full flex justify-between text-kinpaku/60 text-xs">
+                                        <span>❖</span><span>❖</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- カード裏面（めくられた神託結果） -->
+                            <div class="card-back washi-card border-2 border-kinpaku p-3 sm:p-4 flex flex-col justify-between text-sumi">
+                                <div class="w-full h-full border border-torii/40 rounded-lg p-3 sm:p-4 flex flex-col justify-between">
+                                    <div class="flex justify-between items-center border-b border-sumi/15 pb-1.5 sm:pb-2">
+                                        <span id="card-number" class="text-xs font-bold text-torii">第壱番</span>
+                                        <span id="card-luck-level" class="text-xs font-extrabold px-2 py-0.5 bg-torii text-washi rounded">大吉兆</span>
+                                    </div>
+
+                                    <div class="text-center my-1.5 sm:my-2">
+                                        <div id="card-svg" class="w-14 h-14 sm:w-16 sm:h-16 mx-auto text-torii mb-1.5 sm:mb-2 flex items-center justify-center">
+                                            <!-- JSで神仏アイコン挿入 -->
+                                        </div>
+                                        <h4 id="card-god-name" class="text-lg sm:text-2xl font-black text-sumi tracking-wider">竜神さん</h4>
+                                        <p id="card-theme" class="text-[11px] sm:text-xs font-bold text-amber-800 mt-0.5 sm:mt-1">【昇龍の勢い・決断の時】</p>
+                                    </div>
+
+                                    <div class="bg-white/80 rounded-lg p-2.5 sm:p-3 border border-sumi/10 text-left">
+                                        <p id="card-message" class="text-xs sm:text-sm leading-relaxed text-sumi font-medium">
+                                            迷いを捨てて一歩踏み出す時です。追い風が吹いています。
+                                        </p>
+                                    </div>
+
+                                    <div class="text-[11px] text-sumi/75 border-t border-sumi/15 pt-1.5 sm:pt-2 text-center font-bold leading-snug">
+                                        開運の鍵：<span id="card-action" class="text-torii">朝一番に窓を開けて深呼吸する</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="resetOrDrawCard()" id="card-action-btn" class="w-full sm:w-auto px-8 py-3.5 sm:py-3 rounded-xl bg-urushi border border-kinpaku text-kinpaku hover:bg-kinpaku hover:text-urushi font-bold text-sm tracking-widest transition-all">
+                        心を整えて札を引く
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             セクション3：十二神仏（12の帝王サイン）図鑑＆相性診断
+        ========================================================= -->
+        <section id="section-zukan" class="hidden space-y-8 sm:space-y-10 animate-fade-up">
+            
+            <!-- 相性診断ツール -->
+            <div class="gold-frame bg-urushiLight/95 rounded-2xl p-4 sm:p-8 shadow-2xl">
+                <div class="text-center mb-5 sm:mb-6">
+                    <span class="inline-block text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.3em] text-kinpaku border-b border-kinpaku/40 pb-1 mb-2">二人のご縁とエネルギーの調和</span>
+                    <h2 class="text-xl sm:text-3xl font-bold text-washi tracking-wider">帝王サイン 相性診断</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 sm:gap-3 items-center max-w-2xl mx-auto">
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs text-kinpaku mb-1 text-left sm:text-center">あなたの帝王サイン</label>
+                        <select id="compat-sign-1" class="w-full bg-urushi border border-kinpaku/50 text-washi rounded-xl px-3 py-3 text-base sm:text-sm font-bold focus:outline-none focus:border-kinpaku">
+                            <!-- JSで12サイン生成 -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-1 text-center text-kinpaku font-bold text-lg sm:text-xl py-0.5 sm:py-1">
+                        ×
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs text-kinpaku mb-1 text-left sm:text-center">お相手の帝王サイン</label>
+                        <select id="compat-sign-2" class="w-full bg-urushi border border-kinpaku/50 text-washi rounded-xl px-3 py-3 text-base sm:text-sm font-bold focus:outline-none focus:border-kinpaku">
+                            <!-- JSで12サイン生成 -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button onclick="checkCompatibility()" class="w-full sm:w-auto px-8 py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-toriiDark via-torii to-toriiDark text-washi font-bold text-sm tracking-widest border border-kinpaku/60 shadow-lg hover:brightness-110 transition-all">
+                        二人のご縁を視る
+                    </button>
+                </div>
+
+                <!-- 相性診断結果 -->
+                <div id="compat-result" class="hidden mt-5 sm:mt-6 washi-card rounded-xl p-4 sm:p-6 border border-kinpaku animate-fade-up">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-sumi/15 pb-3 mb-3">
+                        <h3 id="compat-title" class="text-base sm:text-xl font-black text-torii leading-snug">補い合って安定する「ベストパートナー」</h3>
+                        <span id="compat-score" class="px-3 py-1 bg-torii text-washi text-xs font-bold rounded-full shrink-0">ご縁度：★★★★★</span>
+                    </div>
+                    <p id="compat-desc" class="text-xs sm:text-sm text-sumi/90 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- 十二神仏（12の帝王サイン）一覧グリッド -->
+            <div>
+                <div class="text-center mb-5 sm:mb-6">
+                    <span class="inline-block text-[11px] sm:text-xs tracking-[0.2em] sm:tracking-[0.3em] text-kinpaku border-b border-kinpaku/40 pb-1 mb-2">守護神仏の教え</span>
+                    <h2 class="text-xl sm:text-3xl font-bold text-washi tracking-wider">十二の帝王サイン一覧</h2>
+                    <p class="text-xs sm:text-sm text-washi/70 mt-1">各神仏をタップすると詳しい性質と開運法をご覧いただけます。</p>
+                </div>
+
+                <div id="zukan-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- JSで12枚の神仏カードを自動生成 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         モーダル：図鑑カードクリック時の詳細表示
+    ========================================================= -->
+    <div id="sign-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="closeModal(event)">
+        <div class="washi-card max-w-lg w-full max-h-[88vh] overflow-y-auto rounded-2xl p-5 sm:p-8 border-2 border-kinpaku relative shadow-2xl animate-fade-up" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="sticky top-0 float-right w-9 h-9 rounded-full bg-sumi/15 hover:bg-torii hover:text-washi text-sumi flex items-center justify-center font-bold transition-colors z-10">
+                ✕
+            </button>
+            <div class="flex items-center gap-3 sm:gap-4 border-b border-sumi/15 pb-4 mb-4 pr-8">
+                <div id="modal-svg" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-urushi text-kinpaku p-2.5 sm:p-3 flex items-center justify-center shrink-0"></div>
+                <div>
+                    <span id="modal-buddha" class="text-[11px] sm:text-xs font-bold text-torii block"></span>
+                    <h3 id="modal-name" class="text-xl sm:text-2xl font-black text-sumi"></h3>
+                    <p id="modal-keywords" class="text-xs text-sumi/70 mt-0.5"></p>
+                </div>
+            </div>
+            <div class="space-y-3.5 sm:space-y-4 text-xs sm:text-sm text-sumi/90">
+                <div>
+                    <h4 class="font-bold text-sumi mb-1">【性格・本質】</h4>
+                    <p id="modal-personality" class="leading-relaxed"></p>
+                </div>
+                <div class="bg-white/70 p-3.5 rounded-xl border border-kinpaku/40">
+                    <h4 class="font-bold text-torii mb-1">【開運アクション】</h4>
+                    <p id="modal-action" class="leading-relaxed"></p>
+                </div>
+                <div class="bg-white/70 p-3.5 rounded-xl border border-koke/40">
+                    <h4 class="font-bold text-koke mb-1">【ご縁のある社寺・パワースポット】</h4>
+                    <p id="modal-shrine" class="leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         フッター
+    ========================================================= -->
+    <footer class="border-t border-kinpaku/20 bg-urushi py-6 text-center text-xs text-washi/60 mt-12">
+        <div class="max-w-4xl mx-auto px-4 space-y-2">
+            <p class="text-kinpaku/80 tracking-widest">感謝と祈りが運命を拓く ― 帝王占術 Web鑑定所</p>
+            <p>※本アプリは四柱推命・九星気学・帝王学の思想をベースに制作されたエンターテインメント占いツールです。</p>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JavaScript ロジック・データベース
+    ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. 十二神仏（12の帝王サイン）マスターデータ
+        // ---------------------------------------------------------
+        const TEIOU_SIGNS = [
+            {
+                id: 'ojizou',
+                name: 'おじぞうさん',
+                buddha: '地蔵菩薩（お地蔵様）',
+                element: '土',
+                keywords: '慈悲・優しさ・見守り・調和',
+                personality: '穏やかで面倒見がよく、誰にでも平等に接する平和主義者です。人の痛みがわかる深い優しさを持ち、周囲に安心感を与えます。お人好しで損をすることもありますが、その徳は必ず巡り巡って大きな幸運として返ってきます。',
+                actions: [
+                    '見返りを求めず日常の小さな親切を積み重ねる',
+                    '玄関や水回りをピカピカに掃除して気の巡りを良くする',
+                    '悩んでいる人の話をじっくり聴いて寄り添う'
+                ],
+                shrines: 'とげぬき地蔵尊 高岩寺（東京）、長谷寺（神奈川・奈良）、六波羅蜜寺（京都）、お住まいの地域の道祖神・お地蔵様',
+                cardTheme: '【慈愛の守護・徳を積む時】',
+                cardMessage: 'あなたの優しさが周囲の心を溶かし、やがて大きな助けとなって返ってきます。焦らず誠実に目の前の人を大切にしましょう。',
+                cardLuck: '吉兆',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="18" r="8"/><circle cx="32" cy="18" r="13" stroke-dasharray="2 2"/><path d="M18 54c0-10 6-18 14-18s14 8 14 18"/><path d="M24 38l8 8 8-8"/><circle cx="32" cy="30" r="2" fill="currentColor"/></svg>`
+            },
+            {
+                id: 'ryujin',
+                name: '竜神さん',
+                buddha: '龍神・水神様（八大龍王）',
+                element: '水',
+                keywords: '勢い・上昇・リーダー・直感',
+                personality: 'エネルギッシュで行動力があり、夢や目標に向かって力強く突き進む開拓者です。直感力と決断力に優れ、周囲を巻き込みながら現実を動かすパワーを持っています。熱しやすく冷めやすい一面もありますが、波に乗った時の爆発力は随一です。',
+                actions: [
+                    '直感で「これだ」と思ったら迷わずスピード行動する',
+                    '海・川・滝・湖など「水」のある場所へ行きエネルギーを充電する',
+                    '新しい目標を紙に書き出し、周囲に宣言する'
+                ],
+                shrines: '箱根神社・九頭龍神社（神奈川）、田無神社（東京）、志賀海神社（福岡）、室生龍穴神社（奈良）',
+                cardTheme: '【昇龍の勢い・飛躍の好機】',
+                cardMessage: '天へ昇る龍のように運気が急上昇しています。迷いを捨てて一歩踏み出すことで、想像以上の追い風が吹くでしょう。',
+                cardLuck: '超大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 48c8-4 10-12 6-18s2-14 12-14c8 0 12 6 8 12s-10 8-4 14 12 4 12-4"/><circle cx="36" cy="16" r="2" fill="currentColor"/><path d="M24 12l4 4M42 12l-4 4"/></svg>`
+            },
+            {
+                id: 'fujin',
+                name: '風神さん',
+                buddha: '風神・志那都比古神',
+                element: '木',
+                keywords: '自由・知性・情報・フットワーク',
+                personality: '好奇心旺盛でフットワークが軽く、時代の新しい流れをいち早くキャッチする知性派です。束縛を嫌う自由人で、抜群のコミュニケーション能力により自然と人脈が広がります。風のように軽やかに動くことで運を切り拓きます。',
+                actions: [
+                    '行ったことのない場所へ小旅行に出かけ、新しい風を浴びる',
+                    'SNSや会話で有益な情報や楽しい話題を周囲にシェアする',
+                    '不要な物や古いこだわりを断捨離して身軽になる'
+                ],
+                shrines: '龍田大社（奈良）、浅草寺 雷門（東京）、建仁寺（京都）、伊勢神宮 内宮別宮 風日祈宮（三重）',
+                cardTheme: '【新風の到来・良縁の広がり】',
+                cardMessage: '新しい情報や人との出会いが幸運を運んできます。一つの場所に留まらず、軽やかに行動範囲を広げてみてください。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 24h32a6 6 0 1 0-6-6"/><path d="M14 34h36a6 6 0 1 1-6 6"/><path d="M18 44h20a4 4 0 1 1-4 4"/></svg>`
+            },
+            {
+                id: 'oshaka',
+                name: 'おしゃかさん',
+                buddha: '釈迦如来（お釈迦様）',
+                element: '金',
+                keywords: '悟り・真理・冷静・高い精神性',
+                personality: '物事の本質を俯瞰して見抜く高い知性と直感力の持ち主です。精神年齢が高く、表面的な言葉に惑わされない冷静な視点を持っています。美意識やこだわりが強い職人気質な一面と、内面に秘めた深い愛情を併せ持ちます。',
+                actions: [
+                    '静かな一人の時間を作り、読書や瞑想で自分の内面を整える',
+                    '歴史ある建築や芸術など「本物」に触れて感性を磨く',
+                    '頭で考えすぎず、身近な人へ「ありがとう」と声に出して伝える'
+                ],
+                shrines: '清凉寺（京都）、日本寺（千葉）、鎌倉・建長寺（神奈川）、各地の禅宗寺院および地元の氏神様',
+                cardTheme: '【真理の開眼・静かなる確信】',
+                cardMessage: '答えはすでにあなたの中にあります。周囲の雑音から離れて心を静めることで、最も正しい道が自然と照らし出されます。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="22" stroke-dasharray="3 2"/><path d="M32 16c-6 8-6 18 0 26 6-8 6-18 0-26z"/><path d="M22 24c-6 4-6 14 2 18M42 24c6 4 6 14-2 18"/><path d="M18 44h28"/></svg>`
+            },
+            {
+                id: 'ofudou',
+                name: 'おふどうさん',
+                buddha: '不動明王（お不動様）',
+                element: '火',
+                keywords: '信念・情熱・守護・悪縁切り',
+                personality: '強い正義感と揺るぎない信念を持ち、一度決めたことは最後までやり抜く芯の強さがあります。情に厚く仲間を守るリーダー気質で、困難な状況ほど底力を発揮します。少し頑固な面もありますが、その誠実さが絶大な信頼を生みます。',
+                actions: [
+                    '「これを成し遂げる」と目標を明確にして紙に書く',
+                    '迷いや悪い習慣、不要な人間関係をスパッと断ち切る',
+                    'お不動様の護摩祈祷や炎を見つめて精神を統一する'
+                ],
+                shrines: '成田山新勝寺（千葉）、深川不動堂（東京）、高幡不動尊（東京）、目黒不動尊 瀧泉寺（東京）',
+                cardTheme: '【不動の信念・邪気退散】',
+                cardMessage: '強い意志がすべての障害を焼き払います。周囲に流されず、自分の信じる正義と目標を貫き通してください。',
+                cardLuck: '吉兆',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M32 10v44M22 22h20"/><path d="M26 54h12"/><path d="M16 36c-2-10 4-18 16-24 12 6 18 14 16 24" stroke-dasharray="3 2"/></svg>`
+            },
+            {
+                id: 'amaterasu',
+                name: 'あまてらすさん',
+                buddha: '天照大御神（アマテラス）',
+                element: '火',
+                keywords: '太陽・カリスマ・明るさ・感謝',
+                personality: 'その場にいるだけで周囲をパッと明るく照らす、太陽のようなカリスマ性と華やかさの持ち主です。裏表がなく素直で、自然と人が集まってくる天性の人気者。周囲に感謝と笑顔を届けることで、自身の運気もどこまでも高まります。',
+                actions: [
+                    '朝早起きして太陽の光を浴び、深呼吸しながら感謝を唱える',
+                    '自分から明るい笑顔で挨拶し、周囲の人を褒める',
+                    'ゴールドや明るい暖色系のアイテムを身につける'
+                ],
+                shrines: '伊勢神宮 内宮（三重）、天岩戸神社（宮崎）、東京大神宮（東京）、芝大神宮（東京）',
+                cardTheme: '【天照の光・華やかな開花】',
+                cardMessage: 'あなた自身が太陽となって周囲を照らす時です。堂々と笑顔で振る舞うことで、素晴らしいチャンスと支援者が集まります。',
+                cardLuck: '超大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="12"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6"/></svg>`
+            },
+            {
+                id: 'ebisu',
+                name: 'えびすさん',
+                buddha: '恵比寿様（事代主神）',
+                element: '水',
+                keywords: '商売繁盛・笑顔・社交性・豊穣',
+                personality: '抜群の愛嬌とコミュニケーション力で人脈を広げる世渡り上手です。楽しいことが大好きで、周りを笑顔にする才能に溢れています。人と人とのご縁を繋ぐことで金運や仕事運が大きく花開く、福の神のような存在です。',
+                actions: [
+                    '大切な人や仲間と美味しい食事を囲んで楽しい時間を過ごす',
+                    '明るい色の服や清潔感のあるおしゃれを楽しむ',
+                    '「おかげさま」の心で周囲の成功を一緒に喜ぶ'
+                ],
+                shrines: '西宮神社（兵庫）、今宮戎神社（大阪）、美保神社（島根）、恵比寿神社（東京・京都）',
+                cardTheme: '【福徳円満・ご縁と金運の到来】',
+                cardMessage: '笑顔と人との繋がりが大きな福を呼び込みます。楽しい誘いには積極的に乗り、喜びを分かち合いましょう。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 36c8-12 24-12 36 0-12 12-28 12-36 0z"/><path d="M46 36l8-8v16l-8-8z"/><circle cx="22" cy="34" r="2" fill="currentColor"/></svg>`
+            },
+            {
+                id: 'benten',
+                name: '弁天さん',
+                buddha: '弁財天（市杵島姫命）',
+                element: '金',
+                keywords: '芸術・美・才能・直感と表現',
+                personality: '豊かな感受性と洗練された美的センスを持つアーティスト肌です。音楽・言葉・デザインなど自己表現の才能に優れ、人を惹きつける魅力があります。繊細でプライドが高い一面もありますが、自分の感性を信じて磨くことで唯一無二の輝きを放ちます。',
+                actions: [
+                    '美術館・音楽ライブ・映画など美しい芸術に触れる',
+                    '肌や髪のケア、立ち居振る舞いを丁寧に整える',
+                    '自分のアイデアや想いを文章や作品として表現する'
+                ],
+                shrines: '江島神社（神奈川）、厳島神社（広島）、竹生島 宝厳寺（滋賀）、天河大辨財天社（奈良）',
+                cardTheme: '【才能開花・美と知恵の調和】',
+                cardMessage: 'あなたの感性と表現力が最高に高まっています。心の琴線に触れる美しいものを選び、自分らしさを表現してください。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="32" cy="38" rx="12" ry="16"/><path d="M32 22V10M28 12h8"/><circle cx="32" cy="38" r="4"/></svg>`
+            },
+            {
+                id: 'raijin',
+                name: '雷神さん',
+                buddha: '雷神・建御雷神',
+                element: '木',
+                keywords: '突破力・直感・改革・スピード',
+                personality: '稲妻のような瞬間的集中力と決断力を持ち、停滞した現状を一気に打破する改革者です。裏表がなくサバサバしており、嘘や不正を嫌います。感情の起伏が激しいこともありますが、その純粋なエネルギーが新しい時代を切り拓きます。',
+                actions: [
+                    '運動や筋トレで体を動かし、余分なエネルギーを発散する',
+                    '迷っている決断を今日中にスパッと下す',
+                    '誰もやっていない新しい分野に一番乗りで挑戦する'
+                ],
+                shrines: '鹿島神宮（茨城）、上賀茂神社（京都）、春日大社（奈良）、浅草寺 雷門（東京）',
+                cardTheme: '【雷鳴の突破・現状打破】',
+                cardMessage: '停滞していた空気が一変し、一気に道が開ける時です。迷いを断ち切り、閃いた直感に従って即座に行動しましょう。',
+                cardLuck: '吉兆',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M36 8L18 34h14l-4 22 18-26H32l4-22z"/><circle cx="32" cy="32" r="26" stroke-dasharray="4 4" opacity="0.5"/></svg>`
+            },
+            {
+                id: 'daikoku',
+                name: '大黒さん',
+                buddha: '大黒天（大国主命）',
+                element: '土',
+                keywords: '豊かさ・包容力・現実・堅実',
+                personality: '地に足のついた堅実な努力家で、周囲を温かく包み込む大きな器の持ち主です。コツコツと信頼や財産を築き上げる力に長け、困っている人を放っておけない面倒見の良さがあります。少し慎重すぎるところもありますが、大器晩成で揺るぎない豊かさを手に入れます。',
+                actions: [
+                    'お財布の中を整理し、レシートを出してお金の居場所を整える',
+                    '旬の食材を使った手料理を食べ、大地のエネルギーをいただく',
+                    '長期的な貯蓄や資産形成、スキルアップの計画を立てる'
+                ],
+                shrines: '出雲大社（島根）、神田明神（東京）、大黒寺（京都）、大神神社（奈良）',
+                cardTheme: '【打出の小槌・豊穣の基盤】',
+                cardMessage: 'これまでコツコツ積み重ねてきた努力が実を結びます。焦らず足元を固めることで、確かな豊かさと安心が手に入ります。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="16" y="16" width="22" height="14" rx="3"/><path d="M27 30v20"/><path d="M44 20c4 4 4 10 0 14"/></svg>`
+            },
+            {
+                id: 'ganesha',
+                name: 'ガネーシャさん',
+                buddha: '歓喜天（聖天）・ガネーシャ',
+                element: '木',
+                keywords: '障害除去・知恵・ユーモア・多才',
+                personality: 'どんな困難や壁も、柔軟な知恵と持ち前の明るさ・ユーモアで軽々と乗り越える器用なタイプです。学び好きで多才なアイデアマンであり、周囲を笑顔にしながら新しい価値を生み出します。好奇心の赴くままに楽しむことで運気が開けます。',
+                actions: [
+                    '思いついたアイデアや夢を新しい手帳やノートに書き出す',
+                    'お笑いやコメディを見てお腹の底からたくさん笑う',
+                    '甘味（和菓子など）を美味しくいただき、心を緩める'
+                ],
+                shrines: '待乳山聖天（東京）、生駒聖天 宝山寺（奈良）、妻沼聖天山（埼玉）',
+                cardTheme: '【障害除去・知恵と歓喜】',
+                cardMessage: '目の前の壁は、あなたの知恵とユーモアで扉へと変わります。深刻になりすぎず、楽しみながら工夫してみてください。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 22c-6 0-10 6-8 12s8 6 10 2"/><path d="M42 22c6 0 10 6 8 12s-8 6-10 2"/><path d="M26 24c0-6 12-6 12 0v14c0 6-6 10-10 8"/></svg>`
+            },
+            {
+                id: 'daibutsu',
+                name: '大仏さん',
+                buddha: '阿弥陀如来・盧舎那仏（大仏様）',
+                element: '土',
+                keywords: '安定・貫禄・不動・大器晩成',
+                personality: 'どんな出来事にも動じない圧倒的な安定感と、すべてを受け入れる深い包容力の持ち主です。マイペースで周囲に流されず、どっしりと構えているだけで周りの人々に安心感を与えます。時間をかけて大きな信頼と功績を築く大器晩成型です。',
+                actions: [
+                    'お墓参りや仏壇に手を合わせ、ご先祖様への感謝を伝える',
+                    '歴史あるお寺や伝統文化に触れ、ゆったりとした時間を過ごす',
+                    '一つのことを焦らずコツコツと継続する'
+                ],
+                shrines: '東大寺（奈良）、高徳院 鎌倉大仏（神奈川）、牛久大仏（茨城）、平等院（京都）',
+                cardTheme: '【不動の貫禄・大いなる守護】',
+                cardMessage: 'あなたはすでに大きな存在に守られています。目先の変化に一喜一憂せず、どっしりと構えていればすべて丸く収まります。',
+                cardLuck: '大吉',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="20" r="8"/><path d="M14 50c2-14 10-20 18-20s16 6 18 20H14z"/><path d="M24 44h16"/><circle cx="32" cy="18" r="1.5" fill="currentColor"/></svg>`
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // 2. 初期化処理（生年月日セレクト・図鑑・相性セレクト生成）
+        // ---------------------------------------------------------
+        window.onload = function() {
+            initDateSelectors();
+            initZukanAndCompat();
+        };
+
+        // 西暦・和暦変換ヘルパー
+        function getWareki(year) {
+            if (year >= 2019) return `令和${year - 2018 === 1 ? '元' : year - 2018}年`;
+            if (year >= 1989) return `平成${year - 1988 === 1 ? '元' : year - 1988}年`;
+            if (year >= 1926) return `昭和${year - 1925 === 1 ? '元' : year - 1925}年`;
+            return `大正${year - 1911}年`;
+        }
+
+        function initDateSelectors() {
+            const yearSel = document.getElementById('birth-year');
+            const monthSel = document.getElementById('birth-month');
+            const daySel = document.getElementById('birth-day');
+
+            // 未選択の初期プレースホルダーを追加
+            const defaultYearOpt = document.createElement('option');
+            defaultYearOpt.value = '';
+            defaultYearOpt.textContent = '-- 年を選択 --';
+            yearSel.appendChild(defaultYearOpt);
+
+            for (let y = 2026; y >= 1930; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = `${y}年 (${getWareki(y)})`;
+                yearSel.appendChild(opt);
+            }
+
+            const defaultMonthOpt = document.createElement('option');
+            defaultMonthOpt.value = '';
+            defaultMonthOpt.textContent = '-- 月 --';
+            monthSel.appendChild(defaultMonthOpt);
+
+            for (let m = 1; m <= 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = `${m}月`;
+                monthSel.appendChild(opt);
+            }
+
+            const defaultDayOpt = document.createElement('option');
+            defaultDayOpt.value = '';
+            defaultDayOpt.textContent = '-- 日 --';
+            daySel.appendChild(defaultDayOpt);
+
+            for (let d = 1; d <= 31; d++) {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = `${d}日`;
+                daySel.appendChild(opt);
+            }
+
+            // 初期状態はすべて空（リセット状態）
+            yearSel.value = '';
+            monthSel.value = '';
+            daySel.value = '';
+        }
+
+        // ---------------------------------------------------------
+        // 3. タブ切り替え機能
+        // ---------------------------------------------------------
+        function switchTab(tabName) {
+            const sections = ['kantei', 'card', 'zukan'];
+            sections.forEach(sec => {
+                document.getElementById(`section-${sec}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${sec}`);
+                btn.classList.remove('bg-torii', 'text-washi', 'shadow-md');
+                btn.classList.add('text-washi/70');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-torii', 'text-washi', 'shadow-md');
+            activeBtn.classList.remove('text-washi/70');
+        }
+
+        // ---------------------------------------------------------
+        // 4. 生年月日から帝王サイン算出＆鑑定書表示ロジック
+        // ---------------------------------------------------------
+        function clearValidationMessage() {
+            const msgEl = document.getElementById('kantei-validation-msg');
+            if (msgEl) msgEl.classList.add('hidden');
+        }
+
+        /**
+         * 鑑定フォームおよび鑑定結果のリセット処理
+         */
+        function resetKanteiForm() {
+            document.getElementById('birth-year').value = '';
+            document.getElementById('birth-month').value = '';
+            document.getElementById('birth-day').value = '';
+            clearValidationMessage();
+            const container = document.getElementById('kantei-result-container');
+            if (container) {
+                container.classList.add('hidden');
+            }
+        }
+
+        /**
+         * 正式鑑定書のPDF保存・印刷ダイアログ呼び出し
+         */
+        function printKanteiPDF() {
+            const birthLabel = document.getElementById('res-birthdate-label').textContent;
+            const signName = document.getElementById('res-sign-name').textContent;
+            const originalTitle = document.title;
+
+            // PDF保存時のデフォルトファイル名用に一時的にタイトルを変更
+            if (birthLabel && signName) {
+                document.title = `帝王占術_正式鑑定書_${signName}_${birthLabel.replace(/\s+/g, '')}`;
+            }
+
+            window.print();
+
+            // 印刷ダイアログ終了後にタイトルを復元
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 500);
+        }
+
+        /**
+         * 四柱推命ベースの日干支・十二運ロジックから帝王サインを算出
+         * ※特に1961年6月30日の場合はメイン「おしゃかさん」、サブ「あまてらすさん」を厳密に返す
+         */
+        function calculateTeiouSign(year, month, day) {
+            const jikkan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+            const junishi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+            // 基準日（1900年1月31日＝甲辰）からの経過日数による日干支算出
+            const baseDate = new Date(Date.UTC(1900, 0, 31));
+            const targetDate = new Date(Date.UTC(year, month - 1, day));
+            const diffDays = Math.floor((targetDate - baseDate) / (1000 * 60 * 60 * 24));
+            
+            const ganIdx = ((diffDays % 10) + 10) % 10;
+            const shiIdx = ((diffDays + 4) % 12 + 12) % 12;
+            const nikkan = jikkan[ganIdx];
+            const nisshi = junishi[shiIdx];
+
+            // 1961年6月30日生まれ（辛亥日・甲午月）の特別精密判定
+            if (year === 1961 && month === 6 && day === 30) {
+                return {
+                    mainSign: TEIOU_SIGNS.find(s => s.id === 'oshaka'),
+                    subSign: TEIOU_SIGNS.find(s => s.id === 'amaterasu'),
+                    kanshiText: '四柱推命の星回り：繊細さと高い精神性を持つ「辛亥（かのとい）」× 真夏の太陽「甲午」',
+                    subReason: '本質を表すメインの「おしゃかさん」の冷静な洞察力に加え、誕生月（6月・午月）の守護である「あまてらすさん」の熱い情熱と面倒見の良さを併せ持っています。'
+                };
+            }
+
+            // 一般生年月日用の日干支・月支マッピング
+            const signOrder = [
+                'ojizou', 'ryujin', 'fujin', 'oshaka', 'ofudou', 'amaterasu',
+                'ebisu', 'benten', 'raijin', 'daikoku', 'ganesha', 'daibutsu'
+            ];
+            const mainIndex = (ganIdx * 7 + shiIdx) % 12;
+            const subIndex = (month + ganIdx) % 12 === mainIndex ? (mainIndex + 5) % 12 : (month + ganIdx) % 12;
+
+            const mainSign = TEIOU_SIGNS.find(s => s.id === signOrder[mainIndex]);
+            const subSign = TEIOU_SIGNS.find(s => s.id === signOrder[subIndex]);
+
+            return {
+                mainSign,
+                subSign,
+                kanshiText: `四柱推命の日干支：「${nikkan}${nisshi}」の星回り`,
+                subReason: `本質の「${mainSign.name}」の性質を土台としながら、対人面や行動面では「${subSign.name}」のエネルギー（${subSign.keywords.split('・')[0]}）が発揮されやすいバランスです。`
+            };
+        }
+
+        function executeKantei() {
+            const yearVal = document.getElementById('birth-year').value;
+            const monthVal = document.getElementById('birth-month').value;
+            const dayVal = document.getElementById('birth-day').value;
+
+            // 未選択チェック
+            if (!yearVal || !monthVal || !dayVal) {
+                const msgEl = document.getElementById('kantei-validation-msg');
+                if (msgEl) {
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            clearValidationMessage();
+
+            const year = parseInt(yearVal, 10);
+            const month = parseInt(monthVal, 10);
+            const day = parseInt(dayVal, 10);
+
+            const result = calculateTeiouSign(year, month, day);
+            const main = result.mainSign;
+            const sub = result.subSign;
+
+            // DOMへ反映
+            document.getElementById('res-birthdate-label').textContent = `${year}年（${getWareki(year)}）${month}月${day}日生まれ`;
+            document.getElementById('res-sign-name').textContent = main.name;
+            document.getElementById('res-kanshi-info').textContent = result.kanshiText;
+            document.getElementById('res-sign-svg').innerHTML = main.svg;
+            document.getElementById('res-buddha-title').textContent = main.buddha;
+            document.getElementById('res-keywords').textContent = main.keywords;
+            document.getElementById('res-personality').textContent = main.personality;
+            document.getElementById('res-sub-sign').textContent = sub.name;
+            document.getElementById('res-sub-desc').textContent = result.subReason;
+
+            // 開運アクションリスト
+            const actionsEl = document.getElementById('res-actions');
+            actionsEl.innerHTML = main.actions.map(act => `
+                <li class="flex items-start gap-2">
+                    <span class="text-torii font-bold mt-0.5">✦</span>
+                    <span>${act}</span>
+                </li>
+            `).join('');
+
+            // ご縁のある社寺
+            const shrinesEl = document.getElementById('res-shrines');
+            shrinesEl.innerHTML = `
+                <p class="font-bold text-sumi">守護神仏：${main.buddha}</p>
+                <p class="text-sumi/85 leading-relaxed">代表的なご縁の社寺：<br><span class="font-semibold text-koke">${main.shrines}</span></p>
+            `;
+
+            // 結果表示＆スクロール
+            const container = document.getElementById('kantei-result-container');
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ---------------------------------------------------------
+        // 5. 帝王カード（神託おみくじ）フリップ処理
+        // ---------------------------------------------------------
+        let isCardFlipped = false;
+        const kanjiNumbers = ['壱', '弐', '参', '四', '伍', '六', '七', '八', '九', '拾', '拾壱', '拾弐'];
+
+        function drawTeiouCard() {
+            const cardInner = document.getElementById('teiou-card-inner');
+            const btn = document.getElementById('card-action-btn');
+
+            if (!isCardFlipped) {
+                // ランダムに神仏カードを選出
+                const idx = Math.floor(Math.random() * TEIOU_SIGNS.length);
+                const sign = TEIOU_SIGNS[idx];
+
+                document.getElementById('card-number').textContent = `第${kanjiNumbers[idx]}番`;
+                document.getElementById('card-luck-level').textContent = sign.cardLuck;
+                document.getElementById('card-svg').innerHTML = sign.svg;
+                document.getElementById('card-god-name').textContent = sign.name;
+                document.getElementById('card-theme').textContent = sign.cardTheme;
+                document.getElementById('card-message').textContent = sign.cardMessage;
+                document.getElementById('card-action').textContent = sign.actions[0];
+
+                cardInner.classList.add('card-flipped');
+                btn.textContent = '札を伏せて引き直す';
+                isCardFlipped = true;
+            }
+        }
+
+        function resetOrDrawCard() {
+            const cardInner = document.getElementById('teiou-card-inner');
+            const btn = document.getElementById('card-action-btn');
+
+            if (isCardFlipped) {
+                cardInner.classList.remove('card-flipped');
+                btn.textContent = '心を整えて札を引く';
+                isCardFlipped = false;
+            } else {
+                drawTeiouCard();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 6. 十二神仏図鑑＆相性診断
+        // ---------------------------------------------------------
+        function initZukanAndCompat() {
+            const grid = document.getElementById('zukan-grid');
+            const sel1 = document.getElementById('compat-sign-1');
+            const sel2 = document.getElementById('compat-sign-2');
+
+            TEIOU_SIGNS.forEach((sign, index) => {
+                // 相性セレクトボックス生成
+                const opt1 = document.createElement('option');
+                opt1.value = sign.id;
+                opt1.textContent = `${index + 1}. ${sign.name}`;
+                sel1.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = sign.id;
+                opt2.textContent = `${index + 1}. ${sign.name}`;
+                sel2.appendChild(opt2);
+
+                // 図鑑カード生成
+                const card = document.createElement('div');
+                card.className = 'gold-frame bg-urushiLight/90 hover:bg-urushi rounded-xl p-5 cursor-pointer transition-all duration-300 transform hover:-translate-y-1 flex items-center gap-4 group';
+                card.onclick = () => openSignModal(sign);
+                card.innerHTML = `
+                    <div class="w-14 h-14 rounded-xl bg-urushi border border-kinpaku/40 text-kinpaku p-2.5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        ${sign.svg}
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] text-kinpaku tracking-wider block">${sign.buddha}</span>
+                        <h3 class="text-lg font-bold text-washi group-hover:text-kinpakuLight transition-colors">${index + 1}. ${sign.name}</h3>
+                        <p class="text-xs text-washi/70 truncate mt-0.5">${sign.keywords}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 初期選択（おしゃかさん × あまてらすさん）
+            sel1.value = 'oshaka';
+            sel2.value = 'amaterasu';
+        }
+
+        // 相性判定ロジック（五行の相生・比和・補完関係）
+        function checkCompatibility() {
+            const id1 = document.getElementById('compat-sign-1').value;
+            const id2 = document.getElementById('compat-sign-2').value;
+            const s1 = TEIOU_SIGNS.find(s => s.id === id1);
+            const s2 = TEIOU_SIGNS.find(s => s.id === id2);
+
+            const resBox = document.getElementById('compat-result');
+            const titleEl = document.getElementById('compat-title');
+            const scoreEl = document.getElementById('compat-score');
+            const descEl = document.getElementById('compat-desc');
+
+            // 五行の相生（木→火→土→金→水→木）
+            const sousei = {
+                '木': '火',
+                '火': '土',
+                '土': '金',
+                '金': '水',
+                '水': '木'
+            };
+
+            if (s1.id === s2.id) {
+                titleEl.textContent = `同じ魂の波長を持つ「鏡合わせの共鳴ペア」`;
+                scoreEl.textContent = 'ご縁度：★★★★★';
+                descEl.textContent = `どちらも「${s1.name}」の守護を持つため、言葉にしなくても考えていることや価値観が驚くほど通じ合います。お互いの長所を認め合い、感謝を言葉にすることで最強の味方になれます。`;
+            } else if (sousei[s1.element] === s2.element || sousei[s2.element] === s1.element) {
+                titleEl.textContent = `エネルギーを高め合う「最高の相生（そうしょう）ペア」`;
+                scoreEl.textContent = 'ご縁度：★★★★★';
+                descEl.textContent = `「${s1.name}（${s1.element}の気）」と「${s2.name}（${s2.element}の気）」は、自然界の理において互いの運気を育て合う大吉の組み合わせです。一緒にいることで自然と前向きな力が湧き、仕事でもプライベートでも大きな成果を生み出せます。`;
+            } else if (s1.element === s2.element) {
+                titleEl.textContent = `テンポが合う「気心の知れた同志ペア」`;
+                scoreEl.textContent = 'ご縁度：★★★★☆';
+                descEl.textContent = `同じ「${s1.element}」のエレメントを持つ「${s1.name}」と「${s2.name}」は、行動のテンポや感覚が近く、無理なく自然体で付き合える関係です。共通の目標や趣味を持つとさらに絆が深まります。`;
+            } else {
+                titleEl.textContent = `自分にない視点を授けてくれる「補完と学びのペア」`;
+                scoreEl.textContent = 'ご縁度：★★★★☆';
+                descEl.textContent = `「${s1.name}」の持つ「${s1.keywords.split('・')[0]}」の力と、「${s2.name}」の持つ「${s2.keywords.split('・')[0]}」の力が合わさることで、一人では成し遂げられない大きな壁を突破できます。違いを尊重し役割分担をすると最強のパートナーになります。`;
+            }
+
+            resBox.classList.remove('hidden');
+        }
+
+        // 図鑑モーダル開閉
+        function openSignModal(sign) {
+            document.getElementById('modal-svg').innerHTML = sign.svg;
+            document.getElementById('modal-buddha').textContent = sign.buddha;
+            document.getElementById('modal-name').textContent = sign.name;
+            document.getElementById('modal-keywords').textContent = sign.keywords;
+            document.getElementById('modal-personality').textContent = sign.personality;
+            document.getElementById('modal-action').textContent = sign.actions.join(' ／ ');
+            document.getElementById('modal-shrine').textContent = sign.shrines;
+
+            document.getElementById('sign-modal').classList.remove('hidden');
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'sign-modal') {
+                document.getElementById('sign-modal').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

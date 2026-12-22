@@ -1,0 +1,36 @@
+{
+  "name": "運命の12占術ルーレット",
+  "short_name": "12占術",
+  "description": "12種類の本格占術が楽しめる総合占いアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090714",
+  "theme_color": "#090714",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}

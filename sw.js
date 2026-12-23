@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fortune-12-app-v2';
+const CACHE_NAME = 'fortune-12-app-v3';
 
 const TAROT_IMAGES = [
   './bh.jpg',
